@@ -801,13 +801,16 @@ function nnDiagram(){
    if(i)pts[i-1].forEach(([a,b],k)=>{
     if((k+j)%3&&k!==j)return
     const d=mobile?'M'+a+' '+b+'c0 43 '+(x-a)+' 43 '+(x-a)+' 86':'M'+a+' '+b+'c115 0 115 '+(y-b)+' 230 '+(y-b)
+    const bend=t=>mobile?'M'+a+' '+b+'c'+t+' 43 '+(x-a-t*.7)+' 43 '+(x-a)+' 86':'M'+a+' '+b+'c115 '+t+' 115 '+(y-b-t*.7)+' 230 '+(y-b)
+    const amplitude=(mobile?7:14)+(j+k)%4
+    const motion='<animate attributeName="d" values="'+bend(-amplitude)+';'+bend(amplitude)+';'+bend(-amplitude)+'" dur="'+(4.8+((j+k*2)%6)*.32)+'s" begin="-'+(i*.71+j*.23+k*.38)+'s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines=".42 0 .58 1;.42 0 .58 1"/>'
     const firstLink=(3-j%3)%3
     const choices=Math.ceil((pts[i-1].length-firstLink)/3)
     if(k===firstLink+3*((Math.floor(j/3)+i)%choices)||k===j){
      const delay=(i-1)*.756+(k%4)*.086-3.6
-     signals+='<path class="nnPulse" style="animation-delay:'+delay+'s" pathLength="100" d="'+d+'"/>'
+     signals+='<path class="nnPulse" style="animation-delay:'+delay+'s" pathLength="100" d="'+d+'">'+motion+'</path>'
     }
-    edges+='<path d="'+d+'" stroke-opacity="'+(active||chosen===i-1 ? .38 : .14)+'"/>'
+    edges+='<path d="'+d+'" stroke-opacity="'+(active||chosen===i-1 ? .38 : .14)+'">'+motion+'</path>'
    })
   })
   buttons+='<button class="phase" aria-pressed="'+active+'" data-do="phase:'+i+'" style="left:'+(mobile?0:230*i)+'px;top:'+(mobile?118+86*i:54)+'px"><small>0'+(i+1)+'</small>'+nnSteps[i][0]+'</button>'
@@ -827,6 +830,7 @@ function nnDraw(center){
  el.style.cssText='width:'+canvasWidth+'px;height:'+canvasHeight+'px;max-width:none;display:block;padding:0;margin:0'
  el.classList.toggle('nnStill',nnStill)
  el.innerHTML=nnDiagram()
+ if(nnStill)el.querySelector("svg").pauseAnimations?.()
  baseScale=Math.min(1.3,(view.clientWidth-22)/canvasWidth,(view.clientHeight-12)/canvasHeight)
  if(mobile){baseScale=Math.min(1.15,(view.clientWidth-20)/370);initialY=Math.max(0,(canvasHeight*baseScale-view.clientHeight)/2+5)}else initialY=0
  if(center)centerCamera();else paintCamera()
@@ -1435,6 +1439,9 @@ function act(cmd){
   nnStill=!nnStill
   const canvas=view.querySelector('.neuralCanvas')
   canvas.classList.toggle('nnStill',nnStill)
+  const diagram=canvas.querySelector('svg')
+  if(nnStill)diagram.pauseAnimations?.()
+  else diagram.unpauseAnimations?.()
   canvas.querySelector('.nnMotion').textContent=nnStill?'Animar':'Pausar'
   break}
  case 'phase':case 'vram':{
