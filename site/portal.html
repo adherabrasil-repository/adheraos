@@ -676,6 +676,42 @@ body:not(.sub) #nnNav{display:flex;align-items:center;justify-content:center;gap
 .neuralCanvas .nnGauge{font-size:13px;margin:9px 0}
 .nnInfo .nnCaption{margin-top:5px;line-height:1.25;font-size:12px}
 }
+.cpBody{color:white;text-align:left;font-size:16px;font-variant-numeric:tabular-nums}
+.cpHead,.cpTitle,.cpActions,.cpClients{display:flex;align-items:center;gap:14px}
+.cpHead h2{font-size:32px;letter-spacing:-.045em;font-weight:500;margin:0}
+.cpHead span,.cpTitle,.cpBody small{color:#e5edff;font-size:15px}
+.cpTitle{justify-content:space-between;margin:16px 0 7px}
+.cpMeters{border:1px solid #ffffff5c;padding:10px 16px}
+.cpMeters>div{display:grid;grid-template-columns:68px 118px 1fr 130px;align-items:center;min-height:26px}
+.cpMeters strong{font-weight:500}
+.cpBar{display:flex;background:#ffffff23;height:7px;overflow:hidden;border-radius:5px}
+.cpBar i{display:block;box-shadow:inset -1px 0 #293d80}
+.cpBody output{color:white;text-align:right}
+.cpLines{width:76%;height:24px;margin:auto;background:linear-gradient(#ffffff66,#ffffff66) center top/1px 50% no-repeat,linear-gradient(#ffffff66,#ffffff66) center/100% 1px no-repeat,linear-gradient(90deg,#ffffff66 1px,transparent 1px) left bottom/33.33% 50% repeat-x}
+.cpCards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.cpCards section{border:1px solid #ffffff69;background:#ffffff07;padding:14px 18px;border-radius:2px}
+.cpCards h3{margin:0 0 10px;font-size:20px;font-weight:500}
+.cpCards h3:before,.cpClients button:before{content:'';display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--client)}
+.cpCards label{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:15px;line-height:20px}
+#view .cpCards input[type=range]{grid-column:1/-1;padding:0;margin:0 0 4px;width:100%;height:20px;cursor:pointer;touch-action:none;accent-color:var(--client);background:transparent}
+.cpHint{min-height:35px;padding:10px 0;font-size:15px}
+.cpBody button{border:1px solid #ffffff80;background:transparent;border-radius:25px;font-size:15px;color:white;padding:8px 16px;cursor:pointer}
+.cpBody button:hover,.cpClients button[aria-pressed=true]{background:#ffffff24;border-color:white}
+.cpBody small{display:block;margin-top:12px;line-height:1.35}
+.cpSmall .cpHead{display:block}
+.cpSmall .cpHead h2{font-size:25px}
+.cpSmall .cpMeters{padding:7px}
+.cpSmall .cpMeters>div{grid-template-columns:46px 78px 1fr 78px;font-size:13px;min-height:27px}
+.cpSmall .cpTitle,.cpSmall small,.cpSmall .cpHint,.cpSmall .cpHead span{font-size:13px}
+.cpSmall .cpClients{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+.cpSmall button{font-size:14px;padding:8px}
+.cpSmall .cpCards{display:block}
+.cpSmall .cpCards section{padding:10px 15px}
+.cpSmall .cpCards h3{font-size:17px;margin-bottom:6px}
+#view .cpSmall .cpCards input[type=range]{height:27px}
+.cpSmall .cpHint{min-height:54px}
+@media(max-width:690px){body:not(.sub) #nnNav{overflow-x:auto;justify-content:flex-start;padding:0 8px;scrollbar-width:none}#nnNav button{flex:none;white-space:nowrap;font-size:12px;padding:8px 10px}}
+@media(max-width:515px){body:not(.sub) #desktop:has(#nnNav){grid-template-rows:80px minmax(0,1fr) 76px}body:not(.sub) #nnNav{flex-wrap:wrap;justify-content:center;align-content:center;gap:4px;overflow:visible}#nnNav button{font-size:12px;padding:7px 9px}}
 </style>
 </head>
 <body>
@@ -1026,7 +1062,59 @@ function flowDraw(center){
  flowUpdate()
  if(center)centerCamera();else paintCamera()
 }
+let computeMap=false,computeClient=0
+const computeNames=['Serra Mineral','Aurora Energia','Vértice Tech','Adhera']
+const computeSpecs=[['CPU',72,'núcleos'],['GPU',100,'%'],['RAM',496,'GB'],['VRAM',252,'GB'],['SSD',160,'TB']]
+const computeBase=[[20,30,120,80,80],[12,20,80,48,40],[8,15,48,32,20],[24,25,184,76,10]]
+let computeAlloc=computeBase.map(row=>row.slice())
+const computeLeft=r=>computeSpecs[r][1]-computeAlloc.reduce((sum,row)=>sum+row[r],0)
+const computeUnit=(r,v)=>r===4?(v/10).toFixed(1).replace('.',',')+' TB':v+(r===1?'%':r===0?(v===1?' núcleo':' núcleos'):' GB')
+function allocateShare(c,r,amount){
+ const limit=computeLeft(r)+computeAlloc[c][r]
+ computeAlloc[c][r]=Math.min(limit,Math.max(0,Math.round(amount)))
+ return amount>limit
+}
+function computeRefresh(el){
+ computeSpecs.forEach(([name,total],r)=>{
+  const meter=el.querySelector('[data-meter="'+r+'"]')
+  meter.querySelector('output').textContent=computeUnit(r,computeLeft(r))
+  meter.querySelectorAll('i').forEach((seg,c)=>{
+   seg.style.width=(100*computeAlloc[c][r]/total)+'%'
+   seg.title=computeNames[c]+' · '+computeUnit(r,computeAlloc[c][r])
+  })
+ })
+ el.querySelectorAll('input[data-share]').forEach(input=>{
+  const [c,r]=input.dataset.share.split('-').map(Number),value=computeAlloc[c][r]
+  input.value=value
+  input.setAttribute('aria-valuetext',computeUnit(r,value))
+  input.parentElement.querySelector('output').textContent=computeUnit(r,value)
+ })
+}
+function computeLayout(center){
+ const el=view.querySelector('.computeCanvas'),w=view.clientWidth,h=view.clientHeight,m=w<800
+ canvasWidth=m?374:1240;canvasHeight=m?806:660
+ baseScale=Math.min(1.25,(w-14)/canvasWidth,(h-8)/canvasHeight)
+ initialY=0
+ el.style.cssText='width:'+canvasWidth+'px;height:'+canvasHeight+'px;display:block;padding:0;max-width:none;margin:0'
+ const colors=['#97ecfc','#e1bbff','#ffda9c','#acffda']
+ const meter=computeSpecs.map(([name,total],r)=>'<div data-meter="'+r+'"><strong>'+name+'</strong><span>'+computeUnit(r,total)+'</span><div class="cpBar">'+colors.map(color=>'<i style="background:'+color+'"></i>').join('')+'</div><output></output></div>').join('')
+ const clients=computeNames.map((n,c)=>'<button style="--client:'+colors[c]+'" aria-pressed="'+(computeClient===c)+'" data-do="cpclient:'+c+'">'+n+'</button>').join('')
+ const cards=computeNames.map((n,c)=>'<section style="--client:'+colors[c]+'" '+(m&&c!==computeClient?'hidden':'')+'><h3>'+n+'</h3>'+computeSpecs.map(([label,total],r)=>'<label>'+label+'<output></output><input type="range" aria-label="'+n+' · '+label+'" data-share="'+c+'-'+r+'" min="0" max="'+total+'" step="1"></label>').join('')+'</section>').join('')
+ el.innerHTML='<div class="cpBody '+(m?'cpSmall':'')+'"><div class="cpHead"><h2>ÆON Compute</h2><span>Simulação · Servidor compartilhado</span></div><div class="cpTitle">Capacidade total <span>Reserva disponível</span></div><div class="cpMeters">'+meter+'</div>'+(m?'<div class="cpClients">'+clients+'</div>':'<div class="cpLines"></div>')+'<div class="cpCards">'+cards+'</div><div class="cpHint" role="status"></div><div class="cpActions"><button data-do="cpreset">Restaurar exemplo</button><button data-do="cpequal">Dividir igualmente</button></div><small>GPU indica a parcela do tempo de processamento. VRAM é a memória da GPU. Os ajustes são apenas uma simulação.</small></div>'
+ const hint=el.querySelector('.cpHint')
+ hint.textContent='Ajuste as barras para distribuir os recursos da reserva.'
+ computeRefresh(el)
+ el.oninput=e=>{
+  if(!e.target.matches('input[data-share]'))return
+  const [c,r]=e.target.dataset.share.split('-').map(Number)
+  const capped=allocateShare(c,r,Number(e.target.value))
+  computeRefresh(el)
+  hint.textContent=capped?'Limite de '+computeSpecs[r][0]+'. Reduza a alocação de outra empresa para liberar capacidade.':computeNames[c]+' · '+computeSpecs[r][0]+' · '+computeUnit(r,computeAlloc[c][r])+' de '+computeUnit(r,computeSpecs[r][1])
+ }
+ if(center)centerCamera();else paintCamera()
+}
 function mapMarkup(){
+ if(computeMap)return '<div class="mapport"><div class="map computeCanvas"></div></div>'
  if(flowLab)return '<div class="mapport"><div class="map flowCanvas"></div></div>'
  if(architecture)return archMarkup()
  if(neural)return '<div class="mapport"><div class="map neuralCanvas"></div></div>'
@@ -1040,6 +1128,7 @@ function mapMarkup(){
 }
 function drawMap(center=false){
  if(!$('.map'))return
+ if(computeMap)return computeLayout(center)
  if(flowLab)return flowDraw(center)
  if(architecture)return drawArchitecture(center)
  if(neural)return nnDraw(center)
@@ -1360,7 +1449,11 @@ function navigate(n,update=true){
  render();view.scrollTo(0,0)
 }
 function render(){
- $('#nnNav').innerHTML=page==='map'?'<button data-do="network:0" aria-pressed="'+(!neural&&!architecture&&!flowLab)+'">Organograma</button><button data-do="network:1" aria-pressed="'+neural+'">Rede neural</button><button data-do="network:2" aria-pressed="'+architecture+'">Arquitetura</button><button data-do="network:3" aria-pressed="'+flowLab+'">Laboratório</button>':''
+ $('#nnNav').innerHTML=page==='map'?'<button data-do="network:0" aria-pressed="'+(!neural&&!architecture&&!flowLab&&!computeMap)+'">Organograma</button><button data-do="network:1" aria-pressed="'+neural+'">Rede neural</button><button data-do="network:2" aria-pressed="'+architecture+'">Arquitetura</button><button data-do="network:3" aria-pressed="'+flowLab+'">Laboratório</button><button data-do="network:4" aria-pressed="'+computeMap+'">ÆON Compute</button>':''
+ if(page==='map'){
+  const tabs=$('#nnNav'),activeTab=tabs.querySelector('[aria-pressed=true]')
+  tabs.scrollLeft=activeTab.offsetLeft-(tabs.clientWidth-activeTab.offsetWidth)/2
+ }
  document.body.classList.toggle('sub',page!=='map')
  $('#desktop').classList.toggle('full',full)
  $('#top').hidden=page==='map'
@@ -1379,7 +1472,7 @@ function render(){
  $('#dock').classList.toggle('panelDock',page!=='map')
  $('#dock').innerHTML=page==='map'?`<div class="pills mapdock">
  ${switcher}
- <button ${neural||architecture||flowLab?'hidden':''} data-do="hardware" aria-pressed="${showHardware}">${ic('Server',16)}Onde opera</button>
+ <button ${neural||architecture||flowLab||computeMap?'hidden':''} data-do="hardware" aria-pressed="${showHardware}">${ic('Server',16)}Onde opera</button>
  <button data-do="chat" aria-label="Conversar com ÆON">${ic('MessageSquare',16)}<span>ÆON</span></button>
  ${toolbar}
  </div>`:`<div class="pills panelSwitch">${switcher}</div>
@@ -1467,7 +1560,9 @@ function act(cmd){
  case 'flcase':flowPause();flowCase=i;setupPart=flowStep=0;flowDraw(true);break
  case 'flplay':if(flowTimer){flowPause();flowUpdate()}else flowPlay();break
  case 'flstep':case 'flnext':case 'flback':flowPause();flowStep=Math.max(0,Math.min(flowNodes().length-1,a==='flstep'?i:flowStep+(a==='flnext'?1:-1)));flowUpdate();break
- case 'network':flowPause();setupView=true;flowLab=i===3;architecture=i===2;neural=i===1;render();break
+ case 'cpclient':computeClient=i;computeLayout(false);break
+ case 'cpreset':case 'cpequal':computeAlloc=computeBase.map(row=>a==='cpreset'?row.slice():computeSpecs.map(s=>s[1]/4));computeLayout(false);break
+ case 'network':computeMap=i===4;flowPause();setupView=true;flowLab=i===3;architecture=i===2;neural=i===1;render();break
  case 'nnmotion':{
   nnStill=!nnStill
   const canvas=view.querySelector('.neuralCanvas')
