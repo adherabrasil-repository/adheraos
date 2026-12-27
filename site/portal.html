@@ -1234,19 +1234,24 @@ function bindNewsSwipe(){
   stopNewsTimer()
   if(!wheelTrack){
    const y=new DOMMatrixReadOnly(getComputedStyle(newsRail).transform).m42
-   wheelTrack={position:Math.max(0,Math.min(headlines.length-1,-y/h))}
+   wheelTrack={origin:newsIndex,travel:0,start:Math.max(0,Math.min(headlines.length-1,-y/h))}
    newsRail.classList.add('tracking')
   }
   const track=wheelTrack
   const delta=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?h:1)
-  track.position=Math.min(headlines.length-1,Math.max(0,track.position+delta/h))
+  // Mantém a notícia inicial como referência até terminar a inércia.
+  const low=Math.max(0,track.origin-1), high=Math.min(headlines.length-1,track.origin+1)
+  const scale=e.deltaMode===0?0.65:1
+  track.travel=Math.max(low-track.origin,Math.min(high-track.origin,track.travel+scale*delta/h))
+  track.position=Math.max(low,Math.min(high,track.start+track.travel))
   newsRail.style.transform='translate3d(0,'+(-100*track.position)+'%,0)'
   clearTimeout(track.timer)
   track.timer=setTimeout(()=>{
    if(wheelTrack!==track)return
    resetWheel()
-   showNews(Math.round(track.position),'gesture')
-  },145)
+   const step=Math.abs(track.travel)>=0.34?Math.sign(track.travel):0
+   showNews(track.origin+step,'gesture')
+  },170)
  },{passive:false})
  newsRail.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0||headlines.length<2||e.target.closest('#sincNews'))return
