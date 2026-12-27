@@ -741,6 +741,43 @@ body:not(.sub) #dock :is(.pills,.panelCamera){background-color:#20293f77}
  #desktop #dock .panelSwitch button{padding-inline:5px}
  #desktop #dock .panelCamera #pct{display:none}
 }
+/* Paletas do portal e superfícies planas do painel */
+body.sub{
+ --os-action:linear-gradient(145deg,#071e63 0%,#173587 40%,#3d50a3 76%,#7571b6 100%);
+ --os-highlight:#a6caff50;
+}
+body:not(.sub){
+ --os-action:linear-gradient(150deg,#344b6b 0%,#506382 46%,#817789 74%,#efb493 100%);
+ --os-highlight:#ffd3b34d;
+}
+body.sub #desktop :is(.tile,.item,.glass,.pills,.compose,.circle,.avatar,.tools,.soft,.badge,.answer,.path button,.chip){
+ -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;
+ background:#122d652b;border-color:#e0ebff61;
+}
+body.sub #view :is(.tile,.item,.answer,.path button){
+ border:1px solid #e0ebff65;border-radius:2px;background:#10286030;
+ transition:background-color .25s ease,border-color .25s ease;
+}
+body.sub #view .tile:is(:hover,:focus-within){transform:none;box-shadow:none;background:#ffffff10;border-color:#ffffffa6}
+body.sub #desktop :is(.item,.soft,.chip,.path button,.circle):is(:hover,:focus-visible){background:#ffffff21;border-color:white}
+body.sub #desktop .tile .badge{background:none;border:none;box-shadow:none;color:#deebff}
+body.sub #desktop .tile :is(small,.subtle){color:#e3edff}
+body.sub #desktop :is(.pills,.compose,.panelCamera){background:#0d225e52;border:1px solid #e0ebff63}
+body #desktop .pills>button.hero-glow::before{
+ background:radial-gradient(ellipse 75% 100% at var(--glow-x) var(--glow-y),var(--os-highlight),transparent 75%),var(--os-action);
+ opacity:0
+}
+body #desktop .pills>button.hero-glow:is(:hover,:focus-visible)::before{opacity:.7}
+body #desktop .pills>button.hero-glow.on::before{opacity:1}
+body #desktop .pills>button.hero-glow.on,body #desktop :is(.primary,.send,.avatar),body dialog :is(.primary,.send),
+body #desktop #nnNav button[aria-pressed=true],
+body #view :is(.nnSim,.flowMenu,.bizRow,.cpClients) button[aria-pressed=true],
+body #view :is(.flowControls button[data-do=flplay],.bizEnd button:last-child){
+ background:var(--os-action);color:#fff;border-color:#ffffff88;box-shadow:inset 0 0 0 1px #ffffff30;text-shadow:0 1px 3px #10234988;
+}
+body #desktop :is(.primary,.send,.panelCamera button,.soft,.chip,.circle,#nnNav button,.nnSim button,.nnMotion,.flowMenu button,.flowControls button,.cpBody button,.bizRow button):not(:disabled):is(:hover,:focus-visible){
+ background:var(--os-action);color:white;border-color:#ffffffb3;box-shadow:none;
+}
 </style>
 </head>
 <body>
