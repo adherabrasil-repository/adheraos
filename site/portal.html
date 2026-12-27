@@ -569,6 +569,42 @@ body:not(.sub) #nnNav{display:flex;align-items:center;justify-content:center;gap
 #view .architecture .wires path.hot{stroke:white;stroke-width:2;stroke-opacity:1}
 .arcNote{bottom:16px;left:6px;font-size:15px;color:#e6eeff}
 @media(max-width:420px){#nnNav button{font-size:12px;padding:8px 9px}}
+#view .flowCanvas{color:white;text-align:left;letter-spacing:-.02em}
+.flowCanvas>*{position:absolute}
+.flowCanvas>svg{inset:0;pointer-events:none}
+.flowCanvas [data-end]{stroke:#d0e0ff70;stroke-width:1.2;fill:none}
+.flowCanvas [data-end].traced{stroke:#fff}
+.flowCanvas [data-end].running{stroke-width:2;stroke-dasharray:6 5;animation:labRun 1s linear infinite}
+@keyframes labRun{to{stroke-dashoffset:-33}}
+@media(prefers-reduced-motion:reduce){.flowCanvas [data-end].running{animation:none}}
+.flowCanvas button{background:transparent;border:1px solid #dbe6ff80;border-radius:28px;color:#fff;font-size:16px;padding:10px 18px;cursor:pointer;transition:background .3s}
+.flowCanvas button:hover{background:#ffffff20}
+.flowCanvas .flowBox{width:192px;height:82px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:6px;border-radius:2px;padding:10px 12px}
+.flowBox strong{font-size:17px;letter-spacing:-.035em;font-weight:550}
+.flowBox small{font-size:14px}
+.flowBox.passed{background:#ffffff12;border-color:#ffffffad}
+.flowCanvas button[aria-pressed=true],.flowCanvas button[data-do=flplay]{background:#f2f6ff;color:#153279}
+.flowMenu,.flowControls{display:flex;gap:8px;left:4px;top:6px}
+.flowCanvas .flowTag{right:4px;top:16px;color:#d9e6ff;font-size:16px}
+.flowCanvas h2{left:4px;top:78px;font-size:35px;letter-spacing:-.045em;font-weight:450;line-height:1.15;margin:0}
+.flowText{left:4px;top:478px;width:900px;border-top:1px solid #ffffff5c;padding-top:20px}
+.flowText small{font-size:16px;color:#dceaff}
+.flowText p{font-size:21px;line-height:1.4;margin:10px 0}
+.flowControls{left:auto;right:4px;top:512px}
+.flowControls button:disabled{opacity:.45;cursor:default}
+.flowCanvas.compact .flowMenu{gap:4px;top:32px}
+.flowCanvas.compact button{font-size:12px;padding:8px 7px}
+.flowCanvas.compact .flowTag{left:4px;top:3px;font-size:13px}
+.flowCanvas.compact h2{top:79px;font-size:19px}
+.flowCanvas.compact .flowBox{width:173px;height:62px;gap:3px}
+.compact .flowBox strong{font-size:15px}
+.compact .flowBox small{font-size:12px}
+.compact .flowText{top:498px;width:374px;padding-top:12px}
+.compact .flowText p{font-size:16px}
+.compact .flowText small{font-size:13px}
+.flowCanvas.compact .flowControls{top:691px;left:0;justify-content:center}
+.flowCanvas.compact .flowControls button{font-size:15px;padding:10px 14px}
+@media(max-width:540px){body:not(.sub) #nnNav{gap:3px}#nnNav button{padding:8px 1.5vw;font-size:clamp(10px,3vw,13px)}}
 </style>
 </head>
 <body>
@@ -760,7 +796,78 @@ function drawArchitecture(center){
  if(w<700&&h>w){baseScale=Math.min(.96,(w-16)/530,(h-12)/canvasHeight);if(center){zoom=baseScale;panX=(canvasWidth*zoom-w)/2+8;panY=0;center=false}}
  if(center)centerCamera();else paintCamera()
 }
+let flowLab=false,flowCase=0,flowStep=0,flowTimer=null
+const flowCases=[
+ ['Mineradora','Por que gastamos mais energia por tonelada na última semana?',
+ 'Compara duas semanas na mesma linha de moagem. Solicita a análise de energia e a verificação das paradas.',
+ 'Recupera o relatório de produção, as leituras dos medidores e as ordens de manutenção da linha 2.',
+ [12,'Consumo por tonelada','Na primeira semana, 100.000 kWh para 10.000 t. Na segunda, 108.000 kWh para 9.000 t. O consumo específico passou de 10 para 12 kWh/t.'],
+ [13,'Paradas da linha 2','As ordens registram quatro horas extras de parada. O medidor continuou registrando consumo durante parte desse intervalo.'],
+ 'Calcula a variação de 20% em kWh/t. As paradas coincidem com parte do consumo, mas os registros ainda não isolam a causa.',
+ 'O consumo por tonelada subiu 20%. A produção caiu 10% e o gasto de energia subiu 8%. Compare os medidores da linha 2 com as paradas antes de alterar a operação.'],
+ ['Empresa de energia','Por que a usina solar gerou menos energia do que o previsto ontem?',
+ 'Delimita a análise ao dia anterior e separa a previsão de geração da disponibilidade dos equipamentos.',
+ 'Busca a previsão diária de geração, os dados de irradiância e os alertas de inversores da usina.',
+ [12,'Geração e clima','A meta era 500 MWh. Com a irradiância observada, a estimativa ajustada cai para 460 MWh. A medição foi de 440 MWh.'],
+ [8,'Disponibilidade','Dois inversores ficaram indisponíveis entre 11h e 13h. Faltam as leituras individuais para estimar quanto deixaram de produzir.'],
+ 'Separa os 60 MWh de diferença em 40 MWh estimados pelo ajuste climático e 20 MWh que ainda precisam de explicação.',
+ 'A usina ficou 12% abaixo da meta. O clima pode explicar cerca de dois terços da diferença. Confira a geração dos dois inversores antes de atribuir a eles os 20 MWh restantes.'],
+ ['Empresa de tecnologia','Por que o tempo de resposta da API dobrou após a última atualização?',
+ 'Compara os 30 minutos anteriores e posteriores à publicação, na mesma rota e com volumes semelhantes de requisições.',
+ 'Recupera o registro da versão, as métricas de latência e as consultas ao banco da rota de pedidos, sem incluir dados dos usuários.',
+ [10,'Mudança no código','A nova versão passou a consultar o estoque separadamente para cada item. O número médio de consultas por pedido passou de 3 para 15.'],
+ [8,'Latência e tráfego','O tempo de resposta no percentil 95 passou de 320 para 640 ms. O volume ficou próximo de 1.200 requisições por minuto nas duas janelas.'],
+ 'Cruza a mudança de código com a latência. O aumento de consultas é uma hipótese verificável. O tráfego estável reduz a plausibilidade de um pico de demanda.',
+ 'A API ficou duas vezes mais lenta no percentil 95. Teste a consulta de estoque em lote em homologação e compare a latência sob a mesma carga antes de publicar.']
+]
+function flowNodes(){
+ const c=flowCases[flowCase]
+ return [['Adhera OS','Pergunta do cliente',c[1]],['ÆON Orchestrator','Plano e permissões','Verifica as fontes autorizadas para esta conta. '+c[2]],['ÆON Memory','Busca com RAG',c[3]+' A busca fornece trechos e referências aos agentes.'],...[c[4],c[5]].map(([id,label,detail])=>[title(id),label,detail]),['ÆON Core','Síntese e revisão',c[6]],['ÆON','Resposta ao cliente',c[7]]]
+}
+function flowPause(){clearTimeout(flowTimer);flowTimer=null}
+function flowPlay(){
+ flowPause()
+ if(flowStep===6)flowStep=0
+ flowTimer=setTimeout(()=>{
+  if(!flowLab||page!=='map'||!view.querySelector('.flowCanvas'))return flowPause()
+  flowStep++
+  if(flowStep===6){flowPause();flowUpdate()}else flowPlay()
+ },flowStep<2?3900:6700)
+ flowUpdate()
+}
+function flowUpdate(){
+ const el=view.querySelector('.flowCanvas')
+ if(!el)return
+ const nodes=flowNodes()
+ el.querySelectorAll('[data-flow]').forEach((b,j)=>{
+ b.setAttribute('aria-pressed',String(j===flowStep))
+ b.classList.toggle('passed',j<flowStep)
+ })
+ el.querySelectorAll('[data-end]').forEach(path=>{
+ const j=+path.dataset.end
+ path.classList.toggle('traced',j<=flowStep)
+ path.classList.toggle('running',j===flowStep)
+ })
+ el.querySelector('.flowText').innerHTML='<small>0'+(flowStep+1)+' / 07 &nbsp; · &nbsp; '+nodes[flowStep][0]+'</small><p>'+nodes[flowStep][2]+'</p>'
+ el.querySelector('[data-do="flplay"]').textContent=flowTimer?'Pausar':flowStep===6?'Repetir':flowStep?'Continuar':'Iniciar percurso'
+ el.querySelector('[data-do="flback"]').disabled=!flowStep
+ el.querySelector('[data-do="flnext"]').disabled=flowStep===6
+}
+function flowDraw(center){
+ const el=view.querySelector('.flowCanvas'),w=view.clientWidth,h=view.clientHeight,m=w<740
+ canvasWidth=m?384:1380;canvasHeight=m?752:630
+ baseScale=Math.min(1.35,(w-12)/canvasWidth,(h-6)/canvasHeight)
+ initialY=0
+ el.style.cssText='width:'+canvasWidth+'px;height:'+canvasHeight+'px;display:block;padding:0;margin:0;max-width:none'
+ el.classList.toggle('compact',m)
+ const coords=m?[[4,149],[207,149],[105,232],[4,321],[207,321],[4,414],[207,414]]:[[4,263],[240,263],[476,263],[712,179],[712,347],[948,263],[1184,263]]
+ const paths=m?['M177 180H205','M294 211V221H191V230','M191 294V306H90V319','M191 294V306H294V319','M90 383V412','M294 383V398H114V412','M177 445H205']:['M196 304H238','M432 304H474','M668 304H678Q690 304 690 292V232Q690 220 702 220H710','M668 304H678Q690 304 690 316V376Q690 388 702 388H710','M904 220H914Q926 220 926 232V292Q926 304 938 304H946','M904 388H914Q926 388 926 376V316Q926 304 938 304H946','M1140 304H1182']
+ el.innerHTML='<div class="flowMenu">'+flowCases.map((c,i)=>'<button data-do="flcase:'+i+'" aria-pressed="'+(i===flowCase)+'">'+c[0]+'</button>').join('')+'</div><small class="flowTag">Laboratório · Dados simulados</small><h2>'+flowCases[flowCase][1]+'</h2><svg width="100%" height="100%" aria-hidden="true"><defs><marker id="labTip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10L3 5Z" fill="white"/></marker></defs>'+paths.map((d,i)=>'<path data-end="'+[1,2,3,4,5,5,6][i]+'" d="'+d+'" marker-end="url(#labTip)"/>').join('')+'</svg>'+flowNodes().map(([n,t],j)=>'<button class="flowBox" style="left:'+coords[j][0]+'px;top:'+coords[j][1]+'px" data-flow="'+j+'" data-do="flstep:'+j+'"><strong>'+n+'</strong><small>'+t+'</small></button>').join('')+'<div class="flowText" aria-live="polite"></div><div class="flowControls"><button data-do="flback">Anterior</button><button data-do="flplay"></button><button data-do="flnext">Próxima</button></div>'
+ flowUpdate()
+ if(center)centerCamera();else paintCamera()
+}
 function mapMarkup(){
+ if(flowLab)return '<div class="mapport"><div class="map flowCanvas"></div></div>'
  if(architecture)return archMarkup()
  if(neural)return '<div class="mapport"><div class="map neuralCanvas"></div></div>'
  return `<div class="mapport"><div class="map horizontal"><svg class="wires" width="100%" height="100%" aria-hidden="true"></svg>
@@ -773,6 +880,7 @@ function mapMarkup(){
 }
 function drawMap(center=false){
  if(!$('.map'))return
+ if(flowLab)return flowDraw(center)
  if(architecture)return drawArchitecture(center)
  if(neural)return nnDraw(center)
  const map=view.querySelector('.horizontal'),w=view.clientWidth,h=view.clientHeight
@@ -1083,6 +1191,7 @@ function moduleItem(n){return item(names[n],{panel:'Visão executiva',projects:'
 const composer=(dialog=false)=>`<form class="compose" data-form="ask">${dialog?'':mark(23)}<input name="q" autocomplete="off" aria-label="Pergunta para o ÆON" placeholder="${innerWidth<620?'Pergunte ao ÆON...':'Pergunte ao ÆON sobre sua operação...'}" maxlength="750" value="${dialog?'':esc(draftText)}"><button type="button" class="icon" aria-label="Sugestões de perguntas" title="Sugestões de perguntas" data-do="suggest">${ic('Lightbulb',19)}</button><button class="send" aria-label="Enviar pergunta">${ic('ArrowUp',21)}</button></form>`
 function stop(){clearInterval(run);run=null}
 function navigate(n,update=true){
+ flowPause()
  if(n==='home')n='panel'
  if(!ids.includes(n))n=start
  stop();restoreGesture();skipClick=false;modal.close();full=false;zoom=1;page=n
@@ -1091,7 +1200,7 @@ function navigate(n,update=true){
  render();view.scrollTo(0,0)
 }
 function render(){
- $('#nnNav').innerHTML=page==='map'?'<button data-do="network:0" aria-pressed="'+(!neural&&!architecture)+'">Organograma</button><button data-do="network:1" aria-pressed="'+neural+'">Rede neural</button><button data-do="network:2" aria-pressed="'+architecture+'">Arquitetura</button>':''
+ $('#nnNav').innerHTML=page==='map'?'<button data-do="network:0" aria-pressed="'+(!neural&&!architecture&&!flowLab)+'">Organograma</button><button data-do="network:1" aria-pressed="'+neural+'">Rede neural</button><button data-do="network:2" aria-pressed="'+architecture+'">Arquitetura</button><button data-do="network:3" aria-pressed="'+flowLab+'">Laboratório</button>':''
  document.body.classList.toggle('sub',page!=='map')
  $('#desktop').classList.toggle('full',full)
  $('#top').hidden=page==='map'
@@ -1110,7 +1219,7 @@ function render(){
  $('#dock').classList.toggle('panelDock',page!=='map')
  $('#dock').innerHTML=page==='map'?`<div class="pills mapdock">
  ${switcher}
- <button ${neural||architecture?'hidden':''} data-do="hardware" aria-pressed="${showHardware}">${ic('Server',16)}Onde opera</button>
+ <button ${neural||architecture||flowLab?'hidden':''} data-do="hardware" aria-pressed="${showHardware}">${ic('Server',16)}Onde opera</button>
  <button data-do="chat" aria-label="Conversar com ÆON">${ic('MessageSquare',16)}<span>ÆON</span></button>
  ${toolbar}
  </div>`:`<div class="pills panelSwitch">${switcher}</div>
@@ -1192,7 +1301,10 @@ function act(cmd){
  case 'weather':weather();break
  case 'bell':readBell=true;$('.alert')?.classList.remove('alert');show('Notificações',list([item('Resumo da conta',projects.length+' projetos · '+proposals.length+' propostas','Calendar','go:panel'),item('Conheça o ÆON','Navegue pelas 16 funções','Network','go:agents')]));break
  case 'levels':show('Níveis de referência','<p>Cada nível ilustra o percentual de respostas aceitas em casos de teste. Não representa uma avaliação do seu ambiente.</p><h4>Faixas de acerto</h4><p>1 · Abaixo de 50%<br>2 · 50% a 69%<br>3 · 70% a 84%<br>4 · 85% a 94%<br>5 · A partir de 95%</p><p class="bottom">Os níveis não alteram as permissões de acesso.</p>');break
- case 'network':architecture=i===2;neural=i===1;render();break
+ case 'flcase':flowPause();flowCase=i;flowStep=0;flowDraw(false);break
+ case 'flplay':if(flowTimer){flowPause();flowUpdate()}else flowPlay();break
+ case 'flstep':case 'flnext':case 'flback':flowPause();flowStep=Math.max(0,Math.min(6,a==='flstep'?i:flowStep+(a==='flnext'?1:-1)));flowUpdate();break
+ case 'network':flowPause();flowLab=i===3;architecture=i===2;neural=i===1;render();break
  case 'phase':case 'vram':{
  if(a==='phase')chosen=i;else trial=i||null
  nnDraw(false)
