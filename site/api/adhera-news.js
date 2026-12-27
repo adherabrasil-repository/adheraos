@@ -23,25 +23,26 @@ function decodeXml(value){
  }).replace(/\s+/g,' ').trim()
 }
 function stories(xml,code,now=Date.now(),agency=false){
- const items=[],recent=[],sources=new Set(),tz=zones[code],today=dayOf(now,tz)
+ const items=[],recent=[],extra=[],sources=new Set(),tz=zones[code],today=dayOf(now,tz)
  for(const match of xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)){
   const field=key=>decodeXml(match[1].match(new RegExp('<'+key+'\\b[^>]*>([\\s\\S]*?)</'+key+'>','i'))?.[1]||'')
   const stamp=Date.parse(field('pubDate')),source=agency?'Agência Brasil':field('source'),url=field('link')
   if(!source||source.length>100||!Number.isFinite(stamp)||stamp>now+60000||now-stamp>86400000||(agency?!url.startsWith("https://agenciabrasil.ebc.com.br/"):!/^https:\/\/news\.google\.com\/(?:rss\/)?articles\//.test(url)))continue
   let title=field('title')
   if(title.endsWith(' - '+source))title=title.slice(0,-3-source.length)
-  if(!title||title.length>260||(!agency&&sources.has(source))||items.concat(recent).some(x=>x.title===title))continue
+  if(!title||title.length>260||items.concat(recent,extra).some(x=>x.title===title))continue
+  if(!agency&&sources.has(source)){if(extra.length<10)extra.push({title,url,source,stamp});continue}
   if(dayOf(stamp,tz)===today){items.push({title,url,source,stamp});sources.add(source)}else if(recent.length<10)recent.push({title,url,source,stamp})
   if(items.length===10)break
  }
- return items.concat(recent).slice(0,10)
+ return items.concat(extra,recent).slice(0,10)
 }
 const editions=new Map()
 async function readNews(code){
  if(!regions.includes(code))return []
  const hit=editions.get(code)
  if(hit&&Date.now()<hit.until)return hit.items
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),4400)
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),2900)
  async function loadSource(agency){
   try{
    const url=agency?'https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml':newsURL(code,true)
