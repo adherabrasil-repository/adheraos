@@ -433,11 +433,70 @@ body:not(.sub) #dock{grid-row:2}
 @media(prefers-reduced-motion:reduce){#loading,#loading *,#loading .welcome::before,#loading .welcome::after{animation:none!important;transition:none!important}}
 #enterPortal.hero-glow{isolation:isolate;overflow:hidden}
 #enterPortal.hero-glow::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse 75% 100% at var(--glow-x,50%) var(--glow-y,60%),#f0e8ff26 0%,#ab55e637 24%,transparent 72%),radial-gradient(ellipse 95% 140% at calc(var(--glow-x,50%) + 24%) calc(var(--glow-y,60%) + 25%),#083cff66 0%,#1826d92b 44%,transparent 78%)}
+/* O logotipo e o botão ocupam juntos o centro óptico da abertura. */
+#loading .welcome{grid-template-rows:minmax(0,1fr) auto minmax(0,1fr)}
+#loading .welcomeBrand{transform:translateY(0);transition:transform .88s cubic-bezier(.21,.72,.16,1)}
+#loading.complete .welcomeBrand{transform:translateY(clamp(-62px,-5.4vh,-41px))}
+#loading .lockup{animation-duration:.68s}
+#loading #enterPortal{top:calc(100% + clamp(20px,3.6vh,36px));left:50%;transform:translateX(-50%);margin:0}
+#loading #enterPortal:not([hidden]){animation:liftCTA .64s .21s cubic-bezier(.17,.71,.23,1) both}
+@keyframes liftCTA{from{transform:translate(-50%,17px);opacity:0;filter:blur(4px)}to{transform:translate(-50%,0);opacity:1;filter:none}}
+#loading .welcome::after{background:linear-gradient(180deg,#08041960 0%,#0a081313 28%,#08061820 58%,#050511df 100%)}
+#loading .welcome::before{transition:opacity .95s ease,transform 8s cubic-bezier(.18,.6,.27,1)}
+#loading #dayNews{width:100%;margin-bottom:max(5.5vh,env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:22px;visibility:visible;opacity:1;overflow:visible;transition:none}
+#newsWindow{width:min(100%,850px);overflow:hidden;overflow:clip;grid-column:1;grid-row:1}
+#newsRail{transition:transform .88s cubic-bezier(.26,.05,.14,1)}
+#newsRail.tracking{transition:none}
+#newsRail.settle{transition-duration:.52s}
+#newsRail .newsSlide{grid-template-columns:minmax(0,1fr);padding:6px 0;align-content:center}
+#dayNews .sincSlot{width:156px;justify-content:flex-end;justify-self:end;grid-column:2;grid-row:1;min-height:0}
+#loading #sincNews:not([hidden]){animation:liftSinc .65s ease-out .18s both}
+@keyframes liftSinc{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#loading.ready #welcomeTop{transition-delay:0s}
+@media(max-width:700px){
+ #loading #dayNews{grid-template-columns:1fr;row-gap:9px;margin-bottom:max(20px,env(safe-area-inset-bottom))}
+ #dayNews .sincSlot{grid-column:1;grid-row:2;min-height:40px;margin:0}
+ #loading #enterPortal{top:calc(100% + 22px)}
+ #loading .welcome{min-height:max(100dvh,620px)}
+ #loading .newsHeadline{-webkit-line-clamp:3}
+}
+@media(max-height:680px){
+ #loading #dayNews{margin-bottom:12px}
+ #loading .lockup{font-size:clamp(46px,10vh,64px)}
+ #loading #enterPortal{top:calc(100% + 13px);min-height:40px}
+ #loading .newsHeadline{-webkit-line-clamp:2;font-size:17px}
+ #loading.complete .welcomeBrand{transform:translateY(-36px)}
+}
+@media(max-height:480px) and (min-width:701px){
+ #loading .welcome{grid-template-rows:.85fr auto 1.15fr}
+ #loading .lockup{font-size:40px}
+ #loading #enterPortal{top:calc(100% + 9px);min-height:36px}
+}
+/* Mesmo acabamento do acesso. A curva externa acompanha a margem dos itens. */
+:root{--capsula:999px;--curva-card:56px}
+.tile,[data-page=panel] .tile{border-radius:var(--curva-card)}
+.tile>.split:first-child,.tile>.intro:first-child{padding-inline:9px 6px}
+.tile>.split:first-child + p,.tile>.metric+p,.tile>.split:first-child + small{margin-inline:9px}
+.tile>.meter:last-child{margin-inline:10px}
+.tile .metric{padding-inline:9px}
+.item,.node,.path button,.chip,.primary,.soft,input.field,select.field,.badge,.node .badge,.tile .badge{border-radius:var(--capsula)}
+.item,[data-page=panel] .item{padding-inline-end:19px}
+.node{padding-inline-start:max(11px,calc(var(--nw)*.057))}
+textarea.field,.answer{border-radius:26px}
+dialog{border-radius:38px}
+@media(max-width:959px),(max-height:870px){:root{--curva-card:45px}}
+@media(max-width:700px){
+ :root{--curva-card:43px}
+ .tile>.split:first-child,.tile>.intro:first-child{padding-inline:6px 4px}
+ .item,[data-page=panel] .item{padding-inline-end:14px}
+ dialog{border-radius:32px}
+}
+
 </style>
 </head>
 <body>
 <div id="sky" aria-hidden="true"></div>
-<section id="loading" aria-label="Boas-vindas à Adhera" aria-busy="true" tabindex="-1">
+<section hidden id="loading" aria-label="Boas-vindas à Adhera" aria-busy="true" tabindex="-1">
  <div class="welcome">
   <div id="welcomeTop">
    <time><span id="localClock"></span><span id="localDate"></span></time>
@@ -453,11 +512,11 @@ body:not(.sub) #dock{grid-row:2}
    <button id="enterPortal" type="button" hidden>Entrar no portal</button>
   </div>
   <section id="dayNews" aria-label="Notícias do dia" aria-roledescription="carrossel">
-   <div id="newsRail"></div>
+   <div id="newsWindow"><div id="newsRail"></div></div><div class="sincSlot">
    <a id="sincNews" hidden href="https://revo-hero-preview.workspace-de-6349.chatgpt.site/portal?demo=1" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="Sinc News — abrir REVO Capital em nova aba" title="REVO Capital · Abre em nova aba">
     <svg aria-hidden="true" viewBox="0 0 180 85" width="28" height="14" fill="currentColor"><path d="M82.6 47.6 59.3 67.5C52.3 73.8 45.5 77.1 36.9 77.1 17.2 77.1 1.8 61.5 1.8 41.9 1.8 22.3 17.5 6 37.3 6 45.6 6 52.5 8.6 59 13L129.1 62.1C133.9 65.3 138.5 67.3 144.5 67.3 158.5 67.3 169.3 56.3 169.3 42.2 169.3 27 157.9 15.2 142.7 15.2 137 15.2 132.8 16.7 127.6 19.8L99.3 37.3 125.1 16.3C130.7 11.8 137.4 9.4 144.7 9.4 163.1 9.4 178.5 24.8 178.5 43.6 178.5 63.2 163.1 79 143.3 79 135.8 79 128.8 76.8 122.5 72.6L52.5 23.6C47.7 20.1 43.1 18.5 37.6 18.5 23.6 18.5 12.8 29.7 12.8 43.7 12.8 57.8 24.7 69.1 38.7 69.1 44.4 69.1 48.9 67.1 53.8 64.1Z"/></svg>
     Sinc News
-   </a>
+   </a></div>
   </section>
  </div>
 </section>
@@ -1092,7 +1151,7 @@ function stopNewsTimer(){
 }
 function syncNewsTimer(){
  stopNewsTimer()
- if(newsDone||swipe||pausedByKey||document.hidden||intro.inert||intro.hidden||!intro.classList.contains('ready')||!headlines.length)return
+ if(staged||newsDone||swipe||pausedByKey||document.hidden||intro.inert||intro.hidden||!intro.classList.contains('ready')||!headlines.length)return
  newsDeadline=performance.now()+newsRemaining
  newsTimer=setTimeout(()=>{
   newsDeadline=0
@@ -1102,7 +1161,7 @@ function syncNewsTimer(){
 }
 function finishNews(){
  stopNewsTimer()
- newsDone=true
+ newsDone=true;intro.classList.add('complete')
  $('#enterPortal').hidden=false
  sincButton.hidden=false
 }
@@ -1127,31 +1186,26 @@ function makeSlide(article,index){
  link.href=article.url
  link.textContent=article.title
  slide.append(label,link)
- if(index===headlines.length-1){
-  const slot=document.createElement('div')
-  slot.className='sincSlot'
-  slot.append(sincButton)
-  slide.append(slot)
- }
  return slide
 }
 function showNews(index,mode='auto'){
  const focusStory=newsRail.contains(document.activeElement)
  if(newsDone&&index<headlines.length-1){
+  intro.classList.remove('complete')
   newsDone=false
   $('#enterPortal').hidden=true
   sincButton.hidden=true
  }
  newsIndex=index
- newsRail.classList.toggle('tracking',mode==='initial')
+ newsRail.classList.remove('tracking')
  newsRail.classList.toggle('settle',mode==='gesture')
  newsRail.style.transform='translate3d(0,'+(-100*index)+'%,0)'
  Array.from(newsRail.children).forEach((slide,i)=>{slide.inert=i!==index})
  if(focusStory)newsRail.children[index].querySelector('a').focus({preventScroll:true})
  const article=headlines[index]
  stopNewsTimer()
- const readTime=article.stamp?Math.min(6800,Math.max(3400,article.title.length*47+800)):1900
- newsRemaining=readTime+(mode==='initial'?700:mode==='gesture'?520:860)
+ const readTime=article.stamp?Math.min(3550,Math.max(2550,article.title.length*36)):1850
+ newsRemaining=readTime+(mode==='gesture'?520:880)
  syncNewsTimer()
 }
 function bindNewsSwipe(){
@@ -1221,36 +1275,66 @@ function setEdition(code,remember=false){
  if(remember){try{localStorage.setItem(regionKey(),code)}catch{}}
  updateClock()
 }
+// A edição pode carregar enquanto o portal consulta os dados da conta.
+let warmFeed=null
+async function readEdition(code,signal){
+ const res=await fetch('/api/adhera-news?region='+code,{signal,headers:{Accept:'application/json'},credentials:'same-origin'})
+ if(!res.ok)return []
+ return await res.json()
+}
+function validNews(list){
+ const now=Date.now()
+ if(!Array.isArray(list))return []
+ return list.filter(x=>typeof x?.title==='string'&&x.title.trim()&&typeof x.source==='string'&&x.source&&typeof x.url==='string'&&((currentRegion==='BR'&&x.url.startsWith('https://agenciabrasil.ebc.com.br/'))||/^https:\/\/news\.google\.com\/(?:rss\/)?articles\//.test(x.url))&&Number.isFinite(x.stamp)&&x.stamp<=now+60000&&now-x.stamp<86400000).slice(0,3)
+}
+function warmNews(code){
+ const ctrl=new AbortController()
+ const timeout=setTimeout(()=>ctrl.abort(),3800)
+ warmFeed={code,ctrl,promise:readEdition(code,ctrl.signal).catch(()=>[]).finally(()=>clearTimeout(timeout))}
+}
+let staged=false
+function rollFirst(){
+ if(!staged||intro.hidden||intro.inert||!intro.classList.contains('ready'))return
+ staged=false
+ newsRail.getBoundingClientRect()
+ showNews(0,'initial')
+}
 async function fetchEdition(){
  newsAbort?.abort()
  stopNewsTimer()
- const code=currentRegion,ctrl=new AbortController()
+ if(warmFeed&&warmFeed.code!==currentRegion){warmFeed.ctrl.abort();warmFeed=null}
+ if(!warmFeed)warmNews(currentRegion)
+ const {ctrl,code,promise}=warmFeed
+ warmFeed=null
  newsAbort=ctrl
- newsDone=false
- headlines=[]
- newsIndex=0
- swipe=null
- blockNewsClick=false
- pausedByKey=false
- $('#enterPortal').hidden=true
- sincButton.hidden=true
+ newsDone=staged=false
+ intro.classList.remove('complete')
+ headlines=[];newsIndex=0;swipe=null;blockNewsClick=pausedByKey=false
+ $('#enterPortal').hidden=sincButton.hidden=true
  newsRail.className='tracking'
- newsRail.style.transform='translate3d(0,0,0)'
+ newsRail.style.transform='translate3d(0,100%,0)'
  newsRail.replaceChildren()
- const timer=setTimeout(()=>ctrl.abort(),5000)
- let fresh=[]
+ const cacheKey='adhera-public-news-v2-'+code
+ let cached=[]
  try{
-  const res=await fetch('/api/adhera-news?region='+code,{signal:ctrl.signal,headers:{Accept:'application/json'},credentials:'same-origin'})
-  if(res.ok){
-   const list=await res.json(),now=Date.now()
-   if(Array.isArray(list))fresh=list.filter(x=>typeof x?.title==='string'&&x.title.trim()&&x.source&&((code==='BR'&&typeof x.url==='string'&&x.url.startsWith('https://agenciabrasil.ebc.com.br/'))||/^https:\/\/news\.google\.com\/(?:rss\/)?articles\//.test(x.url))&&Number.isFinite(x.stamp)&&x.stamp<=now+60000&&now-x.stamp<86400000)
-  }
- }catch{}finally{clearTimeout(timer)}
+  const cache=JSON.parse(sessionStorage.getItem(cacheKey))
+  if(cache?.time>Date.now()-180000)cached=validNews(cache.items)
+ }catch{}
+ function save(list){
+  if(ctrl!==newsAbort)return []
+  const items=validNews(list)
+  if(items.length)try{sessionStorage.setItem(cacheKey,JSON.stringify({items,time:Date.now()}))}catch{}
+  return items
+ }
+ const freshPromise=promise.then(save)
+ const fresh=cached.length===3?cached:await freshPromise
  if(ctrl!==newsAbort||intro.inert||intro.hidden)return
  headlines=fresh.length?fresh:[['Principais notícias',''],['Economia e negócios','economia negócios'],['Tecnologia e inovação','tecnologia inovação']].map(([title,topic])=>({title:title+' · '+geoNames.of(code),source:'Google Notícias',url:newsURL(code,false,topic)}))
  newsRail.replaceChildren(...headlines.map(makeSlide))
- showNews(0,'initial')
+ staged=true
+ rollFirst()
 }
+
 function openWelcome(replay=false){
  if(replay){modal.close();stop();restoreGesture()}
  $('#desktop').inert=true
@@ -1268,9 +1352,9 @@ function openWelcome(replay=false){
  setEdition(currentRegion||guessCountry())
  clearInterval(introClock);introClock=setInterval(updateClock,15000)
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
- const reveal=()=>{if(intro.inert||intro.hidden)return;intro.classList.add('ready');syncNewsTimer();intro.removeAttribute('aria-busy');if(replay)intro.focus({preventScroll:true})}
+ const reveal=()=>{if(intro.inert||intro.hidden)return;intro.classList.add('ready');rollFirst();intro.removeAttribute('aria-busy');if(replay)intro.focus({preventScroll:true})}
  if(replay||reduce)reveal()
- else setTimeout(reveal,Math.max(550,1350-performance.now()))
+ else setTimeout(reveal,Math.max(60,460-performance.now()))
 }
 function closeWelcome(){
  if(intro.inert||intro.hidden)return
@@ -1289,6 +1373,7 @@ async function boot(){
  const {data,error}=await supabaseClient.auth.getSession()
  if(error||!data.session){location.replace('/acesso');return}
  uid=data.session.user.id
+ warmNews(guessCountry())
  supabaseClient.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||(s&&s.user.id!==uid)){document.body.replaceChildren();location.replace('/acesso')}})
  const query=t=>supabaseClient.from(t).select('*').eq('user_id',uid)
  const [p,r,b]=await Promise.all([query('client_profiles').maybeSingle(),query('client_projects'),query('client_proposals')])
@@ -1298,7 +1383,7 @@ async function boot(){
  openWelcome()
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
-boot().catch(()=>{if($('#loading'))$('#loading').innerHTML='<p class="retry">Não foi possível abrir a sessão. <a href="/acesso">Voltar ao acesso</a></p>'})
+boot().catch(()=>{intro.hidden=false;if($('#loading'))$('#loading').innerHTML='<p class="retry">Não foi possível abrir a sessão. <a href="/acesso">Voltar ao acesso</a></p>'})
 
 })();
 </script>
