@@ -293,6 +293,44 @@ body:not(.sub) #dock{grid-row:2}
 .hero-glow:focus-visible::before{opacity:1}
 
 @media(hover:hover) and (pointer:fine){.hero-glow:hover::before{opacity:1}}
+
+/* Área de zoom do painel */
+#view[data-page=panel]{overflow:clip;touch-action:none;overscroll-behavior:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#view[data-page=panel].moving{cursor:grabbing}
+#view .panelBoard{position:absolute;left:50%;top:50%;translate:-50% -50%;margin:0;transform-origin:center;will-change:transform;animation-name:revealMap}
+#view[data-page=panel].moving .tile{transform:none}
+#dock.panelDock{grid-template-columns:minmax(max-content,1fr) minmax(240px,min(44vw,630px)) minmax(max-content,1fr);gap:12px}
+.panelCamera{display:flex;align-items:center;justify-self:end;padding:5px;border-radius:40px}
+.panelCamera .icon,.panelCamera #pct{width:36px;height:36px;border-radius:50%;flex:none}
+.panelCamera .icon svg{width:18px;height:18px}
+.panelCamera #pct{width:52px;font-size:13px;font-variant-numeric:tabular-nums;border-radius:32px}
+.panelCamera #pct:hover{background:#ffffff18}
+.panelCamera .icon:focus-visible,.panelCamera #pct:focus-visible{outline-offset:0}
+.panelCamera .scaleTools{display:flex}
+@media(max-width:1200px){
+ #dock.panelDock{grid-template-columns:auto minmax(0,1fr) auto}
+ .panelCamera .icon{width:33px}
+}
+@media(max-width:959px){
+ .panelCamera>[data-do=help]{display:none}
+ #dock.panelDock{gap:8px;padding-inline:2.5vw}
+ .panelCamera .icon{width:32px}
+}
+@media(max-width:765px){
+ #dock.panelDock{display:flex;justify-content:center;padding-inline:6px}
+ #dock.panelDock .compose{display:none}
+ #dock.panelDock .panelSwitch button{padding:0 10px;font-size:13px;gap:0}
+ #dock.panelDock .panelSwitch button svg{display:none}
+ .panelCamera #pct{width:45px;font-size:12px}
+ .panelCamera .icon{width:32px}
+}
+@media(max-width:370px){
+ #dock.panelDock{gap:4px}
+ #dock.panelDock .panelSwitch button{padding:0 7px;font-size:12px}
+ .panelCamera .icon{width:28px}
+ .panelCamera #pct{width:40px}
+ .panelCamera .icon svg{width:16px;height:16px}
+}
 </style>
 </head>
 <body>
@@ -560,17 +598,38 @@ function modules(){
  }
 }
 
-// Navegação espacial do ÆON. Só o conteúdo do mapa recebe a transformação.
+// Câmera compartilhada pelo painel e pelo mapa. Barras e janelas ficam fora da transformação.
+function canZoom(){return page==='map'||page==='panel'}
+function fitPanel(reset=true){
+ const board=view.querySelector('.panelBoard')
+ if(!board)return
+ const wasDefault=zoom===baseScale && Math.abs(initialY-panY)<1 && panX===0
+ canvasWidth=board.offsetWidth
+ canvasHeight=board.offsetHeight
+ baseScale=1
+ initialY=Math.max(0,(canvasHeight-view.clientHeight)/2)
+ if(reset||wasDefault)centerCamera()
+ else paintCamera()
+}
+function sizeWorkspace(reset){
+ if(page==='map')drawMap(reset)
+ if(page==='panel')fitPanel(reset)
+}
 let panX=0,panY=0,baseScale=1,initialY=0,canvasWidth=0,canvasHeight=0,frame=0
 const fingers=new Map()
 let moving=false,skipClick=false
 const limit=(n,max)=>Math.max(-max,Math.min(max,n))
 function paintCamera(){
- const map=$('.map')
+ const map=view.querySelector('.map,.panelBoard')
  if(!map)return
  const w=view.clientWidth,h=view.clientHeight
+ if(page==='panel' && innerWidth<960){
+  panX=limit(panX,Math.max(0,(canvasWidth*zoom-w)/2+12))
+  panY=limit(panY,Math.max(0,(canvasHeight*zoom-h)/2))
+ }else{
  panX=limit(panX,Math.max(0,(canvasWidth*zoom+w)/2-Math.min(w*.27,210)))
  panY=limit(panY,Math.max(0,(canvasHeight*zoom+h)/2-Math.min(h*.23,110)))
+ }
  map.style.transform=`translate3d(${panX}px,${panY}px,0) scale(${zoom})`
  const pct=$('#pct')
  if(pct)pct.textContent=Math.round(100*zoom/baseScale)+'%'
@@ -596,7 +655,7 @@ function bindCamera(){
   return [(a.clientX+b.clientX-r.width)/2-r.left,(a.clientY+b.clientY-r.height)/2-r.top,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)]
  }
  view.addEventListener('pointerdown',e=>{
-  if(page!=='map'||e.button!==0||fingers.size>=2)return
+  if(!canZoom()||e.button!==0||fingers.size>=2)return
   if(!fingers.size)skipClick=false
   fingers.set(e.pointerId,e)
   if(fingers.size===2)moving=skipClick=true
@@ -605,14 +664,14 @@ function bindCamera(){
  })
  view.addEventListener('pointermove',e=>{
   const old=fingers.get(e.pointerId)
-  if(!old||page!=='map')return
+  if(!old||!canZoom())return
   if(fingers.size===2){
    const a=mid();fingers.set(e.pointerId,e);const b=mid()
    magnify(b[2]/Math.max(1,a[2]),a[0],a[1],b[0]-a[0],b[1]-a[1]);return
   }
   const dx=e.clientX-old.clientX,dy=e.clientY-old.clientY
   if(!moving&&Math.hypot(dx,dy)<5)return
-  if(!moving){view.classList.add('moving');lightNode(null)}
+  if(!moving){view.classList.add('moving');if(page==='map')lightNode(null)}
   moving=skipClick=true
   fingers.set(e.pointerId,e)
   panX+=dx;panY+=dy;queueCamera()
@@ -624,14 +683,14 @@ function bindCamera(){
   if(skipClick&&e.detail){e.preventDefault();e.stopImmediatePropagation();skipClick=false}
  },true)
  view.addEventListener('wheel',e=>{
-  if(page!=='map'||modal.open)return
+  if(!canZoom()||modal.open)return
   e.preventDefault()
   const r=view.getBoundingClientRect(),units=e.deltaMode===1?16:e.deltaMode===2?r.height:1
   magnify(Math.exp(-limit(e.deltaY*units*(e.ctrlKey?.009:.0016),.8)),e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)
  },{passive:false})
- view.addEventListener('dblclick',e=>{if(page==='map'&&!e.target.closest('button'))centerCamera()})
+ view.addEventListener('dblclick',e=>{if(canZoom()&&!e.target.closest('button'))centerCamera()})
  window.addEventListener('keydown',e=>{
-  if(page!=='map'||modal.open||e.altKey||e.ctrlKey||e.metaKey)return
+  if(e.target.closest('input,textarea,select,[contenteditable]')||!canZoom()||modal.open||e.altKey||e.ctrlKey||e.metaKey)return
   if(e.key==='+'||e.key==='=')magnify(1.22)
   else if(e.key==='-')magnify(1/1.22)
   else if(e.key==='0'||e.key==='Home')centerCamera()
@@ -643,7 +702,7 @@ function bindCamera(){
   e.preventDefault();queueCamera()
  })
  view.addEventListener('focusin',e=>{
-  if(page!=='map'||!e.target.matches('button:focus-visible'))return
+  if(!canZoom()||!e.target.matches('button:focus-visible'))return
   const a=e.target.getBoundingClientRect(),r=view.getBoundingClientRect()
   if(a.left<r.left||a.right>r.right)panX+=r.left+r.width/2-a.left-a.width/2
   if(a.top<r.top||a.bottom>r.bottom)panY+=r.top+r.height/2-a.top-a.height/2
@@ -709,13 +768,18 @@ function render(){
  const switcher=['panel','map'].map(n=>`<button data-do="go:${n}" title="${names[n]}" aria-label="${names[n]}" ${page===n?'class="on" aria-current="page"':''}>${ic(n==='panel'?'PanelTop':'Network',16)}${names[n]}</button>`).join('')
  let active=$('nav .on')
  if(active)active.parentNode.scrollLeft=active.offsetLeft-active.parentNode.offsetWidth/2+active.offsetWidth/2
+ const surface=page==='panel'?'painel':'mapa'
+ const toolbar=`<div class="scaleTools">${iconButton('Afastar','minus','Minus','icon')}<button data-do="reset" title="Recentralizar ${surface} (0)" aria-label="Centralizar e ajustar ${surface}" id="pct">${Math.round(zoom*100)}%</button>${iconButton('Aproximar','plus','Plus','icon')}
+ ${iconButton('Recentralizar '+surface,'reset','Target','icon')}${iconButton(full?'Restaurar':'Ampliar','full',full?'Minimize':'Maximize','icon')}</div>`
+ $('#dock').classList.toggle('panelDock',page==='panel')
  $('#dock').innerHTML=page==='map'?`<div class="pills mapdock">
  ${switcher}
  <button data-do="hardware" aria-pressed="${showHardware}">${ic('Server',16)}Onde opera</button>
  <button data-do="chat" aria-label="Conversar com ÆON">${ic('MessageSquare',16)}<span>ÆON</span></button>
- <div class="scaleTools">${iconButton('Afastar','minus','Minus','icon')+'<button data-do="reset" title="Recentralizar o mapa (0)" aria-label="Centralizar e ajustar mapa" id="pct">'+Math.round(zoom*100)+'%</button>'+iconButton('Aproximar','plus','Plus','icon')}
- ${iconButton('Recentralizar mapa','reset','Target','icon')}${iconButton(full?'Restaurar':'Ampliar','full',full?'Minimize':'Maximize','icon')}</div>
- </div>`:`<div class="pills">${switcher}</div>${composer()}
+ ${toolbar}
+ </div>`:page==='panel'?`<div class="pills panelSwitch">${switcher}</div>
+ ${composer()}
+ <div class="panelCamera glass">${iconButton('Assistente','chat','MessageSquare','icon')}${iconButton('Ajuda','help','CircleHelp','icon')}${toolbar}</div>`:`<div class="pills">${switcher}</div>${composer()}
  <div class="tools glass">${iconButton('Assistente','chat','MessageSquare','icon')+iconButton('Ajuda','help','CircleHelp','icon')}</div>`
  applySelectionLight($('#top'));applySelectionLight($('#dock'))
  drawPage()
@@ -723,7 +787,8 @@ function render(){
 function drawPage(){
  view.dataset.page=page;view.innerHTML=page==='map'?mapMarkup():'<div class="wrap">'+modules()+'</div>'
  applySelectionLight(view)
- if(page==='map')drawMap(true)
+ if(page==='panel')view.firstElementChild.classList.add('panelBoard')
+ sizeWorkspace(true)
  if(page==='compute')resource()
  if(page==='lab')test()
 }
@@ -784,13 +849,18 @@ function act(cmd){
  case 'close':modal.close();break
  case 'apps':show('Aplicativos',list(['agents','memory','compute','matrix','lab','intelligence'].map(moduleItem))+'<h4>Portal</h4>'+list(['map',...nav.filter(n=>n!=='intelligence')].map(moduleItem))+list([item('Como navegar','Guia do portal','CircleHelp','help')]));break
  case 'profile':show(profile.contact_name||'Minha conta','<p>'+esc(profile.company_name)+'</p>'+list([moduleItem('settings'),moduleItem('workspace'),item('Resumo do dia','Ver contexto','Calendar','brief'),item('Sair','Encerrar sessão','Power','logout')]));break
- case 'help':show('Como navegar','<p>Arraste o mapa para mover e use a roda do mouse ou dois dedos para ajustar o zoom. Toque na mira para recentralizar. No celular, use Ampliar para ver as conexões.</p><p>No mapa, selecione uma função para descobrir o que ela faz e com quem se conecta. Abra o Painel para ver projetos, propostas e ações rápidas. Em Aplicativos, use o Workspace para preparar solicitações.</p><h4>Sobre os dados</h4><p>O perfil, os projetos e as propostas vêm da sua conta. Os cenários, níveis e recursos de IA são demonstrações locais. Arquivos e conversas desta sessão são descartados ao recarregar.</p><div class="actions bottom">'+button('Ver exemplo','scenario:0','Play')+'</div>');break
+ case 'help':show('Como navegar','<p>Arraste o Painel ou o Mapa para mover e use a roda do mouse ou dois dedos para ajustar o zoom. Toque na mira para recentralizar. No celular, use Ampliar para ver as conexões.</p><p>No mapa, selecione uma função para descobrir o que ela faz e com quem se conecta. Abra o Painel para ver projetos, propostas e ações rápidas. Em Aplicativos, use o Workspace para preparar solicitações.</p><h4>Sobre os dados</h4><p>O perfil, os projetos e as propostas vêm da sua conta. Os cenários, níveis e recursos de IA são demonstrações locais. Arquivos e conversas desta sessão são descartados ao recarregar.</p><div class="actions bottom">'+button('Ver exemplo','scenario:0','Play')+'</div>');break
  case 'brief':brief();break
  case 'weather':weather();break
  case 'bell':readBell=true;$('.alert')?.classList.remove('alert');show('Notificações',list([item('Resumo da conta',projects.length+' projetos · '+proposals.length+' propostas','Calendar','go:panel'),item('Conheça o ÆON','Navegue pelas 16 funções','Network','go:agents')]));break
  case 'levels':show('Níveis de referência','<p>Cada nível ilustra o percentual de respostas aceitas em casos de teste. Não representa uma avaliação do seu ambiente.</p><h4>Faixas de acerto</h4><p>1 · Abaixo de 50%<br>2 · 50% a 69%<br>3 · 70% a 84%<br>4 · 85% a 94%<br>5 · A partir de 95%</p><p class="bottom">Os níveis não alteram as permissões de acesso.</p>');break
  case 'hardware':{const saved=[zoom,panX,panY];showHardware=!showHardware;render();[zoom,panX,panY]=saved;paintCamera();break}
- case 'full':full=!full;render();if(full&&innerWidth>=960)magnify(1.16);break
+ case 'full':{
+  full=!full;render()
+  if(full&&innerWidth>=960)magnify(1.16)
+  if(full&&page==='panel'&&innerWidth<960)paintCamera()
+  break
+ }
  case 'minus':case 'plus':magnify(a==='plus'?1.25:.8);break
  case 'reset':centerCamera();break
  case 'filter':agentFilter=i;drawPage();break
@@ -835,8 +905,8 @@ for(const evt of ['pointerover','focusin','pointerout','focusout'])view.addEvent
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&full&&!modal.open)act('full')})
 window.addEventListener('popstate',()=>{if(uid)navigate(location.hash.slice(1),false)})
 let resizeTimer
-window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{drawMap(true)},100)})
-document.fonts.ready.then(()=>drawMap(false))
+window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{sizeWorkspace(true)},100)})
+document.fonts.ready.then(()=>sizeWorkspace(false))
 bindCamera()
 async function boot(){
  const {data,error}=await supabaseClient.auth.getSession()
