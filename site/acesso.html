@@ -82,6 +82,11 @@ body.entering #arrival{visibility:visible;opacity:1}
 body.entering .lockup{transform:none!important;filter:none!important}
 @media(max-width:700px){#arrival .lockup{font-size:clamp(46px,14vw,80px)}}
 @media(prefers-reduced-motion:reduce){#arrival,#arrival .lockup{transition:none}}
+.remember{display:flex;align-items:center;gap:10px;width:fit-content;margin:-9px 7px 5px;min-height:36px;cursor:pointer;color:#ddd9eb;font-size:14px}
+.remember input{appearance:none;flex:none;display:grid;place-items:center;width:18px;height:18px;padding:0;margin:0;border-radius:6px;border:1px solid #ffffff57;background:#100e1b;cursor:pointer}
+.remember input:checked{background:linear-gradient(130deg,#a360f7,#404fff);border-color:#baabff}
+.remember input:checked::after{content:"";width:4px;height:9px;border:solid white;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.remember input:focus-visible{outline:2px solid #c7baff;outline-offset:3px}
 </style></head>
 <body><div id="arrival" aria-hidden="true"><div class="lockup"><svg width="108" height="80" viewBox="0 0 108 80" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><ellipse cx="54" cy="40" rx="51" ry="37"/><path d="M16 15C-4 55 108 64 92 15M16 65C-4 25 108 16 92 65"/></svg> Adhera</div></div><div class="entry">
 <div class="sky" aria-hidden="true"><div class="aurora"><i></i><i></i><i></i></div><div class="art"><svg viewBox="0 0 772 556" focusable="false"><defs><linearGradient id="symbol-material" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7344b4" stop-opacity=".28"/><stop offset=".28" stop-color="#ab55e6" stop-opacity=".25"/><stop offset=".55" stop-color="#8080ff" stop-opacity=".23"/><stop offset=".78" stop-color="#1644ff" stop-opacity=".3"/><stop offset="1" stop-color="#083cff" stop-opacity=".27"/></linearGradient><radialGradient id="symbol-light" cx=".16" cy=".95" r=".85"><stop stop-color="#f0edff" stop-opacity=".16"/><stop offset=".35" stop-color="#b999ee" stop-opacity=".07"/><stop offset=".7" stop-color="#7485ff" stop-opacity=".025"/><stop offset="1" stop-color="#083cff" stop-opacity="0"/></radialGradient><mask id="original-symbol-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="772" height="556" style="mask-type:alpha"><image href="adhera-symbol.png" width="772" height="556"/></mask><filter id="symbol-relief" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation=".55" result="soft-alpha"/><feOffset in="soft-alpha" dx=".65" dy=".9" result="light-offset"/><feComposite in="SourceAlpha" in2="light-offset" operator="arithmetic" k2="1" k3="-1" result="light-rim"/><feFlood flood-color="#c7bcff" flood-opacity=".3" result="light-color"/><feComposite in="light-color" in2="light-rim" operator="in" result="rim"/><feOffset in="soft-alpha" dx="-.8" dy="-1.2" result="shade-offset"/><feComposite in="SourceAlpha" in2="shade-offset" operator="arithmetic" k2="1" k3="-1" result="shade-rim"/><feFlood flood-color="#00030c" flood-opacity=".5" result="shade-color"/><feComposite in="shade-color" in2="shade-rim" operator="in" result="inner-shade"/><feComposite in="inner-shade" in2="SourceGraphic" operator="over" result="shaded-material"/><feComposite in="rim" in2="shaded-material" operator="over"/></filter></defs><g filter="url(#symbol-relief)"><g mask="url(#original-symbol-mask)"><path fill="url(#symbol-material)" d="M0 0h772v556H0z"/><path fill="url(#symbol-light)" d="M0 0h772v556H0z"/></g></g></svg></div></div>
@@ -90,10 +95,11 @@ body.entering .lockup{transform:none!important;filter:none!important}
 <h1 id="title">Portal do cliente<span>.</span></h1>
 <p id="explain" hidden></p>
 <form id="loginForm" method="post" autocomplete="on" onsubmit="return false">
-<div class="field"><div class="line"><label for="email">E-mail corporativo</label></div><div class="box"><input type="email" id="email" required placeholder="nome@empresa.com" autocomplete="username" autocapitalize="none" spellcheck="false"></div></div>
+<div class="field"><div class="line"><label for="email">E-mail corporativo</label></div><div class="box"><input type="email" id="email" name="username" required placeholder="nome@empresa.com" autocomplete="username" autocapitalize="none" spellcheck="false"></div></div>
 <div class="field" id="password"><div class="line"><label for="pass">Senha</label><button class="link" type="button" id="forgot">Esqueci minha senha</button></div>
-<div class="box"><input type="password" id="pass" required placeholder="Sua senha" autocomplete="current-password"><button class="eye" aria-label="Mostrar senha" aria-pressed="false" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3.3"/><path class="strike" d="M3 3l18 18"/></svg></button></div></div>
+<div class="box"><input type="password" id="pass" name="password" required placeholder="Sua senha" autocomplete="current-password"><button class="eye" aria-label="Mostrar senha" aria-pressed="false" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3.3"/><path class="strike" d="M3 3l18 18"/></svg></button></div></div>
 <div class="field" id="confirm" hidden><div class="line"><label for="pass2">Confirmar senha</label></div><div class="box"><input id="pass2" type="password" placeholder="Repita sua senha" autocomplete="new-password"></div></div>
+<label class="remember" id="rememberRow"><input type="checkbox" id="remember">Lembrar meu acesso</label>
 <button class="action" type="submit" id="submit">Entrar</button>
 <div id="status" role="status" aria-live="polite" hidden></div></form>
 <p class="note" id="signup">Ainda não tem acesso? <a href="/diagnostico">Solicitar diagnóstico</a></p>
@@ -117,6 +123,7 @@ function report(msg='',error=false){
  statusBox.hidden=!msg;statusBox.textContent=msg;statusBox.classList.toggle('error',error)
 }
 function change(next){
+ $('#rememberRow').hidden=!['signin','signup'].includes(next)
  mode=next
  const [title,cta,desc]=labels[next],creating=['signup','reset'].includes(next)
  $('#title').replaceChildren(title,Object.assign(document.createElement('span'),{textContent:'.'}))
@@ -160,6 +167,26 @@ form.onsubmit=async e=>{
 const auth=supabaseClient.auth
 const params=new URLSearchParams(location.search), fragment=new URLSearchParams(location.hash.slice(1))
 invitation=params.get('token')||fragment.get('token')
+const remember=$('#remember'),emailKey='adhera.rememberedEmail.v1'
+try{
+ if(!invitation&&!params.has('recuperar')){
+  const saved=localStorage.getItem(emailKey)
+  if(saved){if(!email.value)email.value=saved;remember.checked=email.value===saved}
+ }
+}catch{}
+remember.onchange=()=>{if(!remember.checked)try{localStorage.removeItem(emailKey)}catch{}}
+function saveAccess(em,pw){
+ try{
+  if(remember.checked)localStorage.setItem(emailKey,em)
+  else localStorage.removeItem(emailKey)
+ }catch{}
+ if(!remember.checked)return
+ try{
+  if(window.isSecureContext&&window.PasswordCredential&&navigator.credentials?.store){
+   navigator.credentials.store(new PasswordCredential({id:em,password:pw})).catch(()=>{})
+  }
+ }catch{}
+}
 function goBack(){location.replace('/acesso')}
 async function enter(){
  document.body.classList.add('entering')
@@ -186,10 +213,12 @@ async function authenticate(em,pw){
   if(data.user?.id){
    try{await fetch(register,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:invitation,user_id:data.user.id,email:em})})}catch{}
   }
+  saveAccess(em,pw)
   return enter()
  }
  const {error,data}=await auth.signInWithPassword({email:em,password:pw})
  if(error||!data.session)return report('Confira seu e-mail e sua senha e tente novamente.',true)
+ saveAccess(em,pw)
  return enter()
 }
 async function prepare(){
