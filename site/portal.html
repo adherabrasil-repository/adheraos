@@ -504,7 +504,8 @@ dialog{border-radius:38px}
 #loading.leaving .welcome{transform:scale(1.025);transition:transform .74s ease}
 @media(prefers-reduced-motion:reduce){#loading::before,#loading .welcome,#loading .welcome::before,#loading.leaving{transition:none!important}}
 #nnNav{display:none}
-body:not(.sub) #desktop:has(#nnNav){background:linear-gradient(175deg,#071e63 0%,#173587 36%,#3d50a3 70%,#7571b6 100%);grid-template-rows:62px minmax(0,1fr) 76px}
+#desktop{background:linear-gradient(175deg,#071e63 0%,#173587 36%,#3d50a3 70%,#7571b6 100%)}
+body:not(.sub) #desktop:has(#nnNav){grid-template-rows:62px minmax(0,1fr) 76px}
 body:not(.sub) #desktop #view{grid-row:2}
 body:not(.sub) #desktop #dock{grid-row:3}
 body:not(.sub) #nnNav{display:flex;align-items:center;justify-content:center;gap:5px;grid-row:1}
