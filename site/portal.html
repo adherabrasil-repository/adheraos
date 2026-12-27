@@ -649,6 +649,17 @@ body:not(.sub) #nnNav{display:flex;align-items:center;justify-content:center;gap
 .narrow .bizCards button::after{display:none}
 .narrow .bizDetail{display:grid;gap:10px;padding-top:12px}
 .narrow .bizEnd button{font-size:13px;padding:9px 6px}
+.neuralCanvas .nnMotion{right:0;top:0;padding:6px 15px;border:1px solid #ffffff69;border-radius:24px;background:#ffffff09;color:white;font-size:14px;cursor:pointer}
+.neuralCanvas .nnMotion:hover{background:#ffffff24}
+.neuralCanvas .nnAccount{right:102px;max-width:40%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@container(max-width:500px){.neuralCanvas .nnMotion{top:17px}.neuralCanvas .nnAccount{max-width:100%;right:0}}
+.nnPulse{stroke-dasharray:7 110;stroke-dashoffset:8;animation:nnTravel 3.6s linear infinite}
+.nnBeat,.nnAura{transform-box:fill-box;transform-origin:center;animation:nnFlash 3.6s ease-in-out infinite}
+.nnAura{animation-name:nnBloom;opacity:0}
+.neuralCanvas.nnStill :is(.nnPulse,.nnBeat,.nnAura){animation-play-state:paused}
+@keyframes nnTravel{0%{stroke-dashoffset:8;opacity:0}3%,18%{opacity:.98}21%,100%{stroke-dashoffset:-101;opacity:0}}
+@keyframes nnFlash{0%,100%{transform:scale(1.36)}10%,94%{transform:scale(1)}}
+@keyframes nnBloom{0%,100%{opacity:.95;transform:scale(1)}13%,94%{opacity:0;transform:scale(.55)}}
 </style>
 </head>
 <body>
@@ -775,18 +786,27 @@ const nnSteps=[
  ['Transformação','Os blocos da rede refinam as representações. A GPU executa os cálculos com os pesos carregados na memória.'],
  ['Saída','O modelo calcula probabilidades para o próximo token. A geração se repete até formar a resposta.']
 ]
+let nnStill=matchMedia('(prefers-reduced-motion: reduce)').matches
 function nnDiagram(){
  const mobile=view.clientWidth<690,W=mobile?370:1120,H=mobile?790:570
  const gb=trial??capacity??24, count=Math.floor(gb/16)
- let edges='',dots='',buttons='',lanes=''
+ let edges='',dots='',buttons='',lanes='',signals=''
  const pts=[5,9,15,11,5].map((n,i)=>Array.from({length:n},(_,j)=>mobile?[223+(j-(n-1)/2)*15,148+i*86]:[100+i*230,260+(j-(n-1)/2)*15]))
  pts.forEach((col,i)=>{
   const active=i===chosen
   col.forEach(([x,y],j)=>{
-   dots+='<circle cx="'+x+'" cy="'+y+'" r="'+(active?4.4:3.2)+'" fill="'+(active?'#fff':'#c7d8ff')+'"/>'
+   const beat=i*.756+(j%4)*.086-3.6
+   dots+='<circle class="nnAura" style="animation-delay:'+beat+'s" cx="'+x+'" cy="'+y+'" r="10" fill="url(#nnLight)"/>'
+   dots+='<circle class="nnBeat" style="animation-delay:'+beat+'s" cx="'+x+'" cy="'+y+'" r="'+(active?4.4:3.2)+'" fill="'+(active?'#fff':'#c7d8ff')+'"/>'
    if(i)pts[i-1].forEach(([a,b],k)=>{
     if((k+j)%3&&k!==j)return
     const d=mobile?'M'+a+' '+b+'c0 43 '+(x-a)+' 43 '+(x-a)+' 86':'M'+a+' '+b+'c115 0 115 '+(y-b)+' 230 '+(y-b)
+    const firstLink=(3-j%3)%3
+    const choices=Math.ceil((pts[i-1].length-firstLink)/3)
+    if(k===firstLink+3*((Math.floor(j/3)+i)%choices)||k===j){
+     const delay=(i-1)*.756+(k%4)*.086-3.6
+     signals+='<path class="nnPulse" style="animation-delay:'+delay+'s" pathLength="100" d="'+d+'"/>'
+    }
     edges+='<path d="'+d+'" stroke-opacity="'+(active||chosen===i-1 ? .38 : .14)+'"/>'
    })
   })
@@ -795,7 +815,8 @@ function nnDiagram(){
  })
  for(let i=0;i<8;i++)lanes+='<i class="'+(i<Math.ceil(count*8/Math.max(8,count))?'filled':'')+'"></i>'
  const explanation=chosen===5?'Exemplo de 8 bilhões de parâmetros em 16 bits. Cada cópia exige 16 GB só para os pesos. A memória de contexto, os cálculos e a divisão entre GPUs reduzem a capacidade útil.':nnSteps[chosen][1]
- return '<svg width="'+W+'" height="'+H+'" aria-hidden="true"><defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10L3 5Z" fill="white"/></marker></defs><g fill="none" stroke="#e0ebff" stroke-width=".85">'+edges+'</g>'+dots+'</svg>'+buttons+
+ return '<svg width="'+W+'" height="'+H+'" aria-hidden="true"><defs><radialGradient id="nnLight"><stop stop-color="#fff"/><stop offset=".4" stop-color="#9beaff" stop-opacity=".65"/><stop offset="1" stop-color="#91cbff" stop-opacity="0"/></radialGradient><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10L3 5Z" fill="white"/></marker></defs><g fill="none" stroke="#e0ebff" stroke-width=".85">'+edges+'</g><g fill="none" stroke="#e2faff" stroke-width="1.8" stroke-linecap="round">'+signals+'</g>'+dots+'</svg>'+buttons+
+ '<button class="nnMotion" data-do="nnmotion">'+(nnStill?'Animar':'Pausar')+'</button>'+
  '<div class="nnTitle">ÆON / Rede neural <small>Diagrama conceitual</small></div><div class="nnAccount">'+esc(profile.company_name||first)+'</div>'+
  '<div class="nnInfo" aria-live="polite"><strong>'+(chosen===5?'Como estimamos a capacidade':nnSteps[chosen][0])+'</strong><p>'+explanation+'</p></div>'+
  '<div class="nnSim"><div>'+(trial===null&&capacity!==null?'VRAM atribuída':'Simulação de VRAM')+' · '+gb+' GB <button data-do="phase:5" aria-label="Como estimamos a capacidade">?</button></div><div class="lanes">'+lanes+'</div><small>'+count+' '+(count===1?'cópia teórica':'cópias teóricas')+' · apenas pesos de 8B em 16 bits</small><div class="nnOpts">'+[16,24,48,80,128].map(n=>'<button data-do="vram:'+n+'" aria-pressed="'+(n===gb)+'">'+n+' GB</button>').join('')+(capacity!==null?'<button data-do="vram:0">Atual</button>':'')+'</div></div>'
@@ -804,6 +825,7 @@ function nnDraw(center){
  const el=view.querySelector('.neuralCanvas'),mobile=view.clientWidth<690
  canvasWidth=mobile?370:1120;canvasHeight=mobile?790:570
  el.style.cssText='width:'+canvasWidth+'px;height:'+canvasHeight+'px;max-width:none;display:block;padding:0;margin:0'
+ el.classList.toggle('nnStill',nnStill)
  el.innerHTML=nnDiagram()
  baseScale=Math.min(1.3,(view.clientWidth-22)/canvasWidth,(view.clientHeight-12)/canvasHeight)
  if(mobile){baseScale=Math.min(1.15,(view.clientWidth-20)/370);initialY=Math.max(0,(canvasHeight*baseScale-view.clientHeight)/2+5)}else initialY=0
@@ -1409,6 +1431,12 @@ function act(cmd){
  case 'flplay':if(flowTimer){flowPause();flowUpdate()}else flowPlay();break
  case 'flstep':case 'flnext':case 'flback':flowPause();flowStep=Math.max(0,Math.min(flowNodes().length-1,a==='flstep'?i:flowStep+(a==='flnext'?1:-1)));flowUpdate();break
  case 'network':flowPause();setupView=true;flowLab=i===3;architecture=i===2;neural=i===1;render();break
+ case 'nnmotion':{
+  nnStill=!nnStill
+  const canvas=view.querySelector('.neuralCanvas')
+  canvas.classList.toggle('nnStill',nnStill)
+  canvas.querySelector('.nnMotion').textContent=nnStill?'Animar':'Pausar'
+  break}
  case 'phase':case 'vram':{
  if(a==='phase')chosen=i;else trial=i||null
  nnDraw(false)
