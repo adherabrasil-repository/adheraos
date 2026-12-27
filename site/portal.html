@@ -607,6 +607,20 @@ body:not(.sub) #nnNav{display:flex;align-items:center;justify-content:center;gap
 .flowCanvas.compact .flowControls{top:691px;left:0;justify-content:center}
 .flowCanvas.compact .flowControls button{font-size:15px;padding:10px 14px}
 @media(max-width:540px){body:not(.sub) #nnNav{gap:3px}#nnNav button{padding:8px 1.5vw;font-size:clamp(10px,3vw,13px)}}
+.flowCanvas .flowBox{width:246px;height:88px;gap:4px}
+.flowCanvas .flowBox span{font-size:15px}
+.flowCanvas .flowBox small{color:white;font-size:14px}
+.flowCanvas .flowText{top:484px;padding-top:13px}
+.flowText b{display:block;font-size:19px;font-weight:550;margin:5px 0}
+.flowText p{font-size:19px;margin:5px 0}
+.flowCanvas.compact .flowBox{width:115px;height:60px;padding:4px;gap:5px}
+.flowCanvas.compact .flowBox strong{font-size:12px;letter-spacing:-.045em;white-space:nowrap}
+.flowCanvas.compact .flowBox small{font-size:11px}
+.flowCanvas.compact .flowText{top:500px}
+.compact .flowText b{font-size:15px}
+.compact .flowText p{font-size:15px;line-height:1.36}
+.flowCanvas.compact .flowControls{top:751px}
+.flowCanvas.compact h2{font-size:18px;top:74px}
 </style>
 </head>
 <body>
@@ -823,17 +837,36 @@ const flowCases=[
  'A API ficou duas vezes mais lenta no percentil 95. Teste a consulta de estoque em lote em homologação e compare a latência sob a mesma carga antes de publicar.']
 ]
 function flowNodes(){
- const c=flowCases[flowCase]
- return [['Adhera OS','Pergunta do cliente',c[1]],['ÆON Orchestrator','Plano e permissões','Verifica as fontes autorizadas para esta conta. '+c[2]],['ÆON Memory','Busca com RAG',c[3]+' A busca fornece trechos e referências aos agentes.'],...[c[4],c[5]].map(([id,label,detail])=>[title(id),label,detail]),['ÆON Core','Síntese e revisão',c[6]],['ÆON','Resposta ao cliente',c[7]]]
+ const c=flowCases[flowCase],cpu='CPU + RAM',gpu='GPU + VRAM'
+ const orch=(n,label,desc)=>['ÆON Orchestrator',label,desc,cpu,'Orquestrador '+n,n]
+ const agent=([id,label,detail])=>[title(id),label,detail,cpu,functions[id][0]]
+ const check=['Confere a unidade kWh/t e separa o aumento medido da hipótese sobre as paradas.','Confere o saldo de 20 MWh e impede que uma estimativa climática seja apresentada como medição.','Confere as janelas de comparação e mantém a mudança de código como hipótese até o teste.'][flowCase]
+ const cross=['Os kWh por tonelada subiram. Solicita os registros de paradas da mesma linha para investigar o motivo.','Restam 20 MWh sem explicação. Solicita a disponibilidade dos inversores no período.','O número de consultas aumentou. Solicita a latência e o volume de requisições para conferir o impacto.'][flowCase]
+ return [
+ ['Adhera OS','Pergunta do cliente','O navegador envia a pergunta e a identificação da sessão ao servidor por uma conexão protegida.',cpu,'Portal'],
+ ['Servidor de aplicação','Autenticação','Valida a sessão e as permissões do cliente. Se faltar acesso, encerra a solicitação antes de consultar dados.',cpu,'Servidor'],
+ orch(1,'Iniciar investigação','Delimita a conta e as ferramentas permitidas. Encaminha a pergunta ao ÆON Core para elaborar um plano.'),
+ ['ÆON Core','Planejamento',c[2],gpu,'Core'],
+ orch(2,'Autorizar busca','Valida o plano e envia ao ÆON Memory uma consulta restrita às fontes autorizadas desta empresa.'),
+ ['ÆON Memory','Recuperação · RAG',c[3]+' A CPU consulta o índice em RAM e lê os registros no SSD.','CPU + RAM + SSD','Memory'],
+ orch(3,'Distribuir evidências','Confere origem e período dos registros. Aciona '+title(c[4][0])+' para analisar os dados de '+c[4][1].toLowerCase()+'.'),
+ agent(c[4]),
+ orch(4,'Cruzar resultados',cross+' Aciona '+title(c[5][0])+'.'),
+ agent(c[5]),
+ orch(5,'Preparar síntese','Reúne as duas análises e suas fontes. Solicita ao Core uma resposta que diferencie fatos de hipóteses.'),
+ ['ÆON Core','Síntese',c[6],gpu,'Core'],
+ orch(6,'Validar e liberar',check+' Verifica as permissões de saída e libera a resposta.'),
+ ['Servidor de aplicação','Entrega','Registra o estado da operação e envia a resposta aprovada ao navegador. Nenhuma alteração operacional é executada.','CPU + RAM + rede','Servidor'],
+ ['Adhera OS','Resposta ao cliente',c[7],cpu,'Portal']]
 }
 function flowPause(){clearTimeout(flowTimer);flowTimer=null}
 function flowPlay(){
  flowPause()
- if(flowStep===6)flowStep=0
+ if(flowStep===flowNodes().length-1)flowStep=0
  flowTimer=setTimeout(()=>{
   if(!flowLab||page!=='map'||!view.querySelector('.flowCanvas'))return flowPause()
   flowStep++
-  if(flowStep===6){flowPause();flowUpdate()}else flowPlay()
+  if(flowStep===flowNodes().length-1){flowPause();flowUpdate()}else flowPlay()
  },flowStep<2?3900:6700)
  flowUpdate()
 }
@@ -850,21 +883,30 @@ function flowUpdate(){
  path.classList.toggle('traced',j<=flowStep)
  path.classList.toggle('running',j===flowStep)
  })
- el.querySelector('.flowText').innerHTML='<small>0'+(flowStep+1)+' / 07 &nbsp; · &nbsp; '+nodes[flowStep][0]+'</small><p>'+nodes[flowStep][2]+'</p>'
- el.querySelector('[data-do="flplay"]').textContent=flowTimer?'Pausar':flowStep===6?'Repetir':flowStep?'Continuar':'Iniciar percurso'
+ const [name,task,detail,device,short,turn]=nodes[flowStep]
+ el.querySelector('.flowText').innerHTML='<small>'+String(flowStep+1).padStart(2,'0')+' / '+nodes.length+' · '+name+(turn?' · chamada '+turn+' de 6':'')+'</small><b>'+task+' · '+device+'</b><p>'+detail+'</p>'
+ el.querySelector('[data-do="flplay"]').textContent=flowTimer?'Pausar':flowStep===flowNodes().length-1?'Repetir':flowStep?'Continuar':'Iniciar percurso'
  el.querySelector('[data-do="flback"]').disabled=!flowStep
- el.querySelector('[data-do="flnext"]').disabled=flowStep===6
+ el.querySelector('[data-do="flnext"]').disabled=flowStep===flowNodes().length-1
 }
 function flowDraw(center){
  const el=view.querySelector('.flowCanvas'),w=view.clientWidth,h=view.clientHeight,m=w<740
- canvasWidth=m?384:1380;canvasHeight=m?752:630
+ canvasWidth=m?384:1380;canvasHeight=m?808:672
  baseScale=Math.min(1.35,(w-12)/canvasWidth,(h-6)/canvasHeight)
  initialY=0
  el.style.cssText='width:'+canvasWidth+'px;height:'+canvasHeight+'px;display:block;padding:0;margin:0;max-width:none'
  el.classList.toggle('compact',m)
- const coords=m?[[4,149],[207,149],[105,232],[4,321],[207,321],[4,414],[207,414]]:[[4,263],[240,263],[476,263],[712,179],[712,347],[948,263],[1184,263]]
- const paths=m?['M177 180H205','M294 211V221H191V230','M191 294V306H90V319','M191 294V306H294V319','M90 383V412','M294 383V398H114V412','M177 445H205']:['M196 304H238','M432 304H474','M668 304H678Q690 304 690 292V232Q690 220 702 220H710','M668 304H678Q690 304 690 316V376Q690 388 702 388H710','M904 220H914Q926 220 926 232V292Q926 304 938 304H946','M904 388H914Q926 388 926 376V316Q926 304 938 304H946','M1140 304H1182']
- el.innerHTML='<div class="flowMenu">'+flowCases.map((c,i)=>'<button data-do="flcase:'+i+'" aria-pressed="'+(i===flowCase)+'">'+c[0]+'</button>').join('')+'</div><small class="flowTag">Laboratório · Dados simulados</small><h2>'+flowCases[flowCase][1]+'</h2><svg width="100%" height="100%" aria-hidden="true"><defs><marker id="labTip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10L3 5Z" fill="white"/></marker></defs>'+paths.map((d,i)=>'<path data-end="'+[1,2,3,4,5,5,6][i]+'" d="'+d+'" marker-end="url(#labTip)"/>').join('')+'</svg>'+flowNodes().map(([n,t],j)=>'<button class="flowBox" style="left:'+coords[j][0]+'px;top:'+coords[j][1]+'px" data-flow="'+j+'" data-do="flstep:'+j+'"><strong>'+n+'</strong><small>'+t+'</small></button>').join('')+'<div class="flowText" aria-live="polite"></div><div class="flowControls"><button data-do="flback">Anterior</button><button data-do="flplay"></button><button data-do="flnext">Próxima</button></div>'
+ const steps=flowNodes(),cols=m?3:5,bw=m?115:246,bh=m?60:88
+ const coords=steps.map((_,i)=>{
+  const row=Math.floor(i/cols),col=row%2?cols-1-i%cols:i%cols
+  return [4+col*(m?130:281),row*(m?72:115)+(m?138:149)]
+ })
+ const paths=coords.slice(1).map(([x,y],i)=>{
+  const [a,b]=coords[i]
+  if(x===a)return 'M'+(x+bw/2)+' '+(b+bh)+'V'+(y-1)
+  return 'M'+(x>a?a+bw:a)+' '+(b+bh/2)+'H'+(x>a?x-1:x+bw+1)
+ })
+ el.innerHTML='<div class="flowMenu">'+flowCases.map((c,i)=>'<button data-do="flcase:'+i+'" aria-pressed="'+(i===flowCase)+'">'+c[0]+'</button>').join('')+'</div><small class="flowTag">Simulação · Modelo local · 6 chamadas</small><h2>'+flowCases[flowCase][1]+'</h2><svg width="100%" height="100%" aria-hidden="true"><defs><marker id="labTip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10L3 5Z" fill="white"/></marker></defs>'+paths.map((d,i)=>'<path data-end="'+(i+1)+'" d="'+d+'" marker-end="url(#labTip)"/>').join('')+'</svg>'+steps.map(([n,t,d,hw,alias,turn],j)=>'<button class="flowBox" style="left:'+coords[j][0]+'px;top:'+coords[j][1]+'px" data-flow="'+j+'" data-do="flstep:'+j+'" aria-label="'+(j+1)+' · '+n+' · '+t+' · '+hw+'"><strong>'+String(j+1).padStart(2,'0')+' '+(m?alias:n+(turn?' · '+turn:''))+'</strong>'+(m?'':'<span>'+t+'</span>')+'<small>'+hw+'</small></button>').join('')+'<div class="flowText" aria-live="polite"></div><div class="flowControls"><button data-do="flback">Anterior</button><button data-do="flplay"></button><button data-do="flnext">Próxima</button></div>'
  flowUpdate()
  if(center)centerCamera();else paintCamera()
 }
@@ -1305,7 +1347,7 @@ function act(cmd){
  case 'levels':show('Níveis de referência','<p>Cada nível ilustra o percentual de respostas aceitas em casos de teste. Não representa uma avaliação do seu ambiente.</p><h4>Faixas de acerto</h4><p>1 · Abaixo de 50%<br>2 · 50% a 69%<br>3 · 70% a 84%<br>4 · 85% a 94%<br>5 · A partir de 95%</p><p class="bottom">Os níveis não alteram as permissões de acesso.</p>');break
  case 'flcase':flowPause();flowCase=i;flowStep=0;flowDraw(false);break
  case 'flplay':if(flowTimer){flowPause();flowUpdate()}else flowPlay();break
- case 'flstep':case 'flnext':case 'flback':flowPause();flowStep=Math.max(0,Math.min(6,a==='flstep'?i:flowStep+(a==='flnext'?1:-1)));flowUpdate();break
+ case 'flstep':case 'flnext':case 'flback':flowPause();flowStep=Math.max(0,Math.min(flowNodes().length-1,a==='flstep'?i:flowStep+(a==='flnext'?1:-1)));flowUpdate();break
  case 'network':flowPause();flowLab=i===3;architecture=i===2;neural=i===1;render();break
  case 'phase':case 'vram':{
  if(a==='phase')chosen=i;else trial=i||null
