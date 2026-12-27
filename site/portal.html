@@ -890,12 +890,12 @@ body.sub #modal:has(.accountInfo){background:#191d29;border:0;width:min(430px,92
 .accountLinks :is(a,button){display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:14px 10px;color:white;font-size:15px;text-decoration:none;background:none;border:0;border-radius:12px}
 .accountLinks :is(a,button):hover{background:#ffffff10}
 #view[data-page=settings] .wrap:has(>.list){max-width:min(680px,94%)}
-.avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avatar svg{width:68%;height:68%;color:white}.avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
 .photoEdit{display:flex;align-items:center;gap:18px;margin:22px 0}
 .photoEdit .avatar{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--os-action)}
 .pickPhoto,#clearPhoto{cursor:pointer;display:block;font-size:14px;padding:8px 0;color:white;background:none;border:none}
 .pickPhoto input{position:absolute;width:1px;height:1px;opacity:0}
-.pickPhoto:focus-within{outline:2px solid white}
+.pickPhoto:focus-within{outline:none}.pickPhoto:has(input:focus-visible){outline:2px solid white;outline-offset:3px}
 #clearPhoto[hidden]{display:none}
 #identityForm [role=alert]{font-size:14px;margin:12px 0}
 #identityForm .actions{flex-wrap:wrap}
@@ -1473,12 +1473,12 @@ function appearanceOptions(area){
 }
 let accountEmail='',settingsTopic='menu'
 let portrait=''
-const samurai='data:image/webp;base64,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'
+const samurai='brand'
 async function restoreIdentity(user){
  const meta=user.user_metadata||{}
  if(typeof meta.adhera_name==='string'&&meta.adhera_name.trim())profile.contact_name=meta.adhera_name.trim().slice(0,70)
  if(typeof meta.adhera_photo==='string'){
-  portrait=/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]{1,1500}$/.test(meta.adhera_photo)?meta.adhera_photo:''
+  portrait=meta.adhera_photo==='brand'?'brand':/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]{1,4800}$/.test(meta.adhera_photo)?meta.adhera_photo:''
  }else if(crypto.subtle&&user.email){
   const bytes=new TextEncoder().encode(user.email.trim().toLowerCase())
   const key=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('')
@@ -1486,7 +1486,7 @@ async function restoreIdentity(user){
  }
 }
 function avatar(initials,src=portrait){
- return '<span class="avatar">'+(src?'<img alt="" src="'+esc(src)+'">':esc(initials))+'</span>'
+ return '<span class="avatar">'+(src==='brand'?mark(38):src?'<img alt="" src="'+esc(src)+'">':esc(initials))+'</span>'
 }
 function editIdentity(){
  let photo=portrait,version=0
@@ -1509,14 +1509,14 @@ function editIdentity(){
    if(seq!==version){img.close();return}
    const c=document.createElement('canvas'),s=Math.min(img.width,img.height)
    let url=''
-   for(const size of [112,88,72,56,44,32]){
+   for(const size of [192,160,144,128,112,96,72]){
     c.width=c.height=size
     c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,size,size)
-    url=c.toDataURL('image/webp',0.69)
-    if(!url.startsWith('data:image/webp;'))url=c.toDataURL('image/jpeg',0.56)
-    if(url.length<=1450)break
+    url=c.toDataURL('image/webp',0.82)
+    if(!url.startsWith('data:image/webp;'))url=c.toDataURL('image/jpeg',0.78)
+    if(url.length<=4700)break
    }
-   img.close();if(url.length>1450)throw Error()
+   img.close();if(url.length>4700)throw Error()
    photo=url;refresh();msg.textContent=''
   }catch{if(seq===version)msg.textContent='Escolha outra imagem JPG, PNG ou WebP de até 10 MB.'}
   finally{if(seq===version){pick.value='';save.disabled=false}}
