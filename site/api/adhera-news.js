@@ -31,10 +31,10 @@ function stories(xml,code,now=Date.now(),agency=false){
   let title=field('title')
   if(title.endsWith(' - '+source))title=title.slice(0,-3-source.length)
   if(!title||title.length>260||(!agency&&sources.has(source))||items.concat(recent).some(x=>x.title===title))continue
-  if(dayOf(stamp,tz)===today){items.push({title,url,source,stamp});sources.add(source)}else if(recent.length<6)recent.push({title,url,source,stamp})
-  if(items.length===6)break
+  if(dayOf(stamp,tz)===today){items.push({title,url,source,stamp});sources.add(source)}else if(recent.length<10)recent.push({title,url,source,stamp})
+  if(items.length===10)break
  }
- return items.concat(recent).slice(0,6)
+ return items.concat(recent).slice(0,10)
 }
 const editions=new Map()
 async function readNews(code){
@@ -54,8 +54,8 @@ async function readNews(code){
   const primary=loadSource(false)
   const secondary=code==='BR'?loadSource(true):[]
   const google=await primary
-  const other=google.length<3?await secondary:[]
-  const items=google.concat(other.filter(item=>!google.some(g=>g.title===item.title))).sort((a,b)=>b.stamp-a.stamp).slice(0,6)
+  const other=google.length<10?await secondary:[]
+  const items=google.concat(other.filter(item=>!google.some(g=>g.title===item.title))).sort((a,b)=>b.stamp-a.stamp).slice(0,10)
   if(items.length)editions.set(code,{until:Date.now()+180000,items})
   return items
  }finally{clearTimeout(timer);ctrl.abort()}
