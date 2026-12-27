@@ -419,7 +419,7 @@ body:not(.sub) #dock{grid-row:2}
 #dayNews>div[aria-live]{min-width:0}
 #dayNews #newsControls{justify-self:end}
 #sincNews{
- display:inline-flex;align-items:center;justify-content:center;gap:9px;
+ display:inline-flex;align-items:center;justify-content:center;
  min-height:42px;padding:0 18px;border-radius:999px;
  color:#fff;text-decoration:none;white-space:nowrap;font-size:14px;font-weight:550;
  background:radial-gradient(ellipse 88% 92% at 34% 100%,#9151e252,transparent 85%),linear-gradient(112deg,#160e24ab,#10162f9c);
@@ -427,13 +427,12 @@ body:not(.sub) #dock{grid-row:2}
  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
  transition:box-shadow .24s ease,background-color .24s ease,transform .2s ease;
 }
-#sincNews svg{color:#e0caff}
 #sincNews:is(:hover,:focus-visible){background-color:#7253b9;box-shadow:inset 0 0 0 1px #ffffff78,0 5px 22px #110d3440}
 #sincNews:active{transform:scale(.98)}
 @media(max-width:700px) and (min-height:521px),(max-width:570px){
  #dayNews{grid-template-columns:auto 1fr;gap:14px 6px;align-items:center}
  #dayNews>div[aria-live]{grid-column:1/-1}
- #sincNews{justify-self:start;font-size:13px;min-height:39px;padding:0 14px;gap:7px}
+ #sincNews{justify-self:start;font-size:13px;min-height:39px;padding:0 14px}
  #newsControls{gap:6px}
  #newsCount{padding-right:2px}
 }
@@ -466,7 +465,6 @@ body:not(.sub) #dock{grid-row:2}
   <section id="dayNews" aria-label="Notícias do dia">
    <div aria-live="polite" aria-atomic="true"><div id="newsLabel"><span></span><small id="newsSource"></small></div><a id="newsLink" target="_blank" rel="noopener noreferrer"></a></div>
    <a id="sincNews" href="https://revo-hero-preview.workspace-de-6349.chatgpt.site/portal?demo=1" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="Sinc News — abrir REVO Capital em nova aba" title="REVO Capital · Abre em nova aba">
-    <svg aria-hidden="true" viewBox="0 0 32 20" width="23" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16 10C12 5 10 3 7.6 3A7 7 0 0 0 7.6 17C10.5 17 13 14 16 10S21.5 3 24.4 3A7 7 0 0 1 24.4 17C21.8 17 19.4 14.4 16 10Z"/></svg>
     Sinc News
    </a>
    <div id="newsControls" hidden>
