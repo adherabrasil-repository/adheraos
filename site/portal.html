@@ -906,6 +906,33 @@ body.sub #modal:has(.accountInfo){background:#191d29;border:0;width:min(430px,92
 .avatar .originalSymbol{width:74%!important}
 #desktop #top .brand .originalSymbol{width:1.6em!important}
 @media(max-height:550px){.originalLogo{width:118px}}
+#view[data-page=panel] .tile{min-width:0}
+.homeInsight,.projectFocus,.homeTools,.homeLinks,.homeTabs,.impactNums,.impactBars{display:flex;align-items:center;gap:10px}
+.homeInsight,.projectFocus{min-height:118px;gap:18px;overflow-wrap:anywhere}
+.homeInsight p{margin:0;line-height:1.55}
+.homeTools{justify-content:space-between;gap:4px;flex-wrap:wrap}
+.homeLinks{flex-wrap:wrap;gap:6px;margin-top:8px}
+#view .homeLinks button,.homePlain{font-size:13px;padding:8px 10px;min-height:34px}
+#view .projectFocus h3{font-size:18px;margin:6px 0}
+#view .dial{position:relative;width:31%;max-width:114px;aspect-ratio:1;flex:none;display:grid;place-items:center;font-size:clamp(16px,1.55vw,23px);letter-spacing:-.04em}
+.dial svg{position:absolute;width:100%;height:100%;inset:0}
+.homeTabs{gap:1px}
+.homeTabs button{font-size:12px;border-radius:30px;padding:6px 7px}
+.homeTabs [aria-pressed=true],.homePlain:hover,.homeTabs button:hover{background:#ffffff21;border-radius:30px}
+.impactNums{gap:14px;margin:8px 0}
+.impactNums button,.homeCounts button{display:grid;justify-items:start;gap:3px;text-align:left}
+.impactNums button{opacity:.74;border-bottom:2px solid transparent;padding:4px 0}
+.impactNums button[aria-pressed=true]{opacity:1;border-color:white}
+.impactNums b,.homeCounts b{font-weight:500;font-size:clamp(20px,1.7vw,28px);letter-spacing:-.04em}
+.impactBars{height:62px;gap:6px;margin:0 0 7px}
+.impactBars button{display:flex;flex:1;flex-direction:column;justify-content:flex-end;height:100%;gap:4px;align-items:center}
+.impactBars button{position:relative;padding-bottom:19px}.impactBars button small{position:absolute;bottom:0}.impactBars i{display:block;flex:none;width:100%;background:linear-gradient(#ffffffdf,#ffffff30);border-top:1px solid white;opacity:.8}
+.impactBars button:is(:hover,:focus-visible) i{opacity:1;background:#fff}
+#homeImpact small{font-size:12px}
+.homeCounts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.homeCounts button{padding:12px;background:#ffffff0b;border:1px solid #ffffff36}
+.homeCounts button:hover{background:#fff2}
+@media(max-width:650px){.homeInsight,.projectFocus{min-height:96px}.homeLinks{margin-top:14px}.homeTabs button{min-height:36px}.impactBars{height:84px}}
 </style>
 </head>
 <body>
@@ -1445,13 +1472,54 @@ function records(data,type){
 }
 const quick=()=>list([item('Nova solicitação','Preparar uma demanda','Plus','task'),item('Adicionar arquivo','Apenas nesta sessão','Upload','upload'),item('Agendar reunião','Criar evento no calendário','Calendar','meeting')])
 const sampleProjects=[['Automação comercial','CRM, WhatsApp e IA',75,'Em execução'],['Integrações API','Integração dos sistemas da empresa',62,'Em progresso'],['Treinamento de IA','IA para atendimento',45,'Aguardando'],['Automação financeira','Conciliação e relatórios',84,'Em execução']]
+let focusProject=0,impactMetric=0
+const impactData=[
+ [[11200,15230,12800,21100,27100],[18,26,22,37,45]],
+ [[63200,73400,88000],[124,139,165]],
+ [[181400,217300,236700,258600],[351,414,450,505]]
+]
+function projectStats(){
+ return projects.map((p,i)=>{
+  const raw=String(p.progress_percent??p.progress??'').trim().replace(/%$/,'').replace(',','.')
+  const pct=raw!==''&&Number.isFinite(+raw)&&+raw>=0&&+raw<=100?+raw:null
+  const date=String(p.due_date||p.end_date||'').slice(0,10)
+  return {i,name:projectName(p,i),pct,status:p.status||p.stage||p.phase||'Sem etapa',date:/^\d{4}-\d\d-\d\d$/.test(date)&&Number.isFinite(Date.parse(date))?date:''}
+ })
+}
+const homeDate=d=>d.split('-').reverse().join('/')
+function projectBlock(rows){
+ if(errors.project)return records([],'project')
+ const demo=!rows.length
+ const entries=demo?sampleProjects.map(([name,desc,pct,status],i)=>({name,pct,status,i})):rows
+ const r=entries[focusProject%entries.length]
+ return `<div class="projectFocus"><button class="dial" data-do="${demo?'sample':'project'}:${r.i}" aria-label="Detalhes de ${esc(r.name)}">
+ <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff26" stroke-width="6"/><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${r.pct||0} 100" transform="rotate(-90 50 50)"/></svg>
+ <strong>${r.pct==null?'—':r.pct.toLocaleString('pt-BR')+'%'}</strong></button>
+ <div><small>${demo?'Exemplo · ':''}${esc(r.status)}</small><h3>${esc(r.name)}</h3><small>${r.date?'Entrega em '+homeDate(r.date):r.pct==null?'Progresso não informado':'Progresso do projeto'}</small></div></div>
+ <div class="homeTools">${entries.length>1?button('Anterior','rotate:-1','ChevronLeft','homePlain'):''}<small>${focusProject+1} de ${entries.length}</small>${entries.length>1?button('Próximo','rotate:1','','homePlain'):''}</div>`
+}
+function impactBlock(){
+ const values=impactData[period][impactMetric]
+ const fmt=v=>(impactMetric?'':'R$ ')+v.toLocaleString('pt-BR')+(impactMetric?' h':'')
+ const label=i=>period===0?'Dias '+(6*i+1)+'–'+(6*i+6): (i+1)+'º '+(period===1?'mês':'trimestre')
+ return `<div class="homeTools"><small>Demonstração</small><div class="homeTabs">${['30 dias','Trimestre','Ano'].map((t,i)=>`<button aria-pressed="${i===period}" data-do="impactTime:${i}">${t}</button>`).join('')}</div></div>
+ <div class="impactNums">${['Economia','Horas poupadas'].map((t,i)=>`<button data-do="impactMetric:${i}" aria-pressed="${i===impactMetric}"><small>${t}</small><b>${i?impactData[period][1].reduce((a,b)=>a+b,0).toLocaleString('pt-BR')+' h':'R$ '+impactData[period][0].reduce((a,b)=>a+b,0).toLocaleString('pt-BR')}</b></button>`).join('')}</div>
+ <div class="impactBars">${values.map((v,i)=>`<button data-do="impactInfo:${i}" aria-label="${label(i)} · ${fmt(v)}" title="${label(i)} · ${fmt(v)}"><i style="height:${v/Math.max(...values)*100}%"></i><small>${period===0?(i*6+1)+'–'+(i*6+6):label(i)}</small></button>`).join('')}</div>
+ <small>${period===0?'Grupos de 6 dias':'Por '+(period===1?'mês':'trimestre')} · +${[28,21,18][period]}% de eficiência no período</small>`
+}
 function panel(){
+ const rows=projectStats(),dated=rows.filter(r=>r.date&&r.pct!==100).sort((a,b)=>a.date.localeCompare(b.date))
+ const measured=rows.filter(r=>r.pct!=null)
+ const next=dated.slice(0,3).map(r=>item(r.name,homeDate(r.date)+' · '+r.status,'Calendar','project:'+r.i))
+ if(next.length<3)next.push(...tasks.map((t,i)=>item(t.name,t.when?.replace('T',' ')||'Rascunho local','Clock','draft:'+i)).reverse().slice(0,3-next.length))
+ if(!next.length)next.push(item('Preparar reunião','Adicionar ao calendário','Calendar','meeting'),item('Nova solicitação','Descrever uma demanda','Plus','task'))
+ const summary=errors.project?'Projetos indisponíveis no momento.':!rows.length?'Nenhum projeto cadastrado. Explore o exemplo em Projeto em foco.':measured.length?'Avanço médio de '+Math.round(measured.reduce((a,b)=>a+b.pct,0)/measured.length)+'% em '+measured.length+' de '+rows.length+' projetos com progresso informado.':'Os projetos ainda não têm percentual informado.'
  return head('Olá, '+first+'.',new Intl.DateTimeFormat('pt-BR',{dateStyle:'full'}).format(new Date()),button('Contexto do dia','brief','Calendar'))+
- grid(3,[tile('Adhera Intelligence','<p>Entenda, analise e oriente sua operação.</p>'+list([item('Consultar ÆON','Assistente de demonstração','Orbit','chat'),item('Explorar as 16 funções','Mapa da operação','Network','go:map')])),
- tile('Projetos em foco',projects.length||errors.project?records(projects.slice(0,2),'project'):'<small>Sem projetos cadastrados · Exemplo</small><div class="actions">'+item(sampleProjects[0][0],sampleProjects[0][1],'Activity','sample:0')+'</div>'+meter(75)+'<small>75% · Em execução</small>',iconButton('Projetos','go:projects','ArrowUpRight')),
- tile('Próximos passos',list(tasks.slice(-2).map(t=>item(t.name,t.when||'Rascunho','Clock','go:workspace')).concat([item('Propostas',proposals.length+(proposals.length===1?' registro':' registros'),'FileText','go:workspace'),...(!tasks.length?[item('Preparar uma reunião','Adicionar ao calendário','Calendar','meeting')]:[])])) )])+
- grid(3,[tile('Impacto gerado','<small>Cenário de demonstração</small><div class="metric">R$ 87.430</div><p>Economia estimada · 148 h poupadas</p>'+meter(75),iconButton('Ver indicadores','go:analytics','ChartSpline')),
- tile('Workspace',list([item('Solicitações',tasks.length+' nesta sessão','BriefcaseBusiness','go:workspace'),item('Vault',uploads.length+' arquivos locais','Lock','go:vault'),item('Automações','Ver rotinas','Workflow','go:automations')])),tile('Ações rápidas',quick())])
+ grid(3,[tile('Adhera Intelligence',`<div class="homeInsight">${mark(50)}<p>${summary}</p></div><div class="homeLinks">${button('Analisar projetos','reviewProjects','ChartSpline','soft')}${button('Consultar ÆON','chat','Orbit','soft')}</div>`,iconButton('Mapa da operação','go:map','Network')),
+ tile('Projeto em foco','<div id="projectFocus">'+projectBlock(rows)+'</div>',iconButton('Projetos','go:projects','ArrowUpRight')),
+ tile('Impacto gerado','<div id="homeImpact">'+impactBlock()+'</div>',iconButton('Ver indicadores','go:analytics','ChartSpline'))])+
+ grid(3,[tile('Próximos passos',list(next),iconButton('Abrir Workspace','go:workspace','ArrowUpRight')),
+ tile('Workspace',`<div class="homeCounts">${[['Projetos',errors.project?'—':rows.length,'projects'],['Propostas',errors.proposal?'—':proposals.length,'workspace'],['Arquivos locais',uploads.length,'vault'],['Solicitações locais',tasks.length,'workspace']].map(([t,v,n])=>`<button data-do="go:${n}"><b>${v}</b><small>${t}</small></button>`).join('')}</div>`,iconButton('Automações','go:automations','Workflow')),tile('Ações rápidas',quick())])
 }
 const osPalette={adhera:'Adhera · Padrão',blue:'Azul',peach:'Pêssego'}
 const osThemes={panel:'adhera',map:'adhera'}
@@ -1909,6 +1977,23 @@ function act(cmd){
  case 'minus':case 'plus':magnify(a==='plus'?1.25:.8);break
  case 'reset':centerCamera();break
  case 'filter':agentFilter=i;drawPage();break
+ case 'reviewProjects':{
+ const rows=projectStats()
+ show('Progresso dos projetos',rows.length?list(rows.map(r=>item(r.name,(r.pct==null?'Sem percentual':r.pct+'%')+' · '+r.status+(r.date?' · '+homeDate(r.date):''),'FolderClosed','project:'+r.i))):records([],'project'))
+ break}
+ case 'rotate':{
+ const n=projects.length||sampleProjects.length
+ focusProject=(focusProject+i+n)%n
+ $('#projectFocus').innerHTML=projectBlock(projectStats())
+ $('#projectFocus [data-do="rotate:'+i+'"]')?.focus({preventScroll:true});break}
+ case 'impactTime':case 'impactMetric':
+ if(a==='impactTime')period=i;else impactMetric=i
+ $('#homeImpact').innerHTML=impactBlock()
+ $('#homeImpact [data-do="'+cmd+'"]')?.focus({preventScroll:true});break
+ case 'impactInfo':{
+ const values=impactData[period][impactMetric],v=values[i],share=Math.round(v*100/values.reduce((a,b)=>a+b,0))
+ show(impactMetric?'Horas poupadas':'Economia estimada','<small>Demonstração · '+(period===0?'Dias '+(6*i+1)+' a '+(6*i+6):(i+1)+'º '+(period===1?'mês':'trimestre'))+'</small><div class="metric">'+(impactMetric?'':'R$ ')+v.toLocaleString('pt-BR')+(impactMetric?' h':'')+'</div>'+meter(share)+'<p>'+share+'% do total do período selecionado.</p>'+button('Ver indicadores','go:analytics','ChartSpline'))
+ break}
  case 'period':period=i;drawPage();break
  case 'mem':memoryIndex=i;drawPage();break
  case 'scenario':stop();scenario=i;step=0;navigate('matrix');break
