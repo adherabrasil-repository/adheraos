@@ -540,6 +540,21 @@ body:not(.sub) #nnNav{display:flex;align-items:center;justify-content:center;gap
 .nnSim{top:657px;font-size:16px}.nnSim button{padding:5px 7px;font-size:12px}
 }
 @media(max-width:690px){body:not(.sub) #desktop #dock .mapdock button[data-do=chat]{display:none}}
+#view .mapport .horizontal{display:block;padding:0;margin:0}
+#view .horizontal .group-label{display:none}
+#view .horizontal .node{display:flex;position:absolute;inset:auto;left:var(--x);top:var(--y);translate:-50% -50%;width:234px;height:78px;padding:10px 14px;justify-content:flex-start;gap:10px}
+#view .horizontal .badge{width:28px;min-width:28px;padding:0}
+#view .horizontal .node strong{font-size:16px;white-space:nowrap}
+#view .horizontal .node small{font-size:14px}
+#view .horizontal .wires{display:block;position:absolute;inset:0;width:100%;height:100%}
+#view .horizontal .wires path.hot{stroke:white;stroke-opacity:1;stroke-width:2}
+#view .horizontal .mapinfo,#view .horizontal .tour,#view .horizontal .legend{display:grid;position:absolute;inset:auto;translate:none;left:8px;text-align:left;justify-items:start}
+#view .horizontal .mapinfo{top:15px}
+#view .horizontal .mapinfo h1{font-size:29px}
+#view .horizontal .mapinfo .crumb{display:block}
+#view .horizontal .legend{top:130px;gap:8px;font-size:15px}
+#view .horizontal .tour{top:564px;width:250px;font-size:16px}
+#view .horizontal .tour small{font-size:14px}
 </style>
 </head>
 <body>
@@ -655,7 +670,7 @@ const categories=['Núcleo','Diretorias','Especialistas'],kind=i=>i<6?0:i<11?1:2
 const title=i=>i?'ÆON '+functions[i][0]:'ÆON'
 const parent=[null,2,0,2,1,2,5,5,5,5,5,6,7,8,9,10]
 function relations(i){return parent.flatMap((n,j)=>n===i?[j]:j===i&&n!=null?[n]:[])}
-const places=[[50,7],[23,27],[50,27],[77,27],[23,47],[50,47],[10,70],[30,70],[50,70],[70,70],[90,70],[10,93],[30,93],[50,93],[70,93],[90,93]]
+const places=[[125,383],[709,53],[417,383],[709,603],[1001,53],[709,383],[1001,163],[1001,273],[1001,383],[1001,493],[1001,603],[1293,163],[1293,273],[1293,383],[1293,493],[1293,603]]
 const hardware=['Aplicação · CPU','GPU e VRAM','CPU e RAM','SSD e RAM','CPU ou GPU','CPU e RAM','CPU · via Core','CPU · via Core','CPU · via Core','CPU · via Core','CPU · via Core','CPU · índice','CPU · séries','CPU · séries','CPU · CRM','GPU e VRAM']
 let showHardware=false
 let neural=false,chosen=2,capacity=null,trial=null
@@ -702,42 +717,27 @@ function nnDraw(center){
 }
 function mapMarkup(){
  if(neural)return '<div class="mapport"><div class="map neuralCanvas"></div></div>'
- return `<div class="mapport"><div class="map"><svg class="wires" width="100%" height="100%" aria-hidden="true"></svg>
+ return `<div class="mapport"><div class="map horizontal"><svg class="wires" width="100%" height="100%" aria-hidden="true"></svg>
  <div class="mapinfo"><p class="crumb">Adhera &nbsp;/&nbsp; ÆON</p><h1>Mapa das 16 funções</h1><p>${showHardware?'Infraestrutura proposta':'Arquitetura proposta'}</p></div>
  <div class="legend">${categories.map((n,i)=>`<div class="key ${styleOf([0,6,11][i])}"><i class="dot"></i>${n}</div>`).join('')}</div>
  <button class="tour" data-do="scenario:0"><span>${ic('Link2',17)}Caminho da pergunta</span><small>Ver percurso na Matrix</small></button>
- <button class="node central core" style="--x:50%;--y:7%" data-node="0" data-do="fn:0"><span class="badge">${mark(28)}</span><span><strong>ÆON</strong><small>${showHardware?hardware[0]:'Assistente central'}</small></span></button>
- ${functions.map(([name,role,icon],i)=>!i?'':`${[6,11].includes(i)?'<div class="mobile group-label '+styleOf(i)+'">'+categories[kind(i)]+'</div>':''}<button data-node="${i}" data-do="fn:${i}" class="node ${styleOf(i)}" style="--x:${places[i][0]}%;--y:${places[i][1]}%"><span class="badge">${ic(icon)}</span><span><strong>${title(i)}</strong><small>${showHardware?hardware[i]:role}</small></span></button>`).join('')}
+ <button class="node central core" style="--x:125px;--y:383px" data-node="0" data-do="fn:0"><span class="badge">${mark(28)}</span><span><strong>ÆON</strong><small>${showHardware?hardware[0]:'Assistente central'}</small></span></button>
+ ${functions.map(([name,role,icon],i)=>!i?'':`${[6,11].includes(i)?'<div class="mobile group-label '+styleOf(i)+'">'+categories[kind(i)]+'</div>':''}<button data-node="${i}" data-do="fn:${i}" class="node ${styleOf(i)}" style="--x:${places[i][0]}px;--y:${places[i][1]}px"><span class="badge">${ic(icon)}</span><span><strong>${title(i)}</strong><small>${showHardware?hardware[i]:role}</small></span></button>`).join('')}
  </div></div>`
 }
 function drawMap(center=false){
  if(!$('.map'))return
  if(neural)return nnDraw(center)
- const outer=$('.mapport'),map=$('.map'),v=$('#view'),w=v.clientWidth,h=v.clientHeight
- const narrow=w<960,stacked=narrow&&!full
- map.removeAttribute('style')
- if(stacked){
-  $('.wires').innerHTML=''
-  canvasWidth=map.offsetWidth;canvasHeight=map.offsetHeight
-  baseScale=1;initialY=Math.max(0,(canvasHeight-h)/2)
-  if(center)centerCamera();else paintCamera()
-  return
- }
- const width=narrow?985:Math.min(w-38,Math.max(950,Math.min(1190,w*.73,h*1.72))),height=narrow?545:Math.min(645,Math.max(434,h*.76))
- const nh=Math.min(height*.137,width*.072,78),nw=width*.187
- canvasWidth=width;canvasHeight=height;initialY=0
- baseScale=Math.min(1,(w-22)/width,(h-18)/height)
- map.style.cssText=`width:${width}px;height:${height}px;--nh:${nh}px;--nw:${nw}px;max-width:none`
- const r=map.getBoundingClientRect()
- const boxes=$$('[data-node]').map(el=>{let a=el.getBoundingClientRect();return {x:(a.left+a.width/2-r.left),y:(a.top+a.height/2-r.top),t:(a.top-r.top),b:(a.bottom-r.top),l:(a.left-r.left),r:(a.right-r.left)}})
+ const map=view.querySelector('.horizontal'),w=view.clientWidth,h=view.clientHeight
+ canvasWidth=1418;canvasHeight=656;initialY=0
+ baseScale=Math.min(1.28,(w-20)/canvasWidth,(h-12)/canvasHeight)
+ if(w<700&&h>w){baseScale=Math.min(.88,(w-14)/535,(h-8)/656);if(center){zoom=baseScale;panX=(canvasWidth*zoom-w)/2+7;panY=0;center=false}}
+ map.style.cssText='width:1418px;height:656px;max-width:none;--nw:234px;--nh:78px'
  let wires=''
  function edge(a,b){
-  let A=boxes[a],B=boxes[b],x=A.x,y=A.b,X=B.x,Y=B.t
-
-  if(Math.abs(A.y-B.y)<1){x=X>x?A.r:A.l;X=X>A.x?B.l:B.r;y=Y=A.y}
-  const mid=(y+Y)/2,s=X>x?1:-1,t=Math.min(12,(Y-y)/2,Math.abs(X-x)/2)
-  const d=t<1?`M${x},${y} L${X},${Y}`:`M${x},${y}V${mid-t}Q${x},${mid} ${x+s*t},${mid}H${X-s*t}Q${X},${mid} ${X},${mid+t}V${Y}`
-  wires+=`<path data-wire="${a}-${b}" d="${d}"/><circle cx="${x}" cy="${y}" r="1.8"/><circle cx="${X}" cy="${Y}" r="1.8"/>`
+  const [left,y]=places[a],[right,Y]=places[b],x=left+117,X=right-117,m=(x+X)/2,s=Math.sign(Y-y)
+  const d=y===Y?'M'+x+' '+y+'H'+X:'M'+x+' '+y+'H'+(m-12)+'Q'+m+' '+y+' '+m+' '+(y+12*s)+'V'+(Y-12*s)+'Q'+m+' '+Y+' '+(m+12)+' '+Y+'H'+X
+  wires+='<path data-wire="'+a+'-'+b+'" d="'+d+'"/>'
  }
  parent.forEach((p,i)=>{if(p!=null)edge(p,i)})
  $('.wires').innerHTML='<defs><marker id="flowTip" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10L3 5Z" style="fill:white;stroke:none"/></marker></defs>'+wires
