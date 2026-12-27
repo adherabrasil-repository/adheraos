@@ -1220,19 +1220,21 @@ function showNews(index,mode='auto'){
  syncNewsTimer()
 }
 function bindNewsSwipe(){
- let sum=0,last=0,locked=false
+ let sum=0,last=-Infinity,moved=-Infinity,direction=0
  intro.addEventListener('wheel',e=>{
   if(e.ctrlKey||e.metaKey||e.target.closest('select')||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY||swipe||staged||headlines.length<2||!intro.classList.contains('ready'))return
   const now=performance.now(),dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
-  if(now-last>155||(sum*dy<0&&Math.abs(dy)>6)){locked=false;sum=0}
+  const step=Math.sign(dy),gap=now-last
   last=now
-  if(locked){e.preventDefault();return}
-  const target=newsIndex+Math.sign(dy)
-  if(target<0||target>=headlines.length)return
+  if(gap>110||sum*dy<0)sum=0
+  const target=newsIndex+step
+  if(target<0||target>=headlines.length){sum=0;return}
   e.preventDefault()
+  const continuing=step===direction&&gap<110
+  if(continuing&&now-moved<260)return
   sum+=dy
-  if(Math.abs(sum)<32)return
-  locked=true
+  if(Math.abs(sum)<(continuing&&now-moved<650?80:28))return
+  moved=now;direction=step;sum=0
   showNews(target,'gesture')
  },{passive:false})
  newsRail.addEventListener('pointerdown',e=>{
