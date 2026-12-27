@@ -555,6 +555,20 @@ body:not(.sub) #nnNav{display:flex;align-items:center;justify-content:center;gap
 #view .horizontal .legend{top:130px;gap:8px;font-size:15px}
 #view .horizontal .tour{top:564px;width:250px;font-size:16px}
 #view .horizontal .tour small{font-size:14px}
+#view .architecture .wires{display:block;position:absolute;inset:0;width:100%;height:100%}
+.architecture{color:white;text-align:left}
+.architecture .arcHead,.arcNote,.arcBox,.arcLabel{position:absolute}
+.arcHead{top:0;left:6px;font-size:32px;letter-spacing:-.045em}
+.arcHead small{font-size:15px;letter-spacing:0;margin-left:22px;color:#dbe6ff}
+.arcLabel{top:72px;width:232px;padding-bottom:10px;border-bottom:1px solid #ffffff55;text-transform:uppercase;letter-spacing:.09em;color:#dceaff;font-size:13px}
+.arcBox{display:flex;flex-direction:column;align-items:flex-start;width:232px;height:106px;padding:12px 14px;text-align:left;color:white;background:#203c871f;border:1px solid #eff5ff77;border-radius:2px;cursor:pointer;transition:background .2s}
+.arcBox strong{font-size:18px;letter-spacing:-.04em;font-weight:550}
+.arcBox span{font-size:14px;line-height:1.18;margin-top:4px}
+.arcBox small{font-size:13px;margin-top:auto;color:#e1ecff}
+.arcBox:is(:hover,:focus-visible,.lit){border-color:white;background:#ffffff21}
+#view .architecture .wires path.hot{stroke:white;stroke-width:2;stroke-opacity:1}
+.arcNote{bottom:16px;left:6px;font-size:15px;color:#e6eeff}
+@media(max-width:420px){#nnNav button{font-size:12px;padding:8px 9px}}
 </style>
 </head>
 <body>
@@ -669,7 +683,7 @@ const functions=[
 const categories=['Núcleo','Diretorias','Especialistas'],kind=i=>i<6?0:i<11?1:2,styleOf=i=>['core','director','expert'][kind(i)]
 const title=i=>i?'ÆON '+functions[i][0]:'ÆON'
 const parent=[null,2,0,2,1,2,5,5,5,5,5,6,7,8,9,10]
-function relations(i){return parent.flatMap((n,j)=>n===i?[j]:j===i&&n!=null?[n]:[])}
+function relations(i){if(architecture&&page==='map')return arc_links.flatMap(([a,b])=>i===a?[b]:i===b?[a]:[]);return parent.flatMap((n,j)=>n===i?[j]:j===i&&n!=null?[n]:[])}
 const places=[[125,383],[709,53],[417,383],[709,603],[1001,53],[709,383],[1001,163],[1001,273],[1001,383],[1001,493],[1001,603],[1293,163],[1293,273],[1293,383],[1293,493],[1293,603]]
 const hardware=['Aplicação · CPU','GPU e VRAM','CPU e RAM','SSD e RAM','CPU ou GPU','CPU e RAM','CPU · via Core','CPU · via Core','CPU · via Core','CPU · via Core','CPU · via Core','CPU · índice','CPU · séries','CPU · séries','CPU · CRM','GPU e VRAM']
 let showHardware=false
@@ -715,7 +729,39 @@ function nnDraw(center){
  if(mobile){baseScale=Math.min(1.15,(view.clientWidth-20)/370);initialY=Math.max(0,(canvasHeight*baseScale-view.clientHeight)/2+5)}else initialY=0
  if(center)centerCamera();else paintCamera()
 }
+let architecture=false
+const arc_layers=[['Acesso',[0]],['Serviços centrais',[2,1,3]],['Agentes e testes',[5,4]],['Diretorias',[6,7,8,9,10]],['Especialistas',[11,12,13,14,15]]]
+const arc_tasks=['Recebe a pergunta e entrega a resposta','Interpreta o contexto e gera texto','Coordena tarefas e permissões','Recupera documentos e evidências','Testa modelos antes da publicação','Aciona os agentes autorizados','Compara cenários e riscos','Calcula custos e margens','Analisa produção e eficiência','Avalia canais e campanhas','Revisa código e integrações','Verifica estudos e fontes','Mede consumo por unidade','Investiga falhas e paradas','Analisa o funil de vendas','Interpreta imagens']
+const arc_locations=['Navegador e servidor','GPU / VRAM ou API','Servidor · CPU / RAM','SSD / RAM · índice','CPU / GPU · testes','Servidor · CPU / RAM','CPU · via Core','CPU · via Core','CPU · via Core','CPU · via Core','CPU · via Core','CPU · índice de busca','CPU · séries temporais','CPU · históricos','CPU · acesso ao CRM','GPU / VRAM']
+const arc_links=[[0,2],[2,5],[2,1],[1,3],[1,4],[1,5],[3,5],...[6,7,8,9,10].flatMap(n=>[[5,n],[n,n+5]])]
+function archMarkup(){
+ const coords=[],cards=[]
+ arc_layers.forEach(([name,ids],col)=>{
+  const x=col*286+6
+  cards.push('<div class="arcLabel" style="left:'+x+'px">0'+(col+1)+' &nbsp; / &nbsp; '+name+'</div>')
+  ids.forEach((id,j)=>{
+   const y=120+[2,1,1,0,0][col]*127+j*127
+   coords[id]=[x,y]
+   cards.push('<button class="arcBox" data-node="'+id+'" data-do="fn:'+id+'" style="left:'+x+'px;top:'+y+'px"><strong>'+title(id)+'</strong><span>'+arc_tasks[id]+'</span><small>'+arc_locations[id]+'</small></button>')
+  })
+ })
+ const paths=arc_links.map(([a,b])=>{
+  const [x,y]=coords[a],[u,v]=coords[b],X=x+232,Y=y+53,V=v+53,m=X+27,s=Math.sign(v-y)
+  const d=x===u?'M'+(x+116)+' '+(y+106)+'V'+v:!s?'M'+X+' '+Y+'H'+u:'M'+X+' '+Y+'H'+(m-10)+'Q'+m+' '+Y+' '+m+' '+(Y+10*s)+'V'+(V-10*s)+'Q'+m+' '+V+' '+(m+10)+' '+V+'H'+u
+  return '<path data-wire="'+a+'-'+b+'" d="'+d+'"/>'
+ }).join('')
+ return '<div class="mapport"><div class="map architecture"><div class="arcHead">Arquitetura do ÆON <small>16 funções &nbsp; / &nbsp; Infraestrutura proposta</small></div><svg class="wires" width="100%" height="100%" aria-hidden="true"><defs><marker id="flowTip" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10L3 5Z" style="fill:white;stroke:none"/></marker></defs>'+paths+'</svg>'+cards.join('')+'<div class="arcNote">Selecione uma função para ver os detalhes e as conexões. As setas indicam relações entre serviços.</div></div></div>'
+}
+function drawArchitecture(center){
+ const el=view.querySelector('.architecture'),w=view.clientWidth,h=view.clientHeight
+ canvasWidth=1388;canvasHeight=784;initialY=0
+ el.style.cssText='width:1388px;height:784px;max-width:none;display:block;margin:0;padding:0'
+ baseScale=Math.min(1.35,(w-22)/canvasWidth,(h-12)/canvasHeight)
+ if(w<700&&h>w){baseScale=Math.min(.96,(w-16)/530,(h-12)/canvasHeight);if(center){zoom=baseScale;panX=(canvasWidth*zoom-w)/2+8;panY=0;center=false}}
+ if(center)centerCamera();else paintCamera()
+}
 function mapMarkup(){
+ if(architecture)return archMarkup()
  if(neural)return '<div class="mapport"><div class="map neuralCanvas"></div></div>'
  return `<div class="mapport"><div class="map horizontal"><svg class="wires" width="100%" height="100%" aria-hidden="true"></svg>
  <div class="mapinfo"><p class="crumb">Adhera &nbsp;/&nbsp; ÆON</p><h1>Mapa das 16 funções</h1><p>${showHardware?'Infraestrutura proposta':'Arquitetura proposta'}</p></div>
@@ -727,6 +773,7 @@ function mapMarkup(){
 }
 function drawMap(center=false){
  if(!$('.map'))return
+ if(architecture)return drawArchitecture(center)
  if(neural)return nnDraw(center)
  const map=view.querySelector('.horizontal'),w=view.clientWidth,h=view.clientHeight
  canvasWidth=1418;canvasHeight=656;initialY=0
@@ -751,7 +798,7 @@ function lightNode(el){
 }
 function inspect(i){
  const f=functions[i]
- show(title(i),`<div class="intro ${styleOf(i)}">${badge(f[2])}<div><h3>${f[1]}</h3><small>${categories[kind(i)]}</small></div></div><p>${f[3]}</p><h4>Onde opera · arquitetura proposta</h4><p>${f[5]||'Aplicação na CPU, com consultas ao ÆON Memory e inferência no ÆON Core.'}</p><h4>Conexões no mapa</h4><div class="actions">${relations(i).map(j=>button(title(j),'fn:'+j,functions[j][2],'chip')).join('')}</div><div class="actions bottom">${button('Abrir '+names[f[4]],'go:'+f[4],'ArrowUpRight','primary')}${button('Consultar função','askfn:'+i,'MessageSquare')}</div>`)
+ show(title(i),`<div class="intro ${styleOf(i)}">${badge(f[2])}<div><h3>${f[1]}</h3><small>${categories[kind(i)]}</small></div></div><p>${f[3]}</p><h4>Onde opera · arquitetura proposta</h4><p>${architecture&&page==='map'?(f[5]||arc_locations[i]+' · Inferência pelo ÆON Core'):f[5]||'Aplicação na CPU, com consultas ao ÆON Memory e inferência no ÆON Core.'}</p><h4>Conexões no mapa</h4><div class="actions">${relations(i).map(j=>button(title(j),'fn:'+j,functions[j][2],'chip')).join('')}</div><div class="actions bottom">${button('Abrir '+names[f[4]],'go:'+f[4],'ArrowUpRight','primary')}${button('Consultar função','askfn:'+i,'MessageSquare')}</div>`)
 }
 
 const names={map:'Mapa',agents:'Agentes',memory:'Memory',compute:'Compute',matrix:'Matrix',lab:'Lab',vault:'Vault',panel:'Painel',workspace:'Workspace',projects:'Projetos',analytics:'Analytics',integrations:'Integrations',automations:'Automations',settings:'Configurações',intelligence:'Intelligence'}
@@ -1044,7 +1091,7 @@ function navigate(n,update=true){
  render();view.scrollTo(0,0)
 }
 function render(){
- $('#nnNav').innerHTML=page==='map'?'<button data-do="network:0" aria-pressed="'+(!neural)+'">Organograma</button><button data-do="network:1" aria-pressed="'+neural+'">Rede neural</button>':''
+ $('#nnNav').innerHTML=page==='map'?'<button data-do="network:0" aria-pressed="'+(!neural&&!architecture)+'">Organograma</button><button data-do="network:1" aria-pressed="'+neural+'">Rede neural</button><button data-do="network:2" aria-pressed="'+architecture+'">Arquitetura</button>':''
  document.body.classList.toggle('sub',page!=='map')
  $('#desktop').classList.toggle('full',full)
  $('#top').hidden=page==='map'
@@ -1063,7 +1110,7 @@ function render(){
  $('#dock').classList.toggle('panelDock',page!=='map')
  $('#dock').innerHTML=page==='map'?`<div class="pills mapdock">
  ${switcher}
- <button ${neural?'hidden':''} data-do="hardware" aria-pressed="${showHardware}">${ic('Server',16)}Onde opera</button>
+ <button ${neural||architecture?'hidden':''} data-do="hardware" aria-pressed="${showHardware}">${ic('Server',16)}Onde opera</button>
  <button data-do="chat" aria-label="Conversar com ÆON">${ic('MessageSquare',16)}<span>ÆON</span></button>
  ${toolbar}
  </div>`:`<div class="pills panelSwitch">${switcher}</div>
@@ -1145,7 +1192,7 @@ function act(cmd){
  case 'weather':weather();break
  case 'bell':readBell=true;$('.alert')?.classList.remove('alert');show('Notificações',list([item('Resumo da conta',projects.length+' projetos · '+proposals.length+' propostas','Calendar','go:panel'),item('Conheça o ÆON','Navegue pelas 16 funções','Network','go:agents')]));break
  case 'levels':show('Níveis de referência','<p>Cada nível ilustra o percentual de respostas aceitas em casos de teste. Não representa uma avaliação do seu ambiente.</p><h4>Faixas de acerto</h4><p>1 · Abaixo de 50%<br>2 · 50% a 69%<br>3 · 70% a 84%<br>4 · 85% a 94%<br>5 · A partir de 95%</p><p class="bottom">Os níveis não alteram as permissões de acesso.</p>');break
- case 'network':neural=!!i;render();break
+ case 'network':architecture=i===2;neural=i===1;render();break
  case 'phase':case 'vram':{
  if(a==='phase')chosen=i;else trial=i||null
  nnDraw(false)
