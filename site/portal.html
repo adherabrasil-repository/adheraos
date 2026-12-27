@@ -875,6 +875,21 @@ body #desktop #dock .panelSwitch>button{background:none;border:0;box-shadow:none
 body #desktop #dock .panelSwitch>button::before{display:none}
 body #desktop #dock .panelSwitch>button.on{background:var(--os-action)}
 body #desktop #dock .panelSwitch>button:focus-visible{outline:2px solid white;outline-offset:-2px}
+#desktop #top .accountTrigger{display:flex;align-items:center;gap:9px;background:none;border:0;color:white;width:auto;padding:0 2px}
+.accountTrigger .avatar,.accountInfo .avatar{display:grid;place-items:center;border-radius:50%;flex:none}
+.accountName{max-width:clamp(80px,8vw,140px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+@media(min-width:960px){#desktop #top nav.pills{max-width:calc(100vw - 420px - 12vw)}}
+@media(min-width:960px) and (max-width:1199px),(max-width:365px){.accountName{display:none}}
+@media(min-width:960px) and (max-width:1199px){#desktop #top nav.pills{max-width:calc(100vw - 300px)}}
+body.sub #modal:has(.accountInfo){background:#191d29;border:0;width:min(430px,92vw);border-radius:26px;padding:32px}
+#modal:has(.accountInfo) h2{font-size:23px;font-weight:500}
+.accountInfo{display:flex;align-items:center;gap:16px;margin:24px 0 28px}
+.accountInfo .avatar{width:58px;height:58px;background:var(--os-action);font-size:18px}
+.accountInfo small{display:block;margin-top:5px;font-size:14px}
+.accountLinks{display:grid;gap:4px}
+.accountLinks :is(a,button){display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:14px 10px;color:white;font-size:15px;text-decoration:none;background:none;border:0;border-radius:12px}
+.accountLinks :is(a,button):hover{background:#ffffff10}
+#view[data-page=settings] .wrap:has(>.list){max-width:min(680px,94%)}
 </style>
 </head>
 <body>
@@ -1323,7 +1338,7 @@ function inspect(i){
 
 const names={map:'Mapa',agents:'Agentes',memory:'Memory',compute:'Compute',matrix:'Matrix',lab:'Lab',vault:'Vault',panel:'Painel',workspace:'Workspace',projects:'Projetos',analytics:'Analytics',integrations:'Integrations',automations:'Automations',settings:'Configurações',intelligence:'Intelligence'}
 const modIcon=['House','Layers','Database','Cpu','Network','FlaskConical','Lock','PanelTop','BriefcaseBusiness','FolderClosed','ChartSpline','Link2','Workflow','Settings','Orbit']
-const ids=Object.keys(names),nav=['panel','projects','workspace','vault','intelligence','analytics','integrations','automations','settings']
+const ids=Object.keys(names),nav=['panel','projects','workspace','vault','intelligence','analytics','integrations','automations']
 const button=(text,action,icon,css='soft')=>`<button class="${css}" data-do="${action}">${icon?ic(icon,16):''}${esc(text)}</button>`
 const iconButton=(name,action,icon,css='circle')=>`<button title="${name}" aria-label="${name}" data-do="${action}" class="${css}">${ic(icon)}</button>`
 const item=(a,b,icon,action,cls='')=>`<button class="item ${cls}" data-do="${action}">${badge(icon)}<span><strong>${esc(a)}</strong><small>${esc(b)}</small></span>${ic('ChevronRight',16)}</button>`
@@ -1447,6 +1462,29 @@ function appearanceOptions(area){
  const label=area==='panel'?'Painel':'Mapa'
  return tile('Cor do '+label,'<div class="toneList" role="group" aria-label="Cor do '+label+'" data-area="'+area+'">'+Object.entries(osPalette).map(([tone,name])=>'<button data-tone="'+tone+'" data-do="theme:'+area+':'+tone+'" aria-pressed="'+(osThemes[area]===tone)+'"><i aria-hidden="true"></i>'+name+ic('Check',16)+'</button>').join('')+'</div>')
 }
+let accountEmail='',settingsTopic='menu'
+function openAccount(){
+ const name=profile.contact_name||profile.company_name||first
+ const initials=(profile.avatar_initials||first.slice(0,2)).slice(0,3).toUpperCase()
+ show('Minha conta',`<div class="accountInfo"><span class="avatar">${esc(initials)}</span><div><strong>${esc(name)}</strong><small>${esc(accountEmail)}</small></div></div>
+ <div class="accountLinks">${button('Configurações','go:settings','Settings','accountLink')}
+ <a href="/">${ic('House',16)}Voltar ao site</a>
+ ${button('Sair do portal','logout','Power','accountLink')}</div>`)
+}
+function settingsPage(){
+ const back=button('Voltar','section:menu','ArrowLeft')
+ switch(settingsTopic){
+ case 'colors':return head('Aparência','Escolha uma cor para cada visualização neste navegador.',back)+grid(2,[appearanceOptions('panel'),appearanceOptions('map')])
+ case 'apps':return head('Aplicativos','Escolha o que deseja abrir.',back)+grid(2,[tile('ÆON',list(['agents','memory','compute','matrix','lab','intelligence'].map(moduleItem))),tile('Portal',list(['map',...nav.filter(n=>n!=='intelligence')].map(moduleItem)))])
+ case 'start':return head('Tela inicial','Escolha onde começar neste navegador.',back)+list(['panel','map'].map(n=>item(names[n],n===start?'Selecionada':'Usar como tela inicial',n===start?'Check':n==='map'?'Network':'PanelTop','pref:'+n)))
+ case 'support':return head('Ajuda e contexto','',back)+list([item('Contexto do dia','Resumo da sua operação','Calendar','brief'),item('Como navegar','Controles do Painel e do Mapa','CircleHelp','help')])
+ default:return head('Configurações',[profile.company_name,profile.role_label].filter(Boolean).join(' · ')||'Adhera OS',button('Minha conta','profile','Settings'))+list([
+ item('Aplicativos','ÆON e ferramentas do portal','LayoutGrid','section:apps'),
+ item('Aparência','Cores do Painel e do Mapa','SlidersHorizontal','section:colors'),
+ item('Tela inicial','Abrir em '+names[start],'PanelTop','section:start'),
+ item('Ajuda e contexto','Resumo do dia e guia do portal','CircleHelp','section:support')])
+ }
+}
 function modules(){
  switch(page){
  case 'map':return mapMarkup()
@@ -1463,7 +1501,7 @@ function modules(){
  case 'analytics':return head('Impacto gerado','Indicadores de referência da automação comercial.',`<div class="pills">${['30 dias','Trimestre','Ano'].map((p,i)=>button(p,'period:'+i,'',period===i?'on':'')).join('')}</div>`,true)+grid(3,[metric('Economia',['R$ 87.430','R$ 224.600','R$ 894.000'][period],'Estimativa no período'),metric('Horas poupadas',['148 h','428 h','1.720 h'][period],'Tempo da equipe'),metric('Eficiência',['+28%','+21%','+18%'][period],'Em relação ao período anterior')])+tile('Análise por diretoria',grid(3,[6,7,8].map(i=>item(title(i),functions[i][1],functions[i][2],'fn:'+i))))
  case 'integrations':return head('Integrações','Fluxos previstos para implantação híbrida. Nenhuma conexão externa é ativada nesta demonstração.','',true)+grid(3,[['CRM','Oportunidades e campanhas','Sales',14],['ERP','Despesas e centros de custo','Finance',7],['Medição industrial','Consumo por equipamento','Energy',12]].map(([a,b,d,i])=>tile(a,'<p>'+b+'</p><h4>Destino autorizado</h4>'+item('ÆON '+d,'Consultar função',functions[i][2],'fn:'+i))))
  case 'automations':return head('Automações','Exemplos de rotinas, sem execução nos sistemas da empresa.','',true)+grid(3,cases.map(([a,b],i)=>tile(a,'<p>'+b+'</p><div class="actions">'+button('Simular fluxo','scenario:'+i,'Play')+'</div>')))
- case 'settings':return head('Configurações','Sua sessão e preferências do Adhera OS.')+grid(2,[appearanceOptions('panel'),appearanceOptions('map'),tile('Perfil',`<h3>${esc(profile.contact_name||'Cliente')}</h3><p>${esc(profile.company_name||'')} · ${esc(profile.role_label||'Portal do cliente')}</p><div class="actions">${button('Encerrar sessão','logout','Power')}</div>`),tile('Preferências',`<p>Vista inicial neste dispositivo</p><div class="actions">${['panel','map'].map((s,i)=>button(i?'Mapa':'Painel','pref:'+s,'Check',s===start?'primary':'soft')).join('')}</div><div class="actions">${button('Contexto do dia','brief','Calendar')}${button('Ajuda','help','CircleHelp')}</div>`)])
+ case 'settings':return settingsPage()
  }
 }
 
@@ -1628,6 +1666,7 @@ function moduleItem(n){return item(names[n],{panel:'Visão executiva',projects:'
 const composer=(dialog=false)=>`<form class="compose" data-form="ask">${dialog?'':mark(23)}<input name="q" autocomplete="off" aria-label="Pergunta para o ÆON" placeholder="${innerWidth<620?'Pergunte ao ÆON...':'Pergunte ao ÆON sobre sua operação...'}" maxlength="750" value="${dialog?'':esc(draftText)}"><button type="button" class="icon" aria-label="Sugestões de perguntas" title="Sugestões de perguntas" data-do="suggest">${ic('Lightbulb',19)}</button><button class="send" aria-label="Enviar pergunta">${ic('ArrowUp',21)}</button></form>`
 function stop(){clearInterval(run);run=null}
 function navigate(n,update=true){
+ settingsTopic='menu'
  flowPause()
  if(n==='home')n='panel'
  if(!ids.includes(n))n=start
@@ -1646,12 +1685,12 @@ function render(){
  document.body.classList.toggle('sub',page!=='map')
  $('#desktop').classList.toggle('full',full)
  $('#top').hidden=page==='map'
- const selected=nav.includes(page)?page:'intelligence'
+ const selected=page==='settings'?null:nav.includes(page)?page:'intelligence'
  const label=n=>n==='panel'?'Home':names[n]
  let name=profile.avatar_initials||first.slice(0,2)
  $('#top').innerHTML=`<button class="brand" data-do="go:panel" aria-label="Adhera OS">${mark()} Adhera</button>
  <nav class="pills" aria-label="Navegação principal">${nav.map(n=>`<button ${selected===n?'class="on" aria-current="page"':''} data-do="go:${n}" aria-label="${label(n)}" title="${label(n)}">${n==="settings"?ic("Settings",17):label(n)}</button>`).join('')}</nav>
- <div class="right">${iconButton('Aplicativos','apps','LayoutGrid')}${iconButton('Notificações','bell','Bell','circle'+(readBell?'':' alert'))}<button class="avatar" aria-label="Seu perfil" data-do="profile">${esc(name.slice(0,3).toUpperCase())}</button></div>`
+ <div class="right">${iconButton('Notificações','bell','Bell','circle'+(readBell?'':' alert'))}<button class="accountTrigger" aria-label="Minha conta" aria-haspopup="dialog" data-do="profile"><span class="avatar">${esc(name.slice(0,3).toUpperCase())}</span><span class="accountName">${esc(profile.contact_name||profile.company_name||first)}</span>${ic('ChevronDown',15)}</button></div>`
  const switcher=['panel','map'].map(n=>`<button data-do="go:${n}" title="${names[n]}" aria-label="${names[n]}" ${(n==='map'?page==='map':page!=='map')?'class="on" aria-current="page"':''}>${ic(n==='panel'?'PanelTop':'Network',16)}${names[n]}</button>`).join('')
  let active=$('nav .on')
  if(active)active.parentNode.scrollLeft=active.offsetLeft-active.parentNode.offsetWidth/2+active.offsetWidth/2
@@ -1733,8 +1772,14 @@ function act(cmd){
  case 'askfn':messages.push({q:'Qual a função de '+title(i)+'?',r:functions[i][3],fn:i});chat();break
  case 'chat':chat();break
  case 'close':modal.close();break
- case 'apps':show('Aplicativos',list(['agents','memory','compute','matrix','lab','intelligence'].map(moduleItem))+'<h4>Portal</h4>'+list(['map',...nav.filter(n=>n!=='intelligence')].map(moduleItem))+list([item('Como navegar','Guia do portal','CircleHelp','help')]));break
- case 'profile':show(profile.contact_name||'Minha conta','<p>'+esc(profile.company_name)+'</p>'+list([moduleItem('settings'),moduleItem('workspace'),item('Resumo do dia','Ver contexto','Calendar','brief'),item('Sair','Encerrar sessão','Power','logout')]));break
+ case 'apps':navigate('settings');act('section:apps');break
+ case 'profile':openAccount();break
+ case 'section':
+  if(page==='settings'&&['menu','apps','colors','start','support'].includes(k)){
+   settingsTopic=k;drawPage(true)
+   const heading=view.querySelector('h1')
+   if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
+  }break
  case 'help':show('Como navegar','<p>Arraste o conteúdo em qualquer seção do Painel ou no Mapa. Ajuste o zoom com os botões + e −, a roda do mouse ou dois dedos. O Painel mantém o zoom entre seções. Toque na mira para recentralizar. No celular, use Ampliar para ver as conexões.</p><p>No mapa, selecione uma função para descobrir o que ela faz e com quem se conecta. Abra o Painel para ver projetos, propostas e ações rápidas. Em Aplicativos, use o Workspace para preparar solicitações.</p><h4>Sobre os dados</h4><p>O perfil, os projetos e as propostas vêm da sua conta. Os cenários, níveis e recursos de IA são demonstrações locais. Arquivos e conversas desta sessão são descartados ao recarregar.</p><div class="actions bottom">'+button('Ver exemplo','scenario:0','Play')+'</div>');break
  case 'brief':brief();break
  case 'welcome':openWelcome(true);break
@@ -2147,6 +2192,7 @@ async function boot(){
  const {data,error}=await supabaseClient.auth.getSession()
  if(error||!data.session){location.replace('/acesso');return}
  uid=data.session.user.id
+ accountEmail=data.session.user.email||""
  loadAppearance()
  const allocated=data.session.user.app_metadata?.adhera_vram_gb
  if(Number.isFinite(allocated)&&allocated>0&&allocated<=1000000)capacity=allocated
