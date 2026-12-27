@@ -583,7 +583,9 @@ body:not(.sub) #nnNav{display:flex;align-items:center;justify-content:center;gap
 .flowBox strong{font-size:17px;letter-spacing:-.035em;font-weight:550}
 .flowBox small{font-size:14px}
 .flowBox.passed{background:#ffffff12;border-color:#ffffffad}
-.flowCanvas button[aria-pressed=true],.flowCanvas button[data-do=flplay]{background:#f2f6ff;color:#153279}
+.flowCanvas .flowBox[aria-pressed=true]{background:#ffffff21;border-color:#fff;color:#fff}
+.flowCanvas .flowBox[aria-pressed=true] :is(strong,small){color:#fff;opacity:1}
+.flowCanvas .flowMenu button[aria-pressed=true],.flowCanvas button[data-do=flplay]{background:#f2f6ff;color:#153279}
 .flowMenu,.flowControls{display:flex;gap:8px;left:4px;top:6px}
 .flowCanvas .flowTag{right:4px;top:16px;color:#d9e6ff;font-size:16px}
 .flowCanvas h2{left:4px;top:78px;font-size:35px;letter-spacing:-.045em;font-weight:450;line-height:1.15;margin:0}
