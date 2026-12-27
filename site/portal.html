@@ -743,7 +743,7 @@ body:not(.sub) #dock :is(.pills,.panelCamera){background-color:#20293f77}
 }
 /* Paletas do portal e superfícies planas do painel */
 body.sub{
- --panel-radius:16px;
+ --panel-radius:0;
  --os-action:linear-gradient(145deg,#071e63 0%,#173587 40%,#3d50a3 76%,#7571b6 100%);
  --os-highlight:#a6caff50;
 }
@@ -760,8 +760,6 @@ body.sub #view :is(.tile,.item,.answer,.path button){
  transition:background-color .25s ease,border-color .25s ease;
 }
 
-body:not(.sub) #view :is(.map .node,.map .tour,.neuralCanvas .phase,.arcBox,.flowCanvas .flowBox,.bizCards button,.cpCards section,.cpMeters){border-radius:32px}
-body:not(.sub) #view :is(.flowCanvas.compact .flowBox,.narrow .bizCards button,.cpSmall .cpCards section){border-radius:22px}
 body.sub #view .tile:is(:hover,:focus-within){transform:none;box-shadow:none;background:#ffffff10;border-color:#ffffffa6}
 body.sub #desktop :is(.item,.soft,.chip,.path button,.circle):is(:hover,:focus-visible){background:#ffffff21;border-color:white}
 body.sub #desktop .tile .badge{background:none;border:none;box-shadow:none;color:#deebff}
@@ -851,29 +849,25 @@ body.sub[data-theme=peach] #view :is(.tile,.item,.answer){background:#15274859}
 body.sub[data-theme=adhera] #desktop :is(.compose,.panelCamera,.panelSwitch){background:#09061c44}
 body:not(.sub):not([data-theme=peach]) #desktop #dock .compose :is(input,.icon,svg),
 body:not(.sub):not([data-theme=peach]) #desktop #dock .compose input::placeholder{color:#fff}
+/* Navegação sem moldura nas duas visualizações */
 body.sub #desktop #top nav.pills{gap:5px}
-body.sub #desktop #top nav.pills>button,body #desktop #nnNav button{
- border:1px solid #e6edff66;border-radius:25px;color:white;transition:background-color .22s,border-color .22s
+body #desktop :is(#top nav.pills,#nnNav)>button{
+ border:0;box-shadow:none;background:none;color:white;transition:color .22s
 }
-body.sub #desktop #top nav.pills>button::before{display:none}
-body.sub #desktop #top nav.pills>button:not(.on){border-color:#e6edff66;background:none}
-body.sub #desktop #top nav.pills>button.on,body #desktop #nnNav button[aria-pressed=true]{
- background:var(--os-action);border-color:#ffffff88;box-shadow:inset 0 0 0 1px #ffffff30
+body #desktop #top nav.pills>button::before{display:none}
+body #desktop :is(#top nav.pills,#nnNav)>button:is(.on,[aria-pressed=true],:hover,:focus-visible){
+ background:var(--os-action);box-shadow:none;border:0;color:white
 }
-body.sub #desktop #top nav.pills>button:not(.on):hover,body #desktop #nnNav button[aria-pressed=false]:hover{
- background:var(--os-action);border-color:#ffffffb3
-}
+body #desktop :is(#top nav.pills,#nnNav)>button:focus-visible{outline:2px solid white;outline-offset:-2px}
 .toneList{display:grid;gap:7px;margin-top:14px}
 .toneList button{display:flex;align-items:center;gap:12px;padding:8px 13px;border:1px solid transparent;border-radius:20px;background:transparent;color:white;font-size:14px}
 .toneList i{width:44px;height:28px;border-radius:14px;background:var(--surface);border:1px solid #fff6}
 .toneList svg{margin-left:auto;visibility:hidden}
 .toneList button[aria-pressed=true] svg{visibility:visible}
 .toneList button[aria-pressed=true],.toneList button:hover{background:#ffffff14;border-color:#ffffff82}
-/* Mesmo raio para superfícies e abas, preservando ícones circulares. */
-body.sub #desktop #top nav.pills>button,
-body.sub #view :is(.toneList button,.soft,.primary,.chip,.field),
-body.sub #modal :is(.item,.answer,.soft,.primary,.chip,.field,textarea),
-body.sub #modal{border-radius:var(--panel-radius)}
+/* Geometria do portal, sem afetar a abertura ou os desenhos dos diagramas. */
+:is(#desktop,#modal) :is(button,.tile,.item,.answer,.tour,.phase,.arcBox,.flowBox,.cpCards section,.cpMeters,.panelCamera,.pills,.compose,.glass,.tools,.field,textarea,select,.tag,.badge,.avatar,.chip,.toneList i,.nnMeter,.cpBar),
+#modal,#notice,#desktop .pills>button.hero-glow::before{border-radius:0!important}
 </style>
 </head>
 <body>
