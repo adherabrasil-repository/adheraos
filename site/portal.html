@@ -713,6 +713,34 @@ body:not(.sub) #nnNav{display:flex;align-items:center;justify-content:center;gap
 .cpSmall .cpHint{min-height:54px}
 @media(max-width:690px){body:not(.sub) #nnNav{overflow-x:auto;justify-content:flex-start;padding:0 8px;scrollbar-width:none}#nnNav button{flex:none;white-space:nowrap;font-size:12px;padding:8px 10px}}
 @media(max-width:515px){body:not(.sub) #desktop:has(#nnNav){grid-template-rows:80px minmax(0,1fr) 76px}body:not(.sub) #nnNav{flex-wrap:wrap;justify-content:center;align-content:center;gap:4px;overflow:visible}#nnNav button{font-size:12px;padding:7px 9px}}
+body:not(.sub) #desktop{background:linear-gradient(178deg,#405572 0%,#576988 28%,#777c98 55%,#ab909b 79%,#efb493 100%)}
+body:not(.sub) #view{ text-shadow:0 1px 3px #25324a66 }
+body:not(.sub) #view :is(.flowBox,.arcBox,.phase,.node,.bizCards button,.cpCards section,.cpMeters):not([aria-pressed=true]):not(:hover):not(.lit){background-color:#182b4b38}
+body:not(.sub) #view :is(.flowText,.bizDetail,.nnInfo,.nnSim,.cpHint,.arcNote){text-shadow:0 1px 4px #16223699}
+body:not(.sub) #desktop #dock{display:grid;grid-template-columns:1fr auto 1fr}
+#dock .panelSwitch{justify-self:start;width:max-content}
+#dock .mapActions{justify-self:center;width:max-content}
+#dock .panelCamera{justify-self:end}
+body:not(.sub) #dock :is(.pills,.panelCamera){background-color:#20293f77}
+@media(max-width:765px){
+ #desktop #dock.panelDock{justify-content:space-between}
+ #desktop #dock .mapActions button span{display:none}
+ #desktop #dock .mapActions button svg{display:block}
+ #desktop #dock .mapActions button{width:32px;padding:0;justify-content:center}
+ body:not(.sub) #desktop #dock{grid-template-columns:auto 1fr auto;gap:4px}
+}
+@media(max-width:465px){
+ body:not(.sub) #dock .panelCamera #pct{display:none}
+ body:not(.sub) #desktop #dock .panelCamera .icon{width:28px}
+ body:not(.sub) #desktop #dock .scaleTools{gap:0}
+ #desktop #dock .mapActions button{width:29px}
+ #desktop #dock .mapActions{padding:4px;gap:1px}
+}
+@media(max-width:365px){
+ body:not(.sub) #desktop #dock .panelCamera :is([data-do=minus],[data-do=plus]){display:none}
+ #desktop #dock .panelSwitch button{padding-inline:5px}
+ #desktop #dock .panelCamera #pct{display:none}
+}
 </style>
 </head>
 <body>
@@ -1470,13 +1498,12 @@ function render(){
  const surface=page==='map'?'mapa':'painel'
  const toolbar=`<div class="scaleTools">${iconButton('Afastar','minus','Minus','icon')}<button data-do="reset" title="Recentralizar ${surface} (0)" aria-label="Centralizar e ajustar ${surface}" id="pct">${Math.round(zoom*100)}%</button>${iconButton('Aproximar','plus','Plus','icon')}
  ${iconButton('Recentralizar '+surface,'reset','Target','icon')}${iconButton(full?'Restaurar':'Ampliar','full',full?'Minimize':'Maximize','icon')}</div>`
- $('#dock').classList.toggle('panelDock',page!=='map')
- $('#dock').innerHTML=page==='map'?`<div class="pills mapdock">
- ${switcher}
- <button ${neural||architecture||flowLab||computeMap?'hidden':''} data-do="hardware" aria-pressed="${showHardware}">${ic('Server',16)}Onde opera</button>
+ $('#dock').classList.add('panelDock')
+ $('#dock').innerHTML=page==='map'?`<div class="pills panelSwitch">${switcher}</div>
+ <div class="pills mapActions">
+ <button ${neural||architecture||flowLab||computeMap?'hidden':''} data-do="hardware" aria-label="Onde opera" aria-pressed="${showHardware}">${ic('Server',16)}<span>Onde opera</span></button>
  <button data-do="chat" aria-label="Conversar com ÆON">${ic('MessageSquare',16)}<span>ÆON</span></button>
- ${toolbar}
- </div>`:`<div class="pills panelSwitch">${switcher}</div>
+ </div><div class="panelCamera glass">${toolbar}</div>`:`<div class="pills panelSwitch">${switcher}</div>
  ${composer()}
  <div class="panelCamera glass">${iconButton('Assistente','chat','MessageSquare','icon')}${iconButton('Ajuda','help','CircleHelp','icon')}${toolbar}</div>`
  applySelectionLight($('#top'));applySelectionLight($('#dock'))
