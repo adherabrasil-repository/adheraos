@@ -743,6 +743,7 @@ body:not(.sub) #dock :is(.pills,.panelCamera){background-color:#20293f77}
 }
 /* Paletas do portal e superfícies planas do painel */
 body.sub{
+ --panel-radius:16px;
  --os-action:linear-gradient(145deg,#071e63 0%,#173587 40%,#3d50a3 76%,#7571b6 100%);
  --os-highlight:#a6caff50;
 }
@@ -755,10 +756,10 @@ body.sub #desktop :is(.tile,.item,.glass,.pills,.compose,.circle,.avatar,.tools,
  background:#122d652b;border-color:#e0ebff61;
 }
 body.sub #view :is(.tile,.item,.answer,.path button){
- border:1px solid #e0ebff65;border-radius:18px;background:#10286030;
+ border:1px solid #e0ebff65;border-radius:var(--panel-radius);background:#10286030;
  transition:background-color .25s ease,border-color .25s ease;
 }
-body.sub #view .tile{border-radius:clamp(22px,2vw,32px)}
+
 body.sub #view .tile:is(:hover,:focus-within){transform:none;box-shadow:none;background:#ffffff10;border-color:#ffffffa6}
 body.sub #desktop :is(.item,.soft,.chip,.path button,.circle):is(:hover,:focus-visible){background:#ffffff21;border-color:white}
 body.sub #desktop .tile .badge{background:none;border:none;box-shadow:none;color:#deebff}
@@ -866,6 +867,11 @@ body.sub #desktop #top nav.pills>button:not(.on):hover,body #desktop #nnNav butt
 .toneList svg{margin-left:auto;visibility:hidden}
 .toneList button[aria-pressed=true] svg{visibility:visible}
 .toneList button[aria-pressed=true],.toneList button:hover{background:#ffffff14;border-color:#ffffff82}
+/* Mesmo raio para superfícies e abas, preservando ícones circulares. */
+body.sub #desktop #top nav.pills>button,
+body.sub #view :is(.toneList button,.soft,.primary,.chip,.field),
+body.sub #modal :is(.item,.answer,.soft,.primary,.chip,.field,textarea),
+body.sub #modal{border-radius:var(--panel-radius)}
 </style>
 </head>
 <body>
