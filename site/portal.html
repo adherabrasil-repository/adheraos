@@ -419,7 +419,7 @@ body:not(.sub) #dock{grid-row:2}
 #dayNews>div[aria-live]{min-width:0}
 #dayNews #newsControls{justify-self:end}
 #sincNews{
- display:inline-flex;align-items:center;justify-content:center;
+ display:inline-flex;gap:9px;align-items:center;justify-content:center;
  min-height:42px;padding:0 18px;border-radius:999px;
  color:#fff;text-decoration:none;white-space:nowrap;font-size:14px;font-weight:550;
  background:radial-gradient(ellipse 88% 92% at 34% 100%,#9151e252,transparent 85%),linear-gradient(112deg,#160e24ab,#10162f9c);
@@ -432,7 +432,8 @@ body:not(.sub) #dock{grid-row:2}
 @media(max-width:700px) and (min-height:521px),(max-width:570px){
  #dayNews{grid-template-columns:auto 1fr;gap:14px 6px;align-items:center}
  #dayNews>div[aria-live]{grid-column:1/-1}
- #sincNews{justify-self:start;font-size:13px;min-height:39px;padding:0 14px}
+ #sincNews{justify-self:start;gap:7px;font-size:13px;min-height:39px;padding:0 14px}
+ #sincNews svg{width:25px}
  #newsControls{gap:6px}
  #newsCount{padding-right:2px}
 }
@@ -465,6 +466,7 @@ body:not(.sub) #dock{grid-row:2}
   <section id="dayNews" aria-label="Notícias do dia">
    <div aria-live="polite" aria-atomic="true"><div id="newsLabel"><span></span><small id="newsSource"></small></div><a id="newsLink" target="_blank" rel="noopener noreferrer"></a></div>
    <a id="sincNews" href="https://revo-hero-preview.workspace-de-6349.chatgpt.site/portal?demo=1" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="Sinc News — abrir REVO Capital em nova aba" title="REVO Capital · Abre em nova aba">
+    <svg aria-hidden="true" viewBox="0 0 180 85" width="28" height="14" fill="currentColor"><path d="M82.6 47.6 59.3 67.5C52.3 73.8 45.5 77.1 36.9 77.1 17.2 77.1 1.8 61.5 1.8 41.9 1.8 22.3 17.5 6 37.3 6 45.6 6 52.5 8.6 59 13L129.1 62.1C133.9 65.3 138.5 67.3 144.5 67.3 158.5 67.3 169.3 56.3 169.3 42.2 169.3 27 157.9 15.2 142.7 15.2 137 15.2 132.8 16.7 127.6 19.8L99.3 37.3 125.1 16.3C130.7 11.8 137.4 9.4 144.7 9.4 163.1 9.4 178.5 24.8 178.5 43.6 178.5 63.2 163.1 79 143.3 79 135.8 79 128.8 76.8 122.5 72.6L52.5 23.6C47.7 20.1 43.1 18.5 37.6 18.5 23.6 18.5 12.8 29.7 12.8 43.7 12.8 57.8 24.7 69.1 38.7 69.1 44.4 69.1 48.9 67.1 53.8 64.1Z"/></svg>
     Sinc News
    </a>
    <div id="newsControls" hidden>
