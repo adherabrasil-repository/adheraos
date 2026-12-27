@@ -22,34 +22,43 @@ function decodeXml(value){
   return Number.isInteger(n)&&n>0&&n<=1114111?String.fromCodePoint(n):({amp:'&',quot:'"',lt:'<',gt:'>',apos:"'"})[k]||''
  }).replace(/\s+/g,' ').trim()
 }
-function stories(xml,code,now=Date.now()){
- const items=[],sources=new Set(),tz=zones[code],today=dayOf(now,tz)
+function stories(xml,code,now=Date.now(),agency=false){
+ const items=[],recent=[],sources=new Set(),tz=zones[code],today=dayOf(now,tz)
  for(const match of xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)){
   const field=key=>decodeXml(match[1].match(new RegExp('<'+key+'\\b[^>]*>([\\s\\S]*?)</'+key+'>','i'))?.[1]||'')
-  const stamp=Date.parse(field('pubDate')),source=field('source'),url=field('link')
-  if(!source||source.length>100||!Number.isFinite(stamp)||stamp>now+60000||now-stamp>86400000||tz&&dayOf(stamp,tz)!==today||!/^https:\/\/news\.google\.com\/(?:rss\/)?articles\//.test(url))continue
+  const stamp=Date.parse(field('pubDate')),source=agency?'Agência Brasil':field('source'),url=field('link')
+  if(!source||source.length>100||!Number.isFinite(stamp)||stamp>now+60000||now-stamp>86400000||(agency?!url.startsWith("https://agenciabrasil.ebc.com.br/"):!/^https:\/\/news\.google\.com\/(?:rss\/)?articles\//.test(url)))continue
   let title=field('title')
   if(title.endsWith(' - '+source))title=title.slice(0,-3-source.length)
-  if(!title||title.length>260||sources.has(source)||items.some(x=>x.title===title))continue
-  items.push({title,url,source,stamp});sources.add(source)
+  if(!title||title.length>260||(!agency&&sources.has(source))||items.concat(recent).some(x=>x.title===title))continue
+  if(dayOf(stamp,tz)===today){items.push({title,url,source,stamp});sources.add(source)}else if(recent.length<6)recent.push({title,url,source,stamp})
   if(items.length===6)break
  }
- return items
+ return items.concat(recent).slice(0,6)
 }
 const editions=new Map()
 async function readNews(code){
  if(!regions.includes(code))return []
  const hit=editions.get(code)
  if(hit&&Date.now()<hit.until)return hit.items
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),4600)
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),4400)
+ async function loadSource(agency){
+  try{
+   const url=agency?'https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml':newsURL(code,true)
+   const res=await fetch(url,{signal:ctrl.signal,redirect:'error',headers:{Accept:'application/rss+xml, application/xml'}})
+   if(!res.ok)return []
+   return stories(await res.text(),code,Date.now(),agency)
+  }catch{return []}
+ }
  try{
-  const res=await fetch(newsURL(code,true),{signal:ctrl.signal,redirect:'error',headers:{Accept:'application/rss+xml, application/xml'}})
-  if(!res.ok)return []
-  const xml=await res.text()
-  const items=stories(xml,code)
-  if(items.length)editions.set(code,{until:Date.now()+300000,items})
+  const primary=loadSource(false)
+  const secondary=code==='BR'?loadSource(true):[]
+  const google=await primary
+  const other=google.length<3?await secondary:[]
+  const items=google.concat(other.filter(item=>!google.some(g=>g.title===item.title))).sort((a,b)=>b.stamp-a.stamp).slice(0,6)
+  if(items.length)editions.set(code,{until:Date.now()+180000,items})
   return items
- }catch{return []}finally{clearTimeout(timer)}
+ }finally{clearTimeout(timer);ctrl.abort()}
 }
 
 export default async function handler(req,res){
