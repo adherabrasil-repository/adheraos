@@ -825,6 +825,47 @@ body.sub #modal option{background:#173587;color:white}
 body.sub #modal :focus-visible{outline:2px solid #fff;outline-offset:2px}
 body.sub #modal .compose input:focus-visible{outline:none}
 body.sub #modal .compose:focus-within{border-color:white}
+
+/* Tema por visualização */
+body[data-theme=adhera],.toneList [data-tone=adhera]{
+ --surface:radial-gradient(ellipse 65% 64% at 22% 104%,#853bbc,transparent 85%),radial-gradient(ellipse 68% 76% at 92% 101%,#083cff,transparent 83%),#03030b;
+ --os-action:linear-gradient(145deg,#080713,#392364 42%,#2436ad 78%,#083cff);
+ --os-highlight:#ab55e655
+}
+body[data-theme=blue],.toneList [data-tone=blue]{
+ --surface:linear-gradient(175deg,#071e63 0%,#173587 36%,#3d50a3 70%,#7571b6 100%);
+ --os-action:linear-gradient(145deg,#071e63,#173587 40%,#3d50a3 76%,#7571b6);
+ --os-highlight:#a6caff50
+}
+body[data-theme=peach],.toneList [data-tone=peach]{
+ --surface:linear-gradient(178deg,#405572,#576988 28%,#777c98 55%,#ab909b 79%,#efb493);
+ --os-action:linear-gradient(150deg,#344b6b,#506382 46%,#817789 74%,#efb493);
+ --os-highlight:#ffd3b34d
+}
+body[data-theme] #desktop{background:var(--surface)}
+body.sub[data-theme] #modal{background:linear-gradient(#07102a18,#07102a66),var(--os-action)}
+body.sub[data-theme=peach] #view :is(.tile,.item,.answer){background:#15274859}
+body.sub[data-theme=adhera] #desktop :is(.compose,.panelCamera,.panelSwitch){background:#09061c44}
+body:not(.sub):not([data-theme=peach]) #desktop #dock .compose :is(input,.icon,svg),
+body:not(.sub):not([data-theme=peach]) #desktop #dock .compose input::placeholder{color:#fff}
+body.sub #desktop #top nav.pills{gap:5px}
+body.sub #desktop #top nav.pills>button,body #desktop #nnNav button{
+ border:1px solid #e6edff66;border-radius:25px;color:white;transition:background-color .22s,border-color .22s
+}
+body.sub #desktop #top nav.pills>button::before{display:none}
+body.sub #desktop #top nav.pills>button:not(.on){border-color:#e6edff66;background:none}
+body.sub #desktop #top nav.pills>button.on,body #desktop #nnNav button[aria-pressed=true]{
+ background:var(--os-action);border-color:#ffffff88;box-shadow:inset 0 0 0 1px #ffffff30
+}
+body.sub #desktop #top nav.pills>button:not(.on):hover,body #desktop #nnNav button[aria-pressed=false]:hover{
+ background:var(--os-action);border-color:#ffffffb3
+}
+.toneList{display:grid;gap:7px;margin-top:14px}
+.toneList button{display:flex;align-items:center;gap:12px;padding:8px 13px;border:1px solid transparent;border-radius:20px;background:transparent;color:white;font-size:14px}
+.toneList i{width:44px;height:28px;border-radius:14px;background:var(--surface);border:1px solid #fff6}
+.toneList svg{margin-left:auto;visibility:hidden}
+.toneList button[aria-pressed=true] svg{visibility:visible}
+.toneList button[aria-pressed=true],.toneList button:hover{background:#ffffff14;border-color:#ffffff82}
 </style>
 </head>
 <body>
@@ -1372,6 +1413,31 @@ function panel(){
  grid(3,[tile('Impacto gerado','<small>Cenário de demonstração</small><div class="metric">R$ 87.430</div><p>Economia estimada · 148 h poupadas</p>'+meter(75),iconButton('Ver indicadores','go:analytics','ChartSpline')),
  tile('Workspace',list([item('Solicitações',tasks.length+' nesta sessão','BriefcaseBusiness','go:workspace'),item('Vault',uploads.length+' arquivos locais','Lock','go:vault'),item('Automações','Ver rotinas','Workflow','go:automations')])),tile('Ações rápidas',quick())])
 }
+const osPalette={adhera:'Adhera · Padrão',blue:'Azul',peach:'Pêssego'}
+const osThemes={panel:'adhera',map:'adhera'}
+function setAppearance(){
+ document.body.dataset.theme=osThemes[page==='map'?'map':'panel']
+}
+function loadAppearance(){
+ for(const area of ['panel','map']){
+  try{
+   const saved=localStorage.getItem('adhera-theme-'+uid+'-'+area)
+   if(Object.keys(osPalette).includes(saved))osThemes[area]=saved
+  }catch{}
+ }
+}
+function chooseAppearance(area,tone){
+ if(!['panel','map'].includes(area)||!Object.keys(osPalette).includes(tone))return
+ osThemes[area]=tone
+ setAppearance()
+ view.querySelectorAll('[data-area="'+area+'"] button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tone===tone)))
+ try{localStorage.setItem('adhera-theme-'+uid+'-'+area,tone)}
+ catch{notice('Cor aplicada apenas nesta sessão.')}
+}
+function appearanceOptions(area){
+ const label=area==='panel'?'Painel':'Mapa'
+ return tile('Cor do '+label,'<div class="toneList" role="group" aria-label="Cor do '+label+'" data-area="'+area+'">'+Object.entries(osPalette).map(([tone,name])=>'<button data-tone="'+tone+'" data-do="theme:'+area+':'+tone+'" aria-pressed="'+(osThemes[area]===tone)+'"><i aria-hidden="true"></i>'+name+ic('Check',16)+'</button>').join('')+'</div>')
+}
 function modules(){
  switch(page){
  case 'map':return mapMarkup()
@@ -1388,7 +1454,7 @@ function modules(){
  case 'analytics':return head('Impacto gerado','Indicadores de referência da automação comercial.',`<div class="pills">${['30 dias','Trimestre','Ano'].map((p,i)=>button(p,'period:'+i,'',period===i?'on':'')).join('')}</div>`,true)+grid(3,[metric('Economia',['R$ 87.430','R$ 224.600','R$ 894.000'][period],'Estimativa no período'),metric('Horas poupadas',['148 h','428 h','1.720 h'][period],'Tempo da equipe'),metric('Eficiência',['+28%','+21%','+18%'][period],'Em relação ao período anterior')])+tile('Análise por diretoria',grid(3,[6,7,8].map(i=>item(title(i),functions[i][1],functions[i][2],'fn:'+i))))
  case 'integrations':return head('Integrações','Fluxos previstos para implantação híbrida. Nenhuma conexão externa é ativada nesta demonstração.','',true)+grid(3,[['CRM','Oportunidades e campanhas','Sales',14],['ERP','Despesas e centros de custo','Finance',7],['Medição industrial','Consumo por equipamento','Energy',12]].map(([a,b,d,i])=>tile(a,'<p>'+b+'</p><h4>Destino autorizado</h4>'+item('ÆON '+d,'Consultar função',functions[i][2],'fn:'+i))))
  case 'automations':return head('Automações','Exemplos de rotinas, sem execução nos sistemas da empresa.','',true)+grid(3,cases.map(([a,b],i)=>tile(a,'<p>'+b+'</p><div class="actions">'+button('Simular fluxo','scenario:'+i,'Play')+'</div>')))
- case 'settings':return head('Configurações','Sua sessão e preferências do Adhera OS.')+grid(2,[tile('Perfil',`<h3>${esc(profile.contact_name||'Cliente')}</h3><p>${esc(profile.company_name||'')} · ${esc(profile.role_label||'Portal do cliente')}</p><div class="actions">${button('Encerrar sessão','logout','Power')}</div>`),tile('Preferências',`<p>Vista inicial neste dispositivo</p><div class="actions">${['panel','map'].map((s,i)=>button(i?'Mapa':'Painel','pref:'+s,'Check',s===start?'primary':'soft')).join('')}</div><div class="actions">${button('Contexto do dia','brief','Calendar')}${button('Ajuda','help','CircleHelp')}</div>`)])
+ case 'settings':return head('Configurações','Sua sessão e preferências do Adhera OS.')+grid(2,[appearanceOptions('panel'),appearanceOptions('map'),tile('Perfil',`<h3>${esc(profile.contact_name||'Cliente')}</h3><p>${esc(profile.company_name||'')} · ${esc(profile.role_label||'Portal do cliente')}</p><div class="actions">${button('Encerrar sessão','logout','Power')}</div>`),tile('Preferências',`<p>Vista inicial neste dispositivo</p><div class="actions">${['panel','map'].map((s,i)=>button(i?'Mapa':'Painel','pref:'+s,'Check',s===start?'primary':'soft')).join('')}</div><div class="actions">${button('Contexto do dia','brief','Calendar')}${button('Ajuda','help','CircleHelp')}</div>`)])
  }
 }
 
@@ -1562,6 +1628,7 @@ function navigate(n,update=true){
  render();view.scrollTo(0,0)
 }
 function render(){
+ setAppearance()
  $('#nnNav').innerHTML=page==='map'?'<button data-do="network:0" aria-pressed="'+(!neural&&!architecture&&!flowLab&&!computeMap)+'">Organograma</button><button data-do="network:1" aria-pressed="'+neural+'">Rede neural</button><button data-do="network:2" aria-pressed="'+architecture+'">Arquitetura</button><button data-do="network:3" aria-pressed="'+flowLab+'">Laboratório</button><button data-do="network:4" aria-pressed="'+computeMap+'">ÆON Compute</button>':''
  if(page==='map'){
   const tabs=$('#nnNav'),activeTab=tabs.querySelector('[aria-pressed=true]')
@@ -1724,6 +1791,7 @@ function act(cmd){
  case 'task':case 'meeting':draftForm(a==='meeting');break
  case 'draft':{const t=tasks[i];show(t.name,'<p>'+esc(t.when?.replace('T',' '))+'</p><p style="white-space:pre-line">'+esc(t.details)+'</p><div class="actions bottom">'+button(t.when?'Baixar evento':'Baixar solicitação','save:'+i,'Download','primary')+button('Workspace','go:workspace','FolderClosed')+'</div>');break}
  case 'save':downloadTask(tasks[i]);break
+ case 'theme':chooseAppearance(k,cmd.split(':')[2]);break
  case 'pref':start=k;try{localStorage.setItem('adhera-view-'+uid,k)}catch{}drawPage();break
  case 'logout':show('Encerrar sessão?','<p>Os arquivos temporários, rascunhos e conversas desta aba serão descartados.</p><div class="actions bottom">'+button('Sair','signout','Power','primary')+button('Cancelar','close')+'</div>');break
  case 'signout':supabaseClient.auth.signOut({scope:'local'}).then(({error})=>{if(!error)location.replace('/acesso');else show('Erro ao sair','Tente novamente.')});break
@@ -2070,6 +2138,7 @@ async function boot(){
  const {data,error}=await supabaseClient.auth.getSession()
  if(error||!data.session){location.replace('/acesso');return}
  uid=data.session.user.id
+ loadAppearance()
  const allocated=data.session.user.app_metadata?.adhera_vram_gb
  if(Number.isFinite(allocated)&&allocated>0&&allocated<=1000000)capacity=allocated
  warmNews(guessCountry())
