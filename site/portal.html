@@ -1132,7 +1132,8 @@ function showNews(index){
  newsIndex=index
  const article=headlines[index],ln=$('#newsLink')
  ln.textContent=article.title;ln.href=article.url
- $('#newsLabel').firstElementChild.textContent=article.stamp?'Notícias do dia':'Noticiário local'
+ const previousDay=article.stamp&&dayOf(article.stamp,zones[currentRegion])!==localDay
+ $('#newsLabel').firstElementChild.textContent=article.stamp?(previousDay?'Ontem':'Notícias do dia'):'Noticiário local'
  $('#newsSource').textContent='·  '+article.source+(article.stamp?'  ·  '+new Intl.DateTimeFormat('pt-BR',{timeZone:zones[currentRegion],hour:'2-digit',minute:'2-digit'}).format(article.stamp):'')
  $('#newsCount').textContent=(index+1)+' / '+headlines.length
  for(const part of [$('#story'),$('#newsLabel')]){
@@ -1141,7 +1142,7 @@ function showNews(index){
   part.classList.add('arriving')
  }
  stopNewsTimer()
- newsRemaining=Math.min(6800,Math.max(3400,article.title.length*47+800))+(index===0?700:0)
+ newsRemaining=!article.stamp?1900:Math.min(6800,Math.max(3400,article.title.length*47+800))+(index===0?700:0)
  $('#newsControls').hidden=false
  syncNewsTimer()
 }
@@ -1180,17 +1181,11 @@ async function fetchEdition(){
   const res=await fetch('/api/adhera-news?region='+code,{signal:ctrl.signal,headers:{Accept:'application/json'},credentials:'same-origin'})
   if(res.ok){
    const list=await res.json(),now=Date.now()
-   if(Array.isArray(list))fresh=list.filter(x=>typeof x?.title==='string'&&x.title.trim()&&x.source&&/^https:\/\/news\.google\.com\/(?:rss\/)?articles\//.test(x.url)&&Number.isFinite(x.stamp)&&x.stamp<=now+60000&&dayOf(x.stamp,zones[code])===localDay)
+   if(Array.isArray(list))fresh=list.filter(x=>typeof x?.title==='string'&&x.title.trim()&&x.source&&((code==='BR'&&typeof x.url==='string'&&x.url.startsWith('https://agenciabrasil.ebc.com.br/'))||/^https:\/\/news\.google\.com\/(?:rss\/)?articles\//.test(x.url))&&Number.isFinite(x.stamp)&&x.stamp<=now+60000&&now-x.stamp<86400000)
   }
  }catch{}finally{clearTimeout(timer)}
  if(ctrl!==newsAbort||intro.inert||intro.hidden)return
- if(!fresh.length){
-  headlines=[{title:'Principais notícias · '+geoNames.of(code),source:'Google Notícias',url:newsURL(code)}]
-  showNews(0)
-  finishNews()
-  return
- }
- headlines=fresh
+ headlines=fresh.length?fresh:[['Principais notícias',''],['Economia e negócios','economia negócios'],['Tecnologia e inovação','tecnologia inovação']].map(([title,topic])=>({title:title+' · '+geoNames.of(code),source:'Google Notícias',url:newsURL(code,false,topic)}))
  showNews(0)
 }
 function openWelcome(replay=false){
