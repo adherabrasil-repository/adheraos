@@ -755,9 +755,10 @@ body.sub #desktop :is(.tile,.item,.glass,.pills,.compose,.circle,.avatar,.tools,
  background:#122d652b;border-color:#e0ebff61;
 }
 body.sub #view :is(.tile,.item,.answer,.path button){
- border:1px solid #e0ebff65;border-radius:2px;background:#10286030;
+ border:1px solid #e0ebff65;border-radius:18px;background:#10286030;
  transition:background-color .25s ease,border-color .25s ease;
 }
+body.sub #view .tile{border-radius:clamp(22px,2vw,32px)}
 body.sub #view .tile:is(:hover,:focus-within){transform:none;box-shadow:none;background:#ffffff10;border-color:#ffffffa6}
 body.sub #desktop :is(.item,.soft,.chip,.path button,.circle):is(:hover,:focus-visible){background:#ffffff21;border-color:white}
 body.sub #desktop .tile .badge{background:none;border:none;box-shadow:none;color:#deebff}
@@ -784,8 +785,8 @@ body.sub #desktop #top nav.pills>button:not(.on){background:transparent;box-shad
 body.sub #desktop #top nav.pills>button:not(.on)::before,body.sub #desktop #top nav.pills>button:not(.on)::after{opacity:0}
 body.sub #desktop #top nav.pills>button:focus-visible{outline:2px solid white;outline-offset:-2px}
 body:not(.sub) #desktop #dock.panelDock{grid-template-columns:1fr minmax(240px,min(44vw,630px)) 1fr;gap:12px}
-body:not(.sub) #desktop #dock .compose{min-width:0;display:flex;background:#263953bb;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid #ffffff78}
-body:not(.sub) #desktop #dock .compose input::placeholder{color:#eef4ff}
+body:not(.sub) #desktop #dock .compose{min-width:0;display:flex;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid #ffffff78}
+body:not(.sub) #desktop #dock .compose input::placeholder{color:#17294c;opacity:1}
 body #desktop #dock .panelCamera [hidden]{display:none}
 @media(max-width:1200px){
 body:not(.sub) #desktop #dock.panelDock{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}}
@@ -798,7 +799,32 @@ body.sub #desktop:not(.full){grid-template-rows:119px minmax(0,1fr) 112px}
 body.sub #desktop.full{grid-template-rows:0 minmax(0,1fr) 112px}
 body:not(.sub) #desktop:has(#nnNav){grid-template-rows:62px minmax(0,1fr) 112px}}
 @media(max-width:515px){body:not(.sub) #desktop:has(#nnNav){grid-template-rows:80px minmax(0,1fr) 112px}}
-@media(max-width:425px){body #desktop #dock.panelDock .panelCamera [data-do=chat]{display:none}}
+body:not(.sub) #desktop #dock .compose{
+ border-color:#e6edff66;border-radius:40px;background:linear-gradient(150deg,#213d681f,#ffcfac0d);
+ color:white;text-shadow:0 1px 3px #14294966
+}
+body:not(.sub) #desktop #dock .compose input{color:#102347;text-shadow:none}
+body:not(.sub) #desktop #dock .compose > :is(.icon,svg){color:#17294c}
+body #desktop #dock .compose:focus-within{border-color:#fff}
+body.sub dialog#modal{
+ border:1px solid #e0ebff66;border-radius:28px;background:linear-gradient(160deg,#0a2465,#203f8b 62%,#465ba1);
+ color:white;box-shadow:0 14px 60px #07194338;backdrop-filter:none;-webkit-backdrop-filter:none;
+ scrollbar-color:#dae7ff70 transparent;padding:clamp(20px,4vw,30px)
+}
+body.sub #modal::backdrop{background:#05184370;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.sub #modal :is(p,small,.subtle,.query,label){color:#e1ebff}
+body.sub #modal h4{color:white;font-weight:600;margin:22px 0 6px}
+body.sub #modal :is(.item,.soft,.chip,.circle,.answer,.compose,.field,textarea,select){
+ background:#10286030;border:1px solid #e0ebff65;box-shadow:none;color:white;backdrop-filter:none;-webkit-backdrop-filter:none
+}
+body.sub #modal :is(.item,.answer,textarea,.field){border-radius:18px}
+body.sub #modal :is(.soft,.chip,.circle,.compose){border-radius:40px}
+body.sub #modal :is(.soft,.chip,.circle,button.item):is(:hover,:focus-visible){background:#ffffff21;border-color:white}
+body.sub #modal :is(input,textarea)::placeholder{color:#dae7ff}
+body.sub #modal option{background:#173587;color:white}
+body.sub #modal :focus-visible{outline:2px solid #fff;outline-offset:2px}
+body.sub #modal .compose input:focus-visible{outline:none}
+body.sub #modal .compose:focus-within{border-color:white}
 </style>
 </head>
 <body>
@@ -1560,9 +1586,9 @@ function render(){
  $('#dock').innerHTML=page==='map'?`<div class="pills panelSwitch">${switcher}</div>
  ${composer()}
  <div class="panelCamera glass">
- <button ${neural||architecture||flowLab||computeMap?'hidden':''} class="icon" title="Onde opera" data-do="hardware" aria-label="Onde opera" aria-pressed="${showHardware}">${ic('Server',16)}</button>${iconButton('Assistente','chat','MessageSquare','icon')}${toolbar}</div>`:`<div class="pills panelSwitch">${switcher}</div>
+ <button ${neural||architecture||flowLab||computeMap?'hidden':''} class="icon" title="Onde opera" data-do="hardware" aria-label="Onde opera" aria-pressed="${showHardware}">${ic('Server',16)}</button>${toolbar}</div>`:`<div class="pills panelSwitch">${switcher}</div>
  ${composer()}
- <div class="panelCamera glass">${iconButton('Assistente','chat','MessageSquare','icon')}${iconButton('Ajuda','help','CircleHelp','icon')}${toolbar}</div>`
+ <div class="panelCamera glass">${iconButton('Ajuda','help','CircleHelp','icon')}${toolbar}</div>`
  applySelectionLight($('#top'));applySelectionLight($('#dock'))
  drawPage(true)
 }
