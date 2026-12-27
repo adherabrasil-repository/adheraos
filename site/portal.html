@@ -1241,7 +1241,7 @@ function guessCountry(){
  return 'BR'
 }
 const newsRail=$('#newsRail'),sincButton=$('#sincNews')
-let newsTimer,newsDone=false,newsRemaining=0,newsDeadline=0
+let accessTimer,newsTimer,newsDone=false,newsRemaining=0,newsDeadline=0
 let swipe=null,blockNewsClick=false,pausedByKey=false
 function stopNewsTimer(){
  clearTimeout(newsTimer)
@@ -1261,11 +1261,18 @@ function syncNewsTimer(){
 }
 function finishNews(){
  stopNewsTimer()
- newsDone=true;unlockPortal()
+ unlockPortal()
+ if(headlines.length>1){showNews(0,'loop');return}
+ newsDone=true
 }
-function unlockPortal(){
+function showEntry(){
+ if(intro.inert||intro.hidden)return
  intro.classList.add('complete')
  $('#enterPortal').hidden=false
+}
+function unlockPortal(){
+ showEntry()
+ if(intro.inert||intro.hidden)return
  sincButton.hidden=false
 }
 function makeSlide(article,index){
@@ -1297,6 +1304,11 @@ function showNews(index,mode='auto'){
  if(index<headlines.length-1)newsDone=false
  if(index>=3)unlockPortal()
  newsIndex=index
+ if(mode==='loop'){
+  newsRail.classList.add('tracking')
+  newsRail.style.transform='translate3d(0,100%,0)'
+  newsRail.getBoundingClientRect()
+ }
  newsRail.classList.remove('tracking')
  newsRail.classList.toggle('settle',mode==='gesture')
  newsRail.style.transform='translate3d(0,'+(-100*index)+'%,0)'
@@ -1442,13 +1454,12 @@ async function fetchEdition(){
  warmFeed=null
  newsAbort=ctrl
  newsDone=staged=false
- intro.classList.remove('complete')
  headlines=[];newsIndex=0;swipe=null;blockNewsClick=pausedByKey=false
- $('#enterPortal').hidden=sincButton.hidden=true
+ sincButton.hidden=true
  newsRail.className='tracking'
  newsRail.style.transform='translate3d(0,100%,0)'
  newsRail.replaceChildren()
- const cacheKey='adhera-public-news-v3-'+code
+ const cacheKey='adhera-public-news-v4-'+code
  let cached=[]
  try{
   const cache=JSON.parse(sessionStorage.getItem(cacheKey))
@@ -1462,6 +1473,7 @@ async function fetchEdition(){
  }
  const freshPromise=promise.then(save)
  const fresh=cached.length===10?cached:await freshPromise
+ if(cached.length>fresh.length)fresh.splice(0,fresh.length,...cached)
  if(ctrl!==newsAbort||intro.inert||intro.hidden)return
  headlines=fresh.length?fresh:[['Principais notícias',''],['Economia e negócios','economia negócios'],['Tecnologia e inovação','tecnologia inovação']].map(([title,topic])=>({title:title+' · '+geoNames.of(code),source:'Google Notícias',url:newsURL(code,false,topic)}))
  newsRail.replaceChildren(...headlines.map(makeSlide))
@@ -1483,6 +1495,10 @@ function openWelcome(replay=false){
   intro.addEventListener('keydown',e=>{if(e.key==='Escape')closeWelcome()})
   entryReady=true
  }
+ clearTimeout(accessTimer)
+ intro.classList.remove('complete')
+ $('#enterPortal').hidden=true
+ accessTimer=setTimeout(showEntry,1100)
  setEdition(currentRegion||guessCountry())
  clearInterval(introClock);introClock=setInterval(updateClock,15000)
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -1491,6 +1507,7 @@ function openWelcome(replay=false){
  else setTimeout(reveal,Math.max(60,460-performance.now()))
 }
 function closeWelcome(){
+ clearTimeout(accessTimer)
  if(intro.inert||intro.hidden)return
  resetWheel()
  clearInterval(introClock);swipe=null;stopNewsTimer();newsAbort?.abort();newsAbort=null;intro.inert=true
