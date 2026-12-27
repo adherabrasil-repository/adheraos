@@ -743,7 +743,7 @@ body:not(.sub) #dock :is(.pills,.panelCamera){background-color:#20293f77}
 }
 /* Paletas do portal e superfícies planas do painel */
 body.sub{
- --panel-radius:0;
+ --panel-radius:18px;
  --os-action:linear-gradient(145deg,#071e63 0%,#173587 40%,#3d50a3 76%,#7571b6 100%);
  --os-highlight:#a6caff50;
 }
@@ -865,9 +865,16 @@ body #desktop :is(#top nav.pills,#nnNav)>button:focus-visible{outline:2px solid 
 .toneList svg{margin-left:auto;visibility:hidden}
 .toneList button[aria-pressed=true] svg{visibility:visible}
 .toneList button[aria-pressed=true],.toneList button:hover{background:#ffffff14;border-color:#ffffff82}
-/* Geometria do portal, sem afetar a abertura ou os desenhos dos diagramas. */
-:is(#desktop,#modal) :is(button,.tile,.item,.answer,.tour,.phase,.arcBox,.flowBox,.cpCards section,.cpMeters,.panelCamera,.pills,.compose,.glass,.tools,.field,textarea,select,.tag,.badge,.avatar,.chip,.toneList i,.nnMeter,.cpBar),
-#modal,#notice,#desktop .pills>button.hero-glow::before{border-radius:0!important}
+/* Cards centrais retos e seleções arredondadas */
+body.sub #view .tile,body:not(.sub) #view :is(.map .node,.map .tour,.neuralCanvas .phase,.arcBox,.flowCanvas .flowBox,.bizCards button,.cpCards section,.cpMeters){border-radius:0}
+body #desktop :is(#top nav.pills,#nnNav,#dock .panelSwitch)>button{border-radius:999px}
+body #desktop #dock .panelSwitch{
+ background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none
+}
+body #desktop #dock .panelSwitch>button{background:none;border:0;box-shadow:none;color:white}
+body #desktop #dock .panelSwitch>button::before{display:none}
+body #desktop #dock .panelSwitch>button.on{background:var(--os-action)}
+body #desktop #dock .panelSwitch>button:focus-visible{outline:2px solid white;outline-offset:-2px}
 </style>
 </head>
 <body>
