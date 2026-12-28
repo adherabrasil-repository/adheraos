@@ -1024,6 +1024,7 @@ body.sub #modal:has(.accountInfo){background:#191d29;border:0;width:min(430px,92
 </style>
 <link rel="stylesheet" href="/server-map.css">
 <script src="/server-map.js"></script>
+<link rel="stylesheet" href="/mobile-nav.css"><script src="/mobile-nav.js"></script>
 </head>
 <body>
 <div id="sky" aria-hidden="true"></div>
@@ -1054,8 +1055,10 @@ body.sub #modal:has(.accountInfo){background:#191d29;border:0;width:min(430px,92
 
 <div id="desktop" hidden>
  <header class="top" id="top"></header>
+ <header id="mobileBar"></header>
  <div id="nnNav" role="group" aria-label="Visualização do mapa"></div><main id="view"></main>
  <footer id="dock"></footer>
+ <div id="mobileEdge" aria-hidden="true"></div><div id="mobileScrim" aria-hidden="true" inert></div><aside id="mobileDrawer" role="dialog" aria-modal="true" aria-label="Navegação" aria-hidden="true" inert></aside>
 </div>
 <dialog id="modal"></dialog>
 <div id="notice" role="status"></div>
@@ -1486,7 +1489,7 @@ function drawMap(center=false){
  if(!$('.map'))return
  if(serverMap){
  const m=view.clientWidth<900,el=view.querySelector('.serverCanvas');
- const s=AdheraServerMap.render(el,evolutionFamilies,m);
+ const s=AdheraServerMap.render(el,evolutionFamilies,m,{zoom:(factor,x,y)=>{const r=view.getBoundingClientRect();magnify(factor,x-r.left-r.width/2,y-r.top-r.height/2)},reset:centerCamera});
  canvasWidth=s.width;canvasHeight=s.height;initialY=0;
  el.style.cssText='width:'+canvasWidth+'px;height:'+canvasHeight+'px;display:block;padding:0;margin:0;max-width:none';
  baseScale=Math.min(1.15,(view.clientWidth-12)/canvasWidth,(view.clientHeight-8)/canvasHeight);
@@ -1801,7 +1804,7 @@ function modules(){
 
 // Câmera compartilhada pelo painel e pelo mapa. Barras e janelas ficam fora da transformação.
 const interactiveField='input,textarea,select,label,[contenteditable],a[href],video,audio'
-function canZoom(){return !!view.firstElementChild && !modal.open && !document.getElementById('desktop').inert}
+function canZoom(){return !!view.firstElementChild && !modal.open && !document.getElementById('desktop').inert && !document.getElementById('desktop').classList.contains('mobileNavOpen')}
 let panelScale=1
 function fitPanel(reset=true){
  const board=view.querySelector('.panelBoard')
@@ -1862,12 +1865,13 @@ function restoreGesture(){
  fingers.clear();moving=false;view.classList.remove('moving')
 }
 function bindCamera(){
+ let lastTouchTap=null
  function mid(){
   const [a,b]=fingers.values(),r=view.getBoundingClientRect()
   return [(a.clientX+b.clientX-r.width)/2-r.left,(a.clientY+b.clientY-r.height)/2-r.top,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)]
  }
  view.addEventListener('pointerdown',e=>{
-  if(!canZoom()||e.button!==0||fingers.size>=2||e.target.closest(interactiveField)||e.target.closest('.srvInfo,.srvCrumb,.srvStage button'))return
+  if(!canZoom()||e.button!==0||fingers.size>=2||e.target.closest(interactiveField)||e.target.closest('.srvInfo,.srvLeft,.srvHead,.srvCrumb,.srvStage button'))return
   if(!fingers.size)skipClick=false
   fingers.set(e.pointerId,e)
   if(fingers.size===2)moving=skipClick=true
@@ -1888,14 +1892,14 @@ function bindCamera(){
   fingers.set(e.pointerId,e)
   panX+=dx;panY+=dy;queueCamera()
  })
- const end=e=>{if(fingers.delete(e.pointerId)&&!fingers.size)restoreGesture()}
+ const end=e=>{const had=fingers.has(e.pointerId),wasMoving=moving;if(fingers.delete(e.pointerId)&&!fingers.size)restoreGesture();if(had&&e.type==='pointerup'&&e.pointerType==='touch'&&!wasMoving&&!e.target.closest('button,'+interactiveField)){const now=performance.now();if(lastTouchTap&&now-lastTouchTap.t<330&&Math.hypot(e.clientX-lastTouchTap.x,e.clientY-lastTouchTap.y)<40){centerCamera();lastTouchTap=null}else lastTouchTap={t:now,x:e.clientX,y:e.clientY}}}
  for(const event of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(event,end)
  window.addEventListener('blur',restoreGesture)
  view.addEventListener('click',e=>{
   if(skipClick&&e.detail&&!e.target.closest('.serverCanvas')){e.preventDefault();e.stopImmediatePropagation();skipClick=false}
  },true)
  view.addEventListener('wheel',e=>{
-  if(!canZoom()||e.target.closest('textarea,select,.srvList,.srvPath,.srvMobile .srvInfo'))return
+  if(!canZoom()||e.target.closest('textarea,select,.srvList,.srvPath,.srvTimeline,.srvMobile .srvInfo'))return
   e.preventDefault()
   const r=view.getBoundingClientRect(),units=e.deltaMode===1?16:e.deltaMode===2?r.height:1
   magnify(Math.exp(-limit(e.deltaY*units*(e.ctrlKey?.009:.0016),.8)),e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)
@@ -1960,6 +1964,7 @@ function moduleItem(n){return item(names[n],{panel:'Visão executiva',projects:'
 const composer=(dialog=false)=>`<form class="compose" data-form="ask">${dialog?'':mark(23)}<input name="q" autocomplete="off" aria-label="Pergunta para o ÆON" placeholder="${innerWidth<620?'Pergunte ao ÆON...':'Pergunte ao ÆON sobre sua operação...'}" maxlength="750" value="${dialog?'':esc(draftText)}"><button type="button" class="icon" aria-label="Sugestões de perguntas" title="Sugestões de perguntas" data-do="suggest">${ic('Lightbulb',19)}</button><button class="send" aria-label="Enviar pergunta">${ic('ArrowUp',21)}</button></form>`
 function stop(){clearInterval(run);run=null}
 function navigate(n,update=true){
+ AdheraServerMap.stop();AdheraMobileNav.close();
  settingsTopic='menu'
  flowPause()
  if(n==='home')n='panel'
@@ -1970,6 +1975,7 @@ function navigate(n,update=true){
  render();view.scrollTo(0,0)
 }
 function render(){
+ AdheraServerMap.stop();
  setAppearance()
  $('#nnNav').innerHTML=page==='map'?'<button data-do="network:0" aria-pressed="'+(!neural&&!architecture&&!flowLab&&!computeMap&&!evolutionMap&&!serverMap)+'">Organograma</button><button data-do="network:1" aria-pressed="'+neural+'">Rede neural</button><button data-do="network:2" aria-pressed="'+architecture+'">Arquitetura</button><button data-do="network:3" aria-pressed="'+flowLab+'">Laboratório</button><button data-do="network:4" aria-pressed="'+computeMap+'">ÆON Compute</button><button data-do="network:5" aria-pressed="'+evolutionMap+'">Evolução</button><button data-do="network:6" aria-pressed="'+serverMap+'">Servidor</button>':''
  if(page==='map'){
@@ -1999,7 +2005,24 @@ function render(){
  ${composer()}
  <div class="panelCamera glass">${iconButton('Ajuda','help','CircleHelp','icon')}${toolbar}</div>`
  applySelectionLight($('#top'));applySelectionLight($('#dock'))
- drawPage(true)
+ renderMobileNav();drawPage(true)
+}
+function renderMobileNav(){
+ const namesMap=['Organograma','Rede neural','Arquitetura','Laboratório','ÆON Compute','Evolução','Servidor']
+ const iconsMap=['Network','Orbit','Layers','FlaskConical','Cpu','ChartSpline','Server']
+ const activeMap=serverMap?6:evolutionMap?5:computeMap?4:flowLab?3:architecture?2:neural?1:0
+ const nm=esc(profile.contact_name||profile.company_name||first||'Cliente')
+ const label=page==='map'?namesMap[activeMap]:page==='panel'?'Home':names[page]
+ const btn=(text,action,icon,on=false)=>'<button data-do="'+action+'" '+(on?'aria-current="page"':'')+'>'+ic(icon,19)+'<span>'+esc(text)+'</span></button>'
+ const bar='<button data-mobile-toggle aria-label="Abrir navegação" aria-controls="mobileDrawer" aria-expanded="false">'+ic('Menu',23)+'</button><button class="mobileBrand" data-do="go:panel" aria-label="Adhera OS">'+mark(29)+'<span class="originalName"></span></button><span class="mobileCurrent">'+esc(label)+'</span>'
+ const drawer='<div class="mobileDrawerTop">'+mark(36)+'<button data-mobile-close aria-label="Fechar navegação">'+ic('X',21)+'</button></div><div class="mobileAccount">'+avatar((profile.avatar_initials||first||'AB').slice(0,2).toUpperCase())+'<div><strong>'+nm+'</strong><small>Minha conta</small></div><button data-do="profile" aria-label="Minha conta">'+ic('ChevronRight',18)+'</button></div><div class="mobileModes" role="group" aria-label="Área do sistema"><button data-mobile-group="panel">'+ic('PanelTop',18)+'Painel</button><button data-mobile-group="map">'+ic('Network',18)+'Mapa</button></div><nav class="mobilePages" data-mobile-pagegroup="panel" aria-label="Páginas do painel">'+nav.map(n=>btn(n==='panel'?'Home':names[n],'go:'+n,modIcon[ids.indexOf(n)]||'CircleDot',page===n)).join('')+'</nav><nav class="mobilePages" data-mobile-pagegroup="map" aria-label="Páginas do mapa">'+namesMap.map((n,i)=>btn(n,'mobilemap:'+i,iconsMap[i],page==='map'&&activeMap===i)).join('')+'</nav><div class="mobileFooter">'+btn('Notificações','bell','Bell')+btn('Configurações','go:settings','Settings',page==='settings')+btn('Ajuda','help','CircleHelp')+'</div>'
+ AdheraMobileNav.render({bar,drawer,mode:page==='map'?'map':'panel'})
+}
+function selectMap(i){
+ if(!Number.isInteger(i)||i<0||i>6)return;
+ AdheraServerMap.stop();
+ serverMap=i===6;evolutionMap=i===5;computeMap=i===4;flowPause();setupView=true;flowLab=i===3;architecture=i===2;neural=i===1;
+ if(page==='map')render();else navigate('map');
 }
 function drawPage(reset=false){
  followBoard.disconnect()
@@ -2075,7 +2098,7 @@ function act(cmd){
    const heading=view.querySelector('h1')
    if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
   }break
- case 'help':show('Como navegar','<p>Arraste o conteúdo em qualquer seção do Painel ou no Mapa. Ajuste o zoom com os botões + e −, a roda do mouse ou dois dedos. O Painel mantém o zoom entre seções. Toque na mira para recentralizar. No celular, use Ampliar para ver as conexões.</p><p>No mapa, selecione uma função para descobrir o que ela faz e com quem se conecta. Abra o Painel para ver projetos, propostas e ações rápidas. Em Aplicativos, use o Workspace para preparar solicitações.</p><h4>Sobre os dados</h4><p>O perfil, os projetos e as propostas vêm da sua conta. Os cenários, níveis e recursos de IA são demonstrações locais. Arquivos e conversas desta sessão são descartados ao recarregar.</p><div class="actions bottom">'+button('Ver exemplo','scenario:0','Play')+'</div>');break
+ case 'help':show('Como navegar','<p>Arraste o conteúdo em qualquer seção do Painel ou no Mapa. Ajuste o zoom com os botões + e −, a roda do mouse ou dois dedos. O Painel mantém o zoom entre seções. Toque na mira para recentralizar. No celular, deslize da margem esquerda para abrir o menu; use dois dedos para zoom e toque duas vezes no fundo para recentralizar.</p><p>No mapa, selecione uma função para descobrir o que ela faz e com quem se conecta. Abra o Painel para ver projetos, propostas e ações rápidas. Em Aplicativos, use o Workspace para preparar solicitações.</p><h4>Sobre os dados</h4><p>O perfil, os projetos e as propostas vêm da sua conta. Os cenários, níveis e recursos de IA são demonstrações locais. Arquivos e conversas desta sessão são descartados ao recarregar.</p><div class="actions bottom">'+button('Ver exemplo','scenario:0','Play')+'</div>');break
  case 'brief':brief();break
  case 'welcome':openWelcome(true);break
  case 'weather':weather();break
@@ -2094,7 +2117,7 @@ function act(cmd){
  case 'evcompetency':evolutionCompetency(i);break
  case 'evmethod':evolutionMethod();break
  case 'evcompany':evolutionCompany();break
- case 'network':serverMap=i===6;evolutionMap=i===5;computeMap=i===4;flowPause();setupView=true;flowLab=i===3;architecture=i===2;neural=i===1;render();break
+ case 'mobilemap':case 'network':selectMap(i);break
  case 'nnmotion':{
   nnStill=!nnStill
   const canvas=view.querySelector('.neuralCanvas')
@@ -2188,7 +2211,7 @@ let resizeTimer
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{sizeWorkspace(true)},100)})
 document.fonts.ready.then(()=>sizeWorkspace(false))
 const followBoard=new ResizeObserver(()=>{if(page!=='map')fitPanel(false)})
-bindCamera()
+bindCamera();AdheraMobileNav.bind()
 // Os pedidos ao agregador contêm apenas a edição pública, sem dados do cliente.
 const regions='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ')
 const markets={BR:'pt-BR/pt-419',PT:'pt-PT/pt-150',GB:'en-GB/en',US:'en-US/en',IN:'en-IN/en',AU:'en-AU/en',CA:'en-CA/en',NZ:'en-NZ/en',IE:'en-IE/en',ZA:'en-ZA/en',NG:'en-NG/en',PH:'en-PH/en',SG:'en-SG/en',FR:'fr/fr',DE:'de/de',AT:'de-AT/de',CH:'de-CH/de',IT:'it/it',ES:'es/es',JP:'ja/ja',KR:'ko/ko',IL:'he/he',ID:'id/id',PL:'pl/pl',NL:'nl/nl',BE:'fr-BE/fr',SE:'sv/sv',NO:'no/no',DK:'da/da',FI:'fi/fi',GR:'el/el',TR:'tr/tr',TW:'zh-TW/zh-Hant',HK:'zh-HK/zh-Hant',EG:'ar/ar',SA:'ar/ar',AE:'ar/ar',TH:'th/th',UA:'uk/uk',VN:'vi/vi',RO:'ro/ro',CZ:'cs/cs'}
@@ -2466,7 +2489,7 @@ async function fetchEdition(){
 }
 
 function openWelcome(replay=false){
- if(replay){modal.close();stop();restoreGesture()}
+ if(replay){AdheraMobileNav.close();AdheraServerMap.stop();modal.close();stop();restoreGesture()}
  $('#desktop').inert=true
  intro.hidden=false;intro.inert=false;intro.classList.remove('leaving')
  if(!entryReady){
@@ -2500,7 +2523,7 @@ function closeWelcome(){
  if(firstVisit)navigate(location.hash.slice(1),false)
  else sizeWorkspace(false)
  intro.classList.add('leaving')
- const focus=page==='map'?$('#dock .on'):$('#top .on')
+ const focus=innerWidth<=767?$('#mobileBar [data-mobile-toggle]'):page==='map'?$('#dock .on'):$('#top .on')
  focus?.focus({preventScroll:true})
  setTimeout(()=>{if(intro.inert){intro.hidden=true;intro.classList.remove('ready')}},matchMedia('(prefers-reduced-motion: reduce)').matches?0:750)
 }
