@@ -1024,8 +1024,8 @@ body.sub #modal:has(.accountInfo){background:#191d29;border:0;width:min(430px,92
 </style>
 <link rel="stylesheet" href="/server-map.css">
 <script src="/server-map.js"></script>
-<link rel="stylesheet" href="/mobile-nav.css"><script src="/mobile-nav.js"></script>
-<script src="/mobile-gestures.js"></script>
+<link rel="stylesheet" href="/mobile-nav.css?v=20261228-edge2"><script src="/mobile-nav.js"></script>
+<script src="/mobile-gestures.js?v=20261228-edge2"></script>
 </head>
 <body>
 <div id="sky" aria-hidden="true"></div>
@@ -1883,7 +1883,7 @@ function restoreGesture(){
  fingers.clear();moving=false;view.classList.remove('moving');mobileGestures?.reset()
 }
 function bindCamera(){
- let lastTouchTap=null
+ let lastTouchTap=null,guardedTap=null
  mobileGestures=AdheraMobileGestures.create({
   pan:(dx,dy)=>{panX+=dx;panY+=dy;queueCamera()},
   pinch:(factor,x,y,dx,dy)=>{const r=view.getBoundingClientRect();magnify(factor,x-r.left-r.width/2,y-r.top-r.height/2,dx,dy)},
@@ -1898,18 +1898,32 @@ function bindCamera(){
  view.addEventListener('touchstart',e=>{
   if(!isMobileCamera()||!canZoom())return
   const target=e.target;
-  if(e.touches.length===1)skipClick=false;
-  mobileGestures.start(e.touches,{interactive:!!target.closest(interactiveField),stage:!!target.closest('.srvStage,.layerStage'),tapAllowed:!target.closest('button,'+interactiveField)})
- },{passive:true,capture:true})
+  const interactive=!!target.closest(interactiveField)
+  if(e.touches.length===1){
+   skipClick=false;guardedTap=null
+   // A non-passive touchstart must claim our edge BEFORE Safari starts back navigation.
+   // Leave native form controls/links alone and preserve an ordinary guarded button tap.
+   if(AdheraMobileGestures.claimEdgeTouch(e,window.innerWidth,interactive)){
+    const button=target.closest('button'),t=e.touches[0]
+    if(button)guardedTap={button,x:t.clientX,y:t.clientY}
+   }
+  }else guardedTap=null
+  mobileGestures.start(e.touches,{interactive,stage:!!target.closest('.srvStage,.layerStage'),tapAllowed:!target.closest('button,'+interactiveField)})
+ },{passive:false,capture:true})
  view.addEventListener('touchmove',e=>{
   if(!isMobileCamera()||!canZoom())return
   if(mobileGestures.move(e.touches)&&e.cancelable)e.preventDefault()
  },{passive:false,capture:true})
  view.addEventListener('touchend',e=>{
   if(!isMobileCamera())return
-  if(mobileGestures.finish(e.touches,false,e.changedTouches)&&e.cancelable)e.preventDefault()
+  const handled=mobileGestures.finish(e.touches,false,e.changedTouches)
+  if(handled&&e.cancelable)e.preventDefault()
+  if(!e.touches.length){
+   const tap=guardedTap,t=e.changedTouches[0];guardedTap=null
+   if(!handled&&tap&&t&&tap.button.isConnected&&Math.hypot(t.clientX-tap.x,t.clientY-tap.y)<8)tap.button.click()
+  }
  },{passive:false,capture:true})
- view.addEventListener('touchcancel',e=>{if(isMobileCamera())mobileGestures.finish(e.touches,true,e.changedTouches)},{passive:true,capture:true})
+ view.addEventListener('touchcancel',e=>{guardedTap=null;if(isMobileCamera())mobileGestures.finish(e.touches,true,e.changedTouches)},{passive:true,capture:true})
  function mid(){
   const [a,b]=fingers.values(),r=view.getBoundingClientRect()
   return [(a.clientX+b.clientX-r.width)/2-r.left,(a.clientY+b.clientY-r.height)/2-r.top,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)]

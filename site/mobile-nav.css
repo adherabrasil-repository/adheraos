@@ -61,8 +61,8 @@
  }
  body #desktop #view:not([data-page=map]) .panelBoard .grid{grid-template-columns:minmax(0,1fr)!important}
  body #desktop #view:not([data-page=map]) .panelBoard .grid>.tile{grid-column:auto}
- #mobileEdge{inset:54px auto 60px 18px;width:24px;pointer-events:none;touch-action:none}
- #mobileEdge:after{left:10px;width:2px;height:36px;top:calc(50% - 18px);background:#ffffff65;transition:background .15s,scale .15s}
+ #mobileEdge{inset:54px auto 60px 28px;width:24px;pointer-events:none;touch-action:none}
+ #mobileEdge:after{left:10px;width:3px;height:36px;top:calc(50% - 18px);background:#ffffff65;transition:background .15s,scale .15s}
  #desktop.edgeReady #mobileEdge:after{background:#fff;scale:1.5 1.18}
  .nativeServer .srvMobile .srvContent{height:auto;min-height:0;gap:12px}
  .nativeServer .srvMobile .srvInfo{max-height:none;overflow:visible;flex:none;padding-bottom:12px}

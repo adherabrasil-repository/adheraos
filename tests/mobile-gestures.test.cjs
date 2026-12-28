@@ -8,7 +8,7 @@ function rig(){
  const s=(x,y,c={})=>a.start([t(1,x,y)],c);
  const m=(x,y)=>{now+=16;return a.move([t(1,x,y)])};
  const end=(x,y)=>a.finish([],false,[t(1,x,y)]);
- return {a,s,m,end,t,events,find:k=>events.filter(e=>e[0]===k)};
+ return {a,s,m,end,t,events,claim:g.window.AdheraMobileGestures.claimEdgeTouch,find:k=>events.filter(e=>e[0]===k)};
 }
 test('interior horizontal drag pans, never opens navigation',()=>{let r=rig();r.s(120,200);r.m(200,201);r.end(200,201);assert.equal(r.find('pan').length,1);assert.equal(r.find('menu').length,0)});
 test('right swipe starting at the visible left grip opens menu only on release',()=>{let r=rig();r.s(28,230);r.m(100,233);assert.equal(r.find('menu').length,0);r.end(100,233);assert.equal(r.find('menu').length,1);assert.equal(r.find('pan').length,0)});
@@ -18,3 +18,24 @@ test('server diagram horizontal movement rotates and vertical movement pans',()=
 test('tap remains tap, no move or menu; double tap recenters',()=>{let r=rig();r.s(120,200);assert.equal(r.end(120,200),false);r.s(120,200);assert.equal(r.end(120,200),true);assert.equal(r.find('reset').length,1)});
 test('interactive fields keep normal tap behavior',()=>{let r=rig();r.s(120,200,{interactive:true});r.m(190,200);r.end(190,200);assert.equal(r.find('pan').length,0);assert.equal(r.find('menu').length,0)});
 test('cancelled edge never opens',()=>{let r=rig();r.s(28,200);r.m(100,200);r.a.finish([],true);assert.equal(r.find('menu').length,0)});
+
+test('physical left edge also opens the in-app menu',()=>{let r=rig();r.s(0,230);r.m(110,232);r.end(110,232);assert.equal(r.find('menu').length,1)});
+test('touchstart claims the physical edge before the browser default action',()=>{
+ const r=rig();
+ for(const x of [0,8,38,56,389]){
+  const e={touches:[r.t(1,x,200)],cancelable:true,defaultPrevented:false,preventDefault(){this.defaultPrevented=true}};
+  assert.equal(r.claim(e,390),true);assert.equal(e.defaultPrevented,true)
+ }
+});
+test('edge guard leaves interior, interactive controls and multi-touch untouched',()=>{
+ const r=rig();
+ for(const [xs,interactive,cancelable] of [[[100],false,true],[[5],true,true],[[5,180],false,true],[[5],false,false]]){
+  const e={touches:xs.map((x,i)=>r.t(i,x,200)),cancelable,defaultPrevented:false,preventDefault(){this.defaultPrevented=true}};
+  assert.equal(r.claim(e,390,interactive),false);assert.equal(e.defaultPrevented,false)
+ }
+});
+test('portal listens for non-passive edge touchstart in the shared camera',()=>{
+ const s=fs.readFileSync(__dirname+'/../site/portal.html','utf8')
+ const handler=s.match(/view\.addEventListener\('touchstart',e=>\{[\s\S]*?\},\{passive:false,capture:true\}\)/)
+ assert(handler);assert(handler[0].includes('AdheraMobileGestures.claimEdgeTouch'))
+});

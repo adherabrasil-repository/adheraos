@@ -2,10 +2,18 @@
 "use strict";
 /* One touch recognizer for the entire mobile workspace. It owns neither the
    navigation state nor camera geometry; its callbacks apply the chosen gesture. */
-const EDGE_MIN=12,EDGE_MAX=48,EDGE_THRESHOLD=43,AXIS_THRESHOLD=8;
+const EDGE_MIN=0,EDGE_MAX=56,EDGE_THRESHOLD=43,AXIS_THRESHOLD=8;
 const point=t=>({id:t.identifier,x:t.clientX,y:t.clientY});
 const distance=(a,b)=>Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));
 const middle=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+// Safari decides whether to start its history swipe on touchstart, not touchmove.
+function claimEdgeTouch(event,viewportWidth,interactive=false){
+ if(interactive||!event.cancelable||event.touches.length!==1)return false;
+ const x=event.touches[0].clientX;
+ if(x>EDGE_MAX&&x<viewportWidth-22)return false;
+ event.preventDefault();
+ return event.defaultPrevented;
+}
 function create(callbacks){
  let mode=null,origin=null,last=null,lastPair=null,stage=false,tapAllowed=false,used=false,edgeReady=false,velocity={x:0,y:0},time=0,lastMove=0,frame=0,lastTap=null;
  const clock=()=>performance.now();
@@ -74,5 +82,5 @@ function create(callbacks){
  }
  return {start,move,finish,reset,cancelInertia}
 }
-window.AdheraMobileGestures={create,EDGE_MIN,EDGE_MAX};
+window.AdheraMobileGestures={create,claimEdgeTouch,EDGE_MIN,EDGE_MAX};
 })();
