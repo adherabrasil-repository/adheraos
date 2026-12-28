@@ -927,7 +927,17 @@ body.sub #modal:has(.accountInfo){background:#191d29;border:0;width:min(430px,92
 .impactBars{height:62px;gap:6px;margin:0 0 7px}
 .impactBars button{display:flex;flex:1;flex-direction:column;justify-content:flex-end;height:100%;gap:4px;align-items:center}
 .impactBars button{position:relative;padding-bottom:19px}.impactBars button small{position:absolute;bottom:0}.impactBars i{display:block;flex:none;width:100%;background:linear-gradient(#ffffffdf,#ffffff30);border-top:1px solid white;opacity:.8}
-.impactBars button:is(:hover,:focus-visible) i{opacity:1;background:#fff}
+/* Home chart accents follow the selected panel theme. Use brighter shades of
+   its palette so small indicators remain legible against the same background. */
+#view[data-page=panel]{--home-chart-start:#7b3ec0;--home-chart-mid:#5e43d9;--home-chart-end:#3977ff}
+body[data-theme=blue] #view[data-page=panel]{--home-chart-start:#4358b6;--home-chart-mid:#657de1;--home-chart-end:#a2a9eb}
+body[data-theme=peach] #view[data-page=panel]{--home-chart-start:#657894;--home-chart-mid:#b394ad;--home-chart-end:#efb493}
+#homeImpact .impactBars i{background:linear-gradient(to top,var(--home-chart-start) 0%,var(--home-chart-mid) 53%,var(--home-chart-end) 100%);border-top:1px solid var(--home-chart-end);opacity:1;transition:filter .2s ease}
+#homeImpact .impactBars button:is(:hover,:focus-visible) i{filter:brightness(1.14)}
+#projectFocus .dial strong{color:#fff}
+#projectFocus .dial .homeChartStart{stop-color:var(--home-chart-start)}
+#projectFocus .dial .homeChartMid{stop-color:var(--home-chart-mid)}
+#projectFocus .dial .homeChartEnd{stop-color:var(--home-chart-end)}
 #homeImpact small{font-size:12px}
 .homeCounts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .homeCounts button{padding:12px;background:#ffffff0b;border:1px solid #ffffff36}
@@ -1656,7 +1666,7 @@ function projectBlock(rows){
  const entries=demo?sampleProjects.map(([name,desc,pct,status],i)=>({name,pct,status,i})):rows
  const r=entries[focusProject%entries.length]
  return `<div class="projectFocus"><button class="dial" data-do="${demo?'sample':'project'}:${r.i}" aria-label="Detalhes de ${esc(r.name)}">
- <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff26" stroke-width="6"/><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${r.pct||0} 100" transform="rotate(-90 50 50)"/></svg>
+ <svg viewBox="0 0 100 100"><defs><linearGradient id="homeProjectGradient" x1="0%" y1="100%" x2="100%" y2="0%"><stop class="homeChartStart" offset="0%"/><stop class="homeChartMid" offset="53%"/><stop class="homeChartEnd" offset="100%"/></linearGradient></defs><circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff26" stroke-width="6"/><circle cx="50" cy="50" r="44" fill="none" stroke="url(#homeProjectGradient)" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${r.pct||0} 100" transform="rotate(-90 50 50)"/></svg>
  <strong>${r.pct==null?'—':r.pct.toLocaleString('pt-BR')+'%'}</strong></button>
  <div><small>${demo?'Exemplo · ':''}${esc(r.status)}</small><h3>${esc(r.name)}</h3><small>${r.date?'Entrega em '+homeDate(r.date):r.pct==null?'Progresso não informado':'Progresso do projeto'}</small></div></div>
  <div class="homeTools">${entries.length>1?button('Anterior','rotate:-1','ChevronLeft','homePlain'):''}<small>${focusProject+1} de ${entries.length}</small>${entries.length>1?button('Próximo','rotate:1','','homePlain'):''}</div>`
