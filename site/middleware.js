@@ -82,10 +82,34 @@ function clearInvalidSession(response, token) {
 }
 
 export default async function middleware(request) {
-  if (process.env.PRELAUNCH_ENABLED !== 'true') return next();
-
   const url = new URL(request.url);
   const path = url.pathname;
+
+  // The public launch is open. The legacy prelaunch setting no longer controls
+  // production access; maintenance can only be explicitly re-enabled with
+  // the new opt-in setting. Portal authentication continues in Supabase.
+  if (process.env.ADHERA_MAINTENANCE_ENABLED !== 'true') {
+    if (path === '/em-breve' || path === '/em-breve.html') {
+      return new Response(null, { status: 302, headers: {
+        Location: new URL('/', url).toString(),
+        'Cache-Control': 'no-store',
+      } });
+    }
+    if (path === '/api/prelaunch-login') {
+      return new Response('Prelaunch closed', { status: 410, headers: {
+        'Cache-Control': 'no-store',
+        'Content-Type': 'text/plain; charset=utf-8',
+        'X-Content-Type-Options': 'nosniff',
+      } });
+    }
+    if (['/portal', '/portal.html', '/acesso', '/acesso.html'].includes(path)) {
+      const response = applyNoStoreHeaders(next());
+      response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+      return response;
+    }
+    return next();
+  }
+
   const secret = process.env.PRELAUNCH_PASSWORD;
   const token = parseCookie(request.headers.get('cookie'), SESSION_COOKIE);
 

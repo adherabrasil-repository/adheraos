@@ -49,34 +49,23 @@
  @media(prefers-reduced-motion:reduce){#mobileDrawer,#mobileScrim{transition:none}}
 }
 
-/* On phones, let the browser provide real scrolling, with native momentum.
-   Only the freely movable diagrams keep their separate camera. */
+/* Mobile camera: one finger moves the surface, two fingers pinch.
+   The narrow visible edge is a cue; the shared recognizer handles its swipe. */
 @media(max-width:767px){
- body #desktop #view:not([data-page=map]),
- body #desktop #view[data-page=map].nativeServer{
-  overflow-x:hidden;overflow-y:auto;touch-action:pan-y pinch-zoom;
-  overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;
-  cursor:auto;scrollbar-width:none;
- }
+ html,body{overscroll-behavior-x:none}
+ body #desktop #view{overflow:clip;touch-action:none;overscroll-behavior:none;scrollbar-width:none}
  body #desktop #view:not([data-page=map]) .panelBoard{
-  position:relative;inset:auto;translate:none;transform:none!important;
-  transform-origin:initial;will-change:auto;margin:0 auto;
-  width:min(100% - 28px,1150px);padding:16px 0 30px;
+  position:absolute;left:50%;top:50%;translate:-50% -50%;
+  transform-origin:center;will-change:transform;margin:0;
+  width:min(calc(100% - 28px),1150px);padding:16px 0 30px;
  }
  body #desktop #view:not([data-page=map]) .panelBoard .grid{grid-template-columns:minmax(0,1fr)!important}
  body #desktop #view:not([data-page=map]) .panelBoard .grid>.tile{grid-column:auto}
- body #desktop #view[data-page=map].nativeServer .mapport{height:auto;min-height:100%;overflow:visible}
- body #desktop #view[data-page=map].nativeServer .serverCanvas{
-  position:relative;inset:auto;translate:none;transform:none!important;
-  margin:0 auto!important;width:100%!important;height:auto!important;
-  min-height:100%;will-change:auto;max-width:100%!important;padding:0 0 28px!important;
- }
+ #mobileEdge{inset:54px auto 60px 18px;width:24px;pointer-events:none;touch-action:none}
+ #mobileEdge:after{left:10px;width:2px;height:36px;top:calc(50% - 18px);background:#ffffff65;transition:background .15s,scale .15s}
+ #desktop.edgeReady #mobileEdge:after{background:#fff;scale:1.5 1.18}
  .nativeServer .srvMobile .srvContent{height:auto;min-height:0;gap:12px}
  .nativeServer .srvMobile .srvInfo{max-height:none;overflow:visible;flex:none;padding-bottom:12px}
  .nativeServer .srvMobile .srvList{overflow:visible;max-height:none;min-height:0}
- .nativeServer .srvMobile .srvStage{max-width:100%;touch-action:pan-y pinch-zoom}
- #mobileEdge{pointer-events:none;touch-action:auto}
-}
-@media(max-width:767px){
- html,body{overscroll-behavior-x:none}
+ .nativeServer .srvMobile .srvStage,.nativeServer .srvMobile .layerStage{touch-action:none}
 }

@@ -72,7 +72,7 @@ function signedSession(secret, expires = Date.now() + 60_000) {
 }
 
 test.beforeEach(() => {
-  process.env.PRELAUNCH_ENABLED = 'true';
+  process.env.ADHERA_MAINTENANCE_ENABLED = 'true';
   process.env.PRELAUNCH_PASSWORD = PASSWORD;
 });
 
@@ -163,8 +163,27 @@ test('invalid sessions are cleared and the restriction is reversible', async () 
   assert.match(invalid.headers.get('set-cookie'), new RegExp(`^${SESSION_COOKIE}=;`));
   assert.ok(invalid.headers.get('x-middleware-rewrite'));
 
-  process.env.PRELAUNCH_ENABLED = 'false';
+  process.env.ADHERA_MAINTENANCE_ENABLED = 'false';
   const disabled = await middleware(new Request('https://adheraos.com/diagnostico'));
   assert.equal(disabled.headers.get('x-middleware-next'), '1');
   assert.equal(disabled.headers.get('x-middleware-rewrite'), null);
+});
+
+test('public launch ignores legacy setting, redirects old page and preserves portal cache protection', async () => {
+  delete process.env.ADHERA_MAINTENANCE_ENABLED;
+  process.env.PRELAUNCH_ENABLED = 'true';
+  for (const path of ['/', '/acesso', '/portal']) {
+    const response = await middleware(new Request('https://adheraos.com'+path));
+    assert.equal(response.headers.get('x-middleware-next'), '1');
+    assert.equal(response.headers.get('x-middleware-rewrite'), null);
+    if (path !== '/') {
+      assert.match(response.headers.get('cache-control'), /no-store/);
+      assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow, noarchive');
+    }
+  }
+  const old = await middleware(new Request('https://adheraos.com/em-breve'));
+  assert.equal(old.status,302);
+  assert.equal(old.headers.get('location'),'https://adheraos.com/');
+  const login = await middleware(new Request('https://adheraos.com/api/prelaunch-login',{method:'POST'}));
+  assert.equal(login.status,410);
 });

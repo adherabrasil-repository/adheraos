@@ -1,0 +1,20 @@
+const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+function rig(){
+ let now=0,frames=new Map(),id=0,events=[];const push=(k,...xs)=>events.push([k,...xs]);
+ const g={window:{},performance:{now:()=>now},requestAnimationFrame:f=>{frames.set(++id,f);return id},cancelAnimationFrame:n=>frames.delete(n)};
+ vm.runInNewContext(fs.readFileSync(__dirname+'/../site/mobile-gestures.js','utf8'),g);
+ const a=g.window.AdheraMobileGestures.create({pan:(...v)=>push('pan',...v),pinch:(...v)=>push('pinch',...v),orbit:(...v)=>push('orbit',...v),openMenu:()=>push('menu'),edge:v=>push('edge',v),dragging:v=>push('drag',v),inertia:()=>false,enabled:()=>true,tap:()=>push('reset')});
+ const t=(id,x,y)=>({identifier:id,clientX:x,clientY:y});
+ const s=(x,y,c={})=>a.start([t(1,x,y)],c);
+ const m=(x,y)=>{now+=16;return a.move([t(1,x,y)])};
+ const end=(x,y)=>a.finish([],false,[t(1,x,y)]);
+ return {a,s,m,end,t,events,find:k=>events.filter(e=>e[0]===k)};
+}
+test('interior horizontal drag pans, never opens navigation',()=>{let r=rig();r.s(120,200);r.m(200,201);r.end(200,201);assert.equal(r.find('pan').length,1);assert.equal(r.find('menu').length,0)});
+test('right swipe starting at the visible left grip opens menu only on release',()=>{let r=rig();r.s(28,230);r.m(100,233);assert.equal(r.find('menu').length,0);r.end(100,233);assert.equal(r.find('menu').length,1);assert.equal(r.find('pan').length,0)});
+test('vertical swipe starting at left grip still moves workspace',()=>{let r=rig();r.s(28,250);r.m(30,150);r.end(30,150);assert.equal(r.find('pan').length,1);assert.equal(r.find('menu').length,0)});
+test('pinch out and pinch in both work, including a pinch beginning near menu edge',()=>{let r=rig();r.s(28,200);r.m(62,202);r.a.start([r.t(1,62,202),r.t(2,160,202)]);r.a.move([r.t(1,50,202),r.t(2,200,202)]);r.a.move([r.t(1,85,202),r.t(2,155,202)]);r.a.finish([]);assert(r.find('pinch')[0][1]>1);assert(r.find('pinch')[1][1]<1);assert.equal(r.find('menu').length,0)});
+test('server diagram horizontal movement rotates and vertical movement pans',()=>{let r=rig();r.s(160,220,{stage:true});r.m(205,223);r.end(205,223);assert.equal(r.find('orbit').length,1);r.s(160,220,{stage:true});r.m(162,140);r.end(162,140);assert.equal(r.find('pan').length,1)});
+test('tap remains tap, no move or menu; double tap recenters',()=>{let r=rig();r.s(120,200);assert.equal(r.end(120,200),false);r.s(120,200);assert.equal(r.end(120,200),true);assert.equal(r.find('reset').length,1)});
+test('interactive fields keep normal tap behavior',()=>{let r=rig();r.s(120,200,{interactive:true});r.m(190,200);r.end(190,200);assert.equal(r.find('pan').length,0);assert.equal(r.find('menu').length,0)});
+test('cancelled edge never opens',()=>{let r=rig();r.s(28,200);r.m(100,200);r.a.finish([],true);assert.equal(r.find('menu').length,0)});

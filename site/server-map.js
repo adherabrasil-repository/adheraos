@@ -50,6 +50,7 @@ let root=null,current=null,selected=null,yaw=.19,tilt=.43,route=false,step=0,tim
 const esc=s=>String(s).replace(/[&<>"']/g,v=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[v]);
 const find=(n,path)=>n.path===path?n:n.children.map(ch=>find(ch,path)).find(Boolean);
 function markup(){return '<div class="mapport"><div class="map serverCanvas"></div></div>'}
+let mobileOrbit=null;
 function stop(){stopLayers();if(timer)clearInterval(timer);timer=null;if(animFrame)cancelAnimationFrame(animFrame);animFrame=0;}
 function render(el,families,mobile,gestures={}){
  stop();
@@ -98,7 +99,7 @@ function render(el,families,mobile,gestures={}){
   const all=[current,...current.children];
   all.forEach((n,i)=>{let b=document.createElement("button");b.className="srvNode"+(i===0?" srvDisk":n.kind==="file"?" srvFile":"")+(n.path===activePath?" srvActive":"");b.innerHTML=i===0?'<span class="srvDiskShape"></span>':'<span class="srvFolderShape"><i></i></span>';b.insertAdjacentHTML("beforeend","<strong>"+esc(n.name)+"</strong>");b.title=n.path;b.setAttribute("aria-label",n.path+" — "+n.desc);if(n.path===activePath)b.setAttribute("aria-current","step");b.onclick=()=>{if(i)next(n);else if(!route){selected=current;update()}};layer.append(b)});
   stage.querySelector(".srvHint").textContent=route?"Pasta selecionada · sinal representa o percurso":"Arraste para girar · toque para abrir";
-  draw(performance.now());
+  draw(performance.now());gestures.layout?.();
   if(animFrame)cancelAnimationFrame(animFrame);
   if(route&&!matchMedia("(prefers-reduced-motion: reduce)").matches)animFrame=requestAnimationFrame(animate);
  }
@@ -113,9 +114,10 @@ function render(el,families,mobile,gestures={}){
   pts.forEach((p,i)=>{const on=children[i].path===activePath, a=[top[0],top[1]+10],b=[top[0],top[1]+sh*.16],d=[p[0],p[1]-sh*.14],e=[p[0],p[1]];ctx.strokeStyle=on?"#fff2b5":"rgba(238,243,255,.46)";ctx.lineWidth=on?2.6:1;ctx.beginPath();ctx.moveTo(...a);ctx.bezierCurveTo(...b,...d,...e);ctx.stroke();if(on){const t=(time%1600)/1600,u=1-t;const x=u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*d[0]+t*t*t*e[0],y=u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*d[1]+t*t*t*e[1];ctx.beginPath();ctx.arc(x,y,4.5,0,Math.PI*2);ctx.fillStyle="#fff1a8";ctx.fill()}});
   [top,...pts].forEach((p,i)=>{const b=layer.children[i];if(!b)return;b.style.left=p[0]+"px";b.style.top=p[1]+"px";b.style.zIndex=String(i===0?2000:1000+Math.round(p[3]));b.style.transform="translate(-50%,-50%) scale("+p[2]+")";});
  }
+ mobileOrbit=dx=>{yaw+=dx*.009;draw(performance.now())};
  const pointers=new Map();let wasPinch=false,lastTap=null;
  const distance=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)};
- stage.addEventListener("pointerdown",e=>{if(e.target.closest("button")||e.button!==0)return;e.stopPropagation();if(!pointers.size)wasPinch=false;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY});if(pointers.size>1)wasPinch=true;stage.setPointerCapture(e.pointerId)});
+ stage.addEventListener("pointerdown",e=>{if((matchMedia("(max-width:767px)").matches&&e.pointerType==="touch")||e.target.closest("button")||e.button!==0)return;e.stopPropagation();if(!pointers.size)wasPinch=false;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY});if(pointers.size>1)wasPinch=true;stage.setPointerCapture(e.pointerId)});
  stage.addEventListener("pointermove",e=>{const old=pointers.get(e.pointerId);if(!old)return;e.stopPropagation();const before=pointers.size===2?distance():0;const dx=e.clientX-old.x,dy=e.clientY-old.y;old.x=e.clientX;old.y=e.clientY;if(pointers.size===2){const [a,b]=pointers.values();gestures.zoom?.(distance()/Math.max(1,before),(a.x+b.x)/2,(a.y+b.y)/2);return}yaw+=dx*.009;tilt=Math.max(.19,Math.min(.72,tilt+dy*.003));draw(performance.now())});
  for(const type of ["pointerup","pointercancel","lostpointercapture"])stage.addEventListener(type,e=>{const old=pointers.get(e.pointerId);if(!old)return;e.stopPropagation();pointers.delete(e.pointerId);if(type==="pointerup"&&e.pointerType==="touch"&&!wasPinch&&Math.hypot(old.x-old.startX,old.y-old.startY)<12){const now=performance.now();if(lastTap&&now-lastTap.t<330&&Math.hypot(old.x-lastTap.x,old.y-lastTap.y)<40){gestures.reset?.();lastTap=null}else lastTap={t:now,x:old.x,y:old.y}}});
  stage.addEventListener("dblclick",e=>{if(!e.target.closest("button")){e.stopPropagation();gestures.reset?.()}});
@@ -149,6 +151,7 @@ function renderLayers(el,families,mobile,gestures){
   stepsEl.innerHTML=layerSteps.map((s,i)=>'<button data-layer-step="'+i+'" aria-current="'+(i===layerStep?'step':'false')+'"><span>'+String(i+1).padStart(2,"0")+'</span>'+escHtml(s.title)+'</button>').join("");
   stepsEl.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{stopLayers();select(i)});
   let item=layerSteps[layerStep];details.innerHTML='<small>'+String(layerStep+1).padStart(2,"0")+' / '+layerSteps.length+' · '+escHtml(layerNames[item.tier])+'</small><h2>'+escHtml(item.title)+'</h2><p>'+escHtml(item.detail)+'</p><div class="layerCode"><small>'+ (layerStep===2?'Terminal opcional · exemplo':'Representação simplificada') +'</small><code>'+escHtml(item.code)+'</code></div><div class="srvHwStrip">'+item.chips.map(c=>'<span class="active">'+escHtml(c)+'</span>').join("")+'</div><div class="srvPlayback"><button data-layer-nav="prev" aria-label="Anterior" '+(!layerStep?'disabled':'')+'>‹</button><button data-layer-nav="play">'+(layerTimer?'Pausar':layerStep===layerSteps.length-1?'Repetir':'Apresentar')+'</button><button data-layer-nav="next" aria-label="Próxima" '+(layerStep===layerSteps.length-1?'disabled':'')+'>›</button></div>';
+  gestures.layout?.();
   details.querySelector('[data-layer-nav=prev]').onclick=()=>{stopLayers();select(layerStep-1)};
   details.querySelector('[data-layer-nav=next]').onclick=()=>{stopLayers();select(layerStep+1)};
   details.querySelector('[data-layer-nav=play]').onclick=()=>{if(layerTimer){stopLayers();refresh();return}if(layerStep===layerSteps.length-1)layerStep=0;layerTimer=setInterval(()=>{if(!el.isConnected||!layersMode){stopLayers();return}if(layerStep===layerSteps.length-1){stopLayers();refresh();return}select(layerStep+1)},5300);stepTime=performance.now();refresh();loop(stepTime)};
@@ -197,7 +200,8 @@ function renderLayers(el,families,mobile,gestures){
  }
  function loop(t){if(!layerTimer||!layersMode||!el.isConnected){layerFrame=0;return}if(t-lastTime>30){lastTime=t;draw(t)}layerFrame=requestAnimationFrame(loop)}
  const pointer=e=>{const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
- stage.addEventListener("pointerdown",e=>{if(e.button!==0)return;e.stopPropagation();drag={id:e.pointerId,x:e.clientX,y:e.clientY,origin:e.clientX};stage.setPointerCapture(e.pointerId)});
+ mobileOrbit=dx=>{layerYaw=Math.max(-.72,Math.min(.72,layerYaw+dx*.004));draw(performance.now())};
+ stage.addEventListener("pointerdown",e=>{if((matchMedia("(max-width:767px)").matches&&e.pointerType==="touch")||e.button!==0)return;e.stopPropagation();drag={id:e.pointerId,x:e.clientX,y:e.clientY,origin:e.clientX};stage.setPointerCapture(e.pointerId)});
  stage.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;e.stopPropagation();layerYaw=Math.max(-.72,Math.min(.72,layerYaw+(e.clientX-drag.x)*.004));drag.x=e.clientX;draw(performance.now())});
  stage.addEventListener("pointerup",e=>{if(!drag||e.pointerId!==drag.id)return;e.stopPropagation();if(Math.abs(e.clientX-drag.origin)<8&&Math.abs(e.clientY-drag.y)<10){const [x,y]=pointer(e),hit=hits.filter(h=>x>=h.x1&&x<=h.x2).sort((a,b)=>Math.abs(a.y-y)-Math.abs(b.y-y))[0];if(hit){stopLayers();select([4,3,2,0][hit.i])}}drag=null});
  stage.addEventListener("pointercancel",()=>drag=null);stage.addEventListener("lostpointercapture",()=>drag=null);
@@ -206,5 +210,5 @@ function renderLayers(el,families,mobile,gestures){
  return {width:W,height:H};
 }
 
-window.AdheraServerMap={markup,render,stop};
+window.AdheraServerMap={markup,render,stop,orbitMobile:dx=>mobileOrbit?.(dx)};
 })();

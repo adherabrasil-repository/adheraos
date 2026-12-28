@@ -1025,6 +1025,7 @@ body.sub #modal:has(.accountInfo){background:#191d29;border:0;width:min(430px,92
 <link rel="stylesheet" href="/server-map.css">
 <script src="/server-map.js"></script>
 <link rel="stylesheet" href="/mobile-nav.css"><script src="/mobile-nav.js"></script>
+<script src="/mobile-gestures.js"></script>
 </head>
 <body>
 <div id="sky" aria-hidden="true"></div>
@@ -1485,13 +1486,28 @@ function mapMarkup(){
  ${functions.map(([name,role,icon],i)=>!i?'':`${[6,11].includes(i)?'<div class="mobile group-label '+styleOf(i)+'">'+categories[kind(i)]+'</div>':''}<button data-node="${i}" data-do="fn:${i}" class="node ${styleOf(i)}" style="--x:${places[i][0]}px;--y:${places[i][1]}px"><span class="badge">${ic(icon)}</span><span><strong>${title(i)}</strong><small>${showHardware?hardware[i]:role}</small></span></button>`).join('')}
  </div></div>`
 }
+function fitServerMobile(el,reset){
+ const h=view.clientHeight,w=view.clientWidth,previous=canvasHeight;
+ if(!h||!w)return;
+ canvasWidth=374;
+ const contentHeight=Array.from(el.children).reduce((sum,node)=>sum+node.offsetHeight,0)+24;
+ canvasHeight=Math.max(300,contentHeight);
+ el.style.width=canvasWidth+'px';el.style.height=canvasHeight+'px';
+ baseScale=Math.min(1,(w-12)/canvasWidth);
+ initialY=Math.max(0,(canvasHeight*baseScale-h)/2);
+ if(reset){zoom=baseScale;panX=0;panY=initialY}
+ else if(previous!==canvasHeight)panY+=(canvasHeight-previous)*zoom/2;
+ paintCamera()
+}
 function drawMap(center=false){
  if(!$('.map'))return
  if(serverMap){
  const m=view.clientWidth<900,el=view.querySelector('.serverCanvas');
- const s=AdheraServerMap.render(el,evolutionFamilies,m,{zoom:(factor,x,y)=>{const r=view.getBoundingClientRect();magnify(factor,x-r.left-r.width/2,y-r.top-r.height/2)},reset:centerCamera});
+ const layout=()=>requestAnimationFrame(()=>{if(page==='map'&&serverMap&&el.isConnected&&isMobileCamera())fitServerMobile(el,false)});
+ const s=AdheraServerMap.render(el,evolutionFamilies,m,{zoom:(factor,x,y)=>{const r=view.getBoundingClientRect();magnify(factor,x-r.left-r.width/2,y-r.top-r.height/2)},reset:centerCamera,layout});
  canvasWidth=s.width;canvasHeight=s.height;initialY=0;
  el.style.cssText='width:'+canvasWidth+'px;height:'+canvasHeight+'px;display:block;padding:0;margin:0;max-width:none';
+ if(isMobileCamera()){fitServerMobile(el,center);return}
  baseScale=Math.min(1.15,(view.clientWidth-12)/canvasWidth,(view.clientHeight-8)/canvasHeight);
  if(center)centerCamera();else paintCamera();return
  }
@@ -1806,11 +1822,11 @@ function modules(){
 const interactiveField='input,textarea,select,label,[contenteditable],a[href],video,audio'
 function canZoom(){return !!view.firstElementChild && !modal.open && !document.getElementById('desktop').inert && !document.getElementById('desktop').classList.contains('mobileNavOpen')}
 let panelScale=1
-const mobileScroll=()=>matchMedia('(max-width:767px)').matches&&(page!=='map'||serverMap)
+const isMobileCamera=()=>matchMedia('(max-width:767px)').matches
+let mobileGestures=null
 function fitPanel(reset=true){
  const board=view.querySelector('.panelBoard')
  if(!board)return
- if(mobileScroll()){board.style.removeProperty('transform');zoom=1;panelScale=1;panX=panY=0;return}
  const lastHeight=canvasHeight
  canvasWidth=board.offsetWidth
  canvasHeight=board.offsetHeight
@@ -1839,9 +1855,8 @@ const limit=(n,max)=>Math.max(-max,Math.min(max,n))
 function paintCamera(){
  const map=view.querySelector('.map,.panelBoard')
  if(!map)return
- if(mobileScroll()){map.style.removeProperty('transform');return}
  const w=view.clientWidth,h=view.clientHeight
- if(page!=='map' && innerWidth<960){
+ if((page!=='map'&&innerWidth<960)||(serverMap&&page==='map'&&isMobileCamera())){
   panX=limit(panX,Math.max(0,(canvasWidth*zoom-w)/2+12))
   panY=limit(panY,Math.max(0,(canvasHeight*zoom-h)/2))
  }else{
@@ -1865,16 +1880,42 @@ function magnify(factor,x=0,y=0,dx=0,dy=0){
  zoom=z;if(page!=='map')panelScale=z;queueCamera()
 }
 function restoreGesture(){
- fingers.clear();moving=false;view.classList.remove('moving')
+ fingers.clear();moving=false;view.classList.remove('moving');mobileGestures?.reset()
 }
 function bindCamera(){
  let lastTouchTap=null
+ mobileGestures=AdheraMobileGestures.create({
+  pan:(dx,dy)=>{panX+=dx;panY+=dy;queueCamera()},
+  pinch:(factor,x,y,dx,dy)=>{const r=view.getBoundingClientRect();magnify(factor,x-r.left-r.width/2,y-r.top-r.height/2,dx,dy)},
+  orbit:dx=>AdheraServerMap.orbitMobile(dx),
+  openMenu:()=>{skipClick=true;AdheraMobileNav.open()},
+  edge:ready=>$('#desktop').classList.toggle('edgeReady',ready),
+  dragging:on=>{if(on){skipClick=true;view.classList.add('moving')}else view.classList.remove('moving')},
+  tap:()=>centerCamera(),
+  enabled:()=>isMobileCamera()&&canZoom(),
+  inertia:()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
+ })
+ view.addEventListener('touchstart',e=>{
+  if(!isMobileCamera()||!canZoom())return
+  const target=e.target;
+  if(e.touches.length===1)skipClick=false;
+  mobileGestures.start(e.touches,{interactive:!!target.closest(interactiveField),stage:!!target.closest('.srvStage,.layerStage'),tapAllowed:!target.closest('button,'+interactiveField)})
+ },{passive:true,capture:true})
+ view.addEventListener('touchmove',e=>{
+  if(!isMobileCamera()||!canZoom())return
+  if(mobileGestures.move(e.touches)&&e.cancelable)e.preventDefault()
+ },{passive:false,capture:true})
+ view.addEventListener('touchend',e=>{
+  if(!isMobileCamera())return
+  if(mobileGestures.finish(e.touches,false,e.changedTouches)&&e.cancelable)e.preventDefault()
+ },{passive:false,capture:true})
+ view.addEventListener('touchcancel',e=>{if(isMobileCamera())mobileGestures.finish(e.touches,true,e.changedTouches)},{passive:true,capture:true})
  function mid(){
   const [a,b]=fingers.values(),r=view.getBoundingClientRect()
   return [(a.clientX+b.clientX-r.width)/2-r.left,(a.clientY+b.clientY-r.height)/2-r.top,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)]
  }
  view.addEventListener('pointerdown',e=>{
-  if(mobileScroll()||!canZoom()||e.button!==0||fingers.size>=2||e.target.closest(interactiveField)||e.target.closest('.srvInfo,.srvLeft,.srvHead,.srvCrumb,.srvStage button'))return
+  if((isMobileCamera()&&e.pointerType==='touch')||!canZoom()||e.button!==0||fingers.size>=2||e.target.closest(interactiveField)||e.target.closest('.srvInfo,.srvLeft,.srvHead,.srvCrumb,.srvStage button'))return
   if(!fingers.size)skipClick=false
   fingers.set(e.pointerId,e)
   if(fingers.size===2)moving=skipClick=true
@@ -1899,17 +1940,17 @@ function bindCamera(){
  for(const event of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(event,end)
  window.addEventListener('blur',restoreGesture)
  view.addEventListener('click',e=>{
-  if(skipClick&&e.detail&&!e.target.closest('.serverCanvas')){e.preventDefault();e.stopImmediatePropagation();skipClick=false}
+  if(skipClick&&e.detail&&(isMobileCamera()||!e.target.closest('.serverCanvas'))){e.preventDefault();e.stopImmediatePropagation();skipClick=false}
  },true)
  view.addEventListener('wheel',e=>{
-  if(mobileScroll()||!canZoom()||e.target.closest('textarea,select,.srvList,.srvPath,.srvTimeline,.srvMobile .srvInfo'))return
+  if(!canZoom()||e.target.closest('textarea,select,.srvList,.srvPath,.srvTimeline,.srvMobile .srvInfo'))return
   e.preventDefault()
   const r=view.getBoundingClientRect(),units=e.deltaMode===1?16:e.deltaMode===2?r.height:1
   magnify(Math.exp(-limit(e.deltaY*units*(e.ctrlKey?.009:.0016),.8)),e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)
  },{passive:false})
  view.addEventListener('dblclick',e=>{if(canZoom()&&!e.target.closest('button,'+interactiveField))centerCamera()})
  window.addEventListener('keydown',e=>{
-  if(mobileScroll()||e.target.closest('input,textarea,select,[contenteditable]')||!canZoom()||modal.open||e.altKey||e.ctrlKey||e.metaKey)return
+  if(isMobileCamera()||e.target.closest('input,textarea,select,[contenteditable]')||!canZoom()||modal.open||e.altKey||e.ctrlKey||e.metaKey)return
   if(e.key==='+'||e.key==='=')magnify(1.22)
   else if(e.key==='-')magnify(1/1.22)
   else if(e.key==='0'||e.key==='Home')centerCamera()
@@ -1921,7 +1962,7 @@ function bindCamera(){
   e.preventDefault();queueCamera()
  })
  view.addEventListener('focusin',e=>{
-  if(mobileScroll()||!canZoom()||!e.target.matches(':focus-visible'))return
+  if(isMobileCamera()||!canZoom()||!e.target.matches(':focus-visible'))return
   const a=e.target.getBoundingClientRect(),r=view.getBoundingClientRect()
   if(a.left<r.left||a.right>r.right)panX+=r.left+r.width/2-a.left-a.width/2
   if(a.top<r.top||a.bottom>r.bottom)panY+=r.top+r.height/2-a.top-a.height/2
@@ -1974,7 +2015,7 @@ function navigate(n,update=true){
  if(!ids.includes(n))n=start
  stop();restoreGesture();skipClick=false;modal.close();full=false;zoom=1;page=n
  const route=page==='panel'?'#home':'#'+page
- if(update&&location.hash!==route)history.pushState(null,'',route)
+ if(update&&location.hash!==route){if(isMobileCamera())history.replaceState(null,'',route);else history.pushState(null,'',route)}
  render();view.scrollTo(0,0)
 }
 function render(){
@@ -2028,7 +2069,7 @@ function selectMap(i){
  if(page==='map'){render();view.scrollTo(0,0)}else navigate('map');
 }
 function drawPage(reset=false){
- followBoard.disconnect()
+ restoreGesture();skipClick=false;followBoard.disconnect()
  view.dataset.page=page;view.classList.toggle('nativeServer',page==='map'&&serverMap);view.innerHTML=page==='map'?mapMarkup():'<div class="wrap">'+modules()+'</div>'
  applySelectionLight(view)
  if(page!=='map')view.firstElementChild.classList.add('panelBoard')
