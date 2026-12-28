@@ -38,23 +38,27 @@
  #mobileDrawer .mobileDrawerTop button{margin-left:auto}
  #mobileDrawer .mobileDrawerTitle{font-size:16px;font-weight:530;letter-spacing:-.02em}
  #mobileDrawer .mobileAccount{padding-bottom:21px}
- /* Expandable folder explorer; no separate pills around either root. */
- #mobileDrawer .mobileExplorer{flex:none;min-width:0}
- #mobileDrawer .mobileTree,#mobileDrawer .mobileTreeChildren{list-style:none;padding:0;margin:0;display:grid;gap:2px;min-width:0}
+ /* The view selector preserves the original gradient; the tree is flush-left. */
+ #mobileDrawer .mobileModes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 23px}
+ #mobileDrawer .mobileModes button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border:0;border-radius:30px;cursor:pointer;background:#ffffff0a;color:#eef0ff;font-size:14px;white-space:nowrap;padding:6px 10px}
+ #mobileDrawer .mobileModes button[aria-pressed=true]{background:var(--os-action,linear-gradient(130deg,#354a90,#7672a7));color:white}
+ #mobileDrawer .mobileModes button svg{flex:none}
+ #mobileDrawer .mobileExplorer{flex:none;min-width:0;text-align:left}
+ #mobileDrawer .mobileRootFolder{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:33px;padding:0;margin:0 0 3px;color:#f1f4fa;font-size:15px;font-weight:550;text-align:left}
+ #mobileDrawer .mobileRootFolder svg{flex:none}
+ #mobileDrawer .mobileTree,#mobileDrawer .mobileTreeChildren{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:1px;min-width:0}
  #mobileDrawer .mobileTreeChildren[hidden]{display:none!important}
- #mobileDrawer .mobileTreeChildren{margin:1px 0 5px 16px;padding-left:9px;border-left:1px solid #ffffff20}
- #mobileDrawer .mobileTreeNode{min-width:0}
- #mobileDrawer .mobileTreeRow{display:flex;align-items:center;gap:0;min-height:40px;min-width:0;border-radius:7px}
- #mobileDrawer .mobileRoot>.mobileTreeRow{min-height:44px}
- #mobileDrawer .mobileTreeRow.rootActive .mobileTreeLink{color:white;font-weight:560}
+ #mobileDrawer .mobileTree{margin-left:9px;padding-left:8px;border-left:1px solid #ffffff20}
+ #mobileDrawer .mobileTreeChildren{margin:1px 0 5px 30px;padding-left:8px;border-left:1px solid #ffffff20}
+ #mobileDrawer .mobileTreeNode{min-width:0;width:100%;margin:0;padding:0}
+ #mobileDrawer .mobileTreeRow{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;min-height:40px;min-width:0;width:100%}
  #mobileDrawer .mobileTreeRow button{border:0;background:none;color:#e3e8f5;cursor:pointer;min-width:0;box-shadow:none}
- #mobileDrawer .mobileExpand,#mobileDrawer .mobileTreeSpacer{width:29px;min-width:29px;flex:0 0 29px;height:39px;display:grid;place-items:center;padding:0;color:#ffffff9c}
+ #mobileDrawer .mobileExpand,#mobileDrawer .mobileTreeSpacer{width:22px;height:40px;display:grid;place-items:center;padding:0;color:#ffffff9c}
  #mobileDrawer .mobileExpand svg{transition:transform .18s ease}
  #mobileDrawer .mobileExpand[aria-expanded=true] svg{transform:rotate(90deg)}
- #mobileDrawer .mobileTreeLink{display:flex;align-items:center;gap:10px;flex:1;text-align:left;font-size:14px;min-height:40px;padding:6px 7px;border-radius:6px}
- #mobileDrawer .mobileRoot>.mobileTreeRow .mobileTreeLink{font-size:15px;font-weight:530}
- #mobileDrawer .mobileTreeLink svg{flex:none;opacity:.76}
- #mobileDrawer .mobileTreeLink span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #mobileDrawer .mobileTreeLink{display:grid;grid-template-columns:18px minmax(0,1fr);justify-content:start;justify-items:start;align-items:center;gap:9px;width:100%;text-align:left!important;font-size:14px;min-height:40px;padding:6px 7px 6px 3px;border-radius:6px}
+ #mobileDrawer .mobileTreeLink svg{flex:none;opacity:.76;justify-self:start}
+ #mobileDrawer .mobileTreeLink span{display:block;justify-self:start;min-width:0;max-width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #mobileDrawer .mobileTreeLink[aria-current=page]{background:#ffffff15;color:#fff;font-weight:540}
  #mobileDrawer .mobileTreeLink[aria-current=page] svg{opacity:1}
  #mobileDrawer .mobileTreeRow button:hover{background:#ffffff0b}

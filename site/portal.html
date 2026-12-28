@@ -1024,7 +1024,7 @@ body.sub #modal:has(.accountInfo){background:#191d29;border:0;width:min(430px,92
 </style>
 <link rel="stylesheet" href="/server-map.css">
 <script src="/server-map.js"></script>
-<link rel="stylesheet" href="/mobile-nav.css?v=20261228-tree1"><script src="/mobile-nav.js?v=20261228-tree1"></script>
+<link rel="stylesheet" href="/mobile-nav.css?v=20261228-tree2"><script src="/mobile-nav.js?v=20261228-tree2"></script>
 <script src="/mobile-gestures.js?v=20261228-edge2"></script>
 </head>
 <body>
@@ -2073,21 +2073,21 @@ function renderMobileNav(){
  const label=page==='map'?namesMap[activeMap]:page==='panel'?'Home':names[page]
  const btn=(text,action,icon,on=false)=>'<button data-do="'+action+'" '+(on?'aria-current="page"':'')+'>'+ic(icon,19)+'<span>'+esc(text)+'</span></button>'
  const bar='<button data-mobile-toggle aria-label="Abrir navegação" aria-controls="mobileDrawer" aria-expanded="false">'+ic('Menu',23)+'</button><button class="mobileBrand" data-do="go:panel" aria-label="Adhera OS">'+mark(29)+'<span class="originalName"></span></button><span class="mobileCurrent">'+esc(label)+'</span>'
- // The explorer is a hierarchy rather than a separate tab selector. Additional
- // functional pages can be added to any node through its children array.
+ // The top switch changes the actual workspace; the explorer only shows
+ // the selected workspace's folder and its nested pages.
+ const mode=page==='map'?'map':'panel'
  const panelNode=n=>({id:n,label:n==='panel'?'Home':names[n],action:'go:'+n,icon:modIcon[ids.indexOf(n)]||'CircleDot',current:page===n})
- const panelPages=nav.map(n=>n==='intelligence'?{...panelNode(n),children:['agents','memory','compute','matrix','lab'].map(panelNode)}:panelNode(n))
- const roots=[
-  {id:'panel-root',label:'Painel',action:'go:panel',icon:'FolderClosed',root:true,active:page!=='map',children:panelPages},
-  {id:'map-root',label:'Mapa',action:'mobilemap:0',icon:'FolderClosed',root:true,active:page==='map',children:namesMap.map((n,i)=>({id:'map-'+i,label:n,action:'mobilemap:'+i,icon:iconsMap[i],current:page==='map'&&activeMap===i}))}
- ]
+ const panelPages=nav.map(n=>n==='intelligence'?{...panelNode(n),icon:'FolderClosed',children:['agents','memory','compute','matrix','lab'].map(panelNode)}:panelNode(n))
+ const mapPages=namesMap.map((n,i)=>({id:'map-'+i,label:n,action:'mobilemap:'+i,icon:iconsMap[i],current:page==='map'&&activeMap===i}))
+ const modeBtn=(id,label,action,icon)=>'<button type="button" data-mobile-mode="'+id+'" data-do="'+action+'" aria-pressed="'+(mode===id)+'">'+ic(icon,18)+'<span>'+label+'</span></button>'
  function treeNode(n){
   const branch=!!n.children?.length,childId='mobile-tree-'+n.id
   const expander=branch?'<button type="button" class="mobileExpand" data-mobile-expand="'+n.id+'" aria-label="Expandir '+esc(n.label)+'" aria-expanded="false" aria-controls="'+childId+'">'+ic('ChevronRight',16)+'</button>':'<span class="mobileTreeSpacer" aria-hidden="true"></span>'
-  const link='<button type="button" class="mobileTreeLink" data-do="'+n.action+'" '+(n.current?'aria-current="page"':'')+'>'+ic(n.icon,n.root?19:17)+'<span>'+esc(n.label)+'</span></button>'
-  return '<li class="mobileTreeNode'+(n.root?' mobileRoot':'')+'" '+(branch?'data-mobile-branch="'+n.id+'"':'')+'><div class="mobileTreeRow'+(n.active?' rootActive':'')+'">'+expander+link+'</div>'+(branch?'<ul class="mobileTreeChildren" id="'+childId+'" hidden>'+n.children.map(treeNode).join('')+'</ul>':'')+'</li>'
+  const link='<button type="button" class="mobileTreeLink" data-do="'+n.action+'" '+(n.current?'aria-current="page"':'')+'>'+ic(n.icon,17)+'<span>'+esc(n.label)+'</span></button>'
+  return '<li class="mobileTreeNode" '+(branch?'data-mobile-branch="'+n.id+'"':'')+'><div class="mobileTreeRow">'+expander+link+'</div>'+(branch?'<ul class="mobileTreeChildren" id="'+childId+'" hidden>'+n.children.map(treeNode).join('')+'</ul>':'')+'</li>'
  }
- const drawer='<div class="mobileDrawerTop">'+mark(36)+'<span class="mobileDrawerTitle">Adhera OS</span><button data-mobile-close aria-label="Fechar navegação">'+ic('X',21)+'</button></div><div class="mobileAccount">'+avatar((profile.avatar_initials||first||'AB').slice(0,2).toUpperCase())+'<div><strong>'+nm+'</strong><small>Minha conta</small></div><button data-do="profile" aria-label="Minha conta">'+ic('ChevronRight',18)+'</button></div><nav class="mobileExplorer" aria-label="Explorador de páginas"><ul class="mobileTree">'+roots.map(treeNode).join('')+'</ul></nav><div class="mobileFooter">'+btn('Notificações','bell','Bell')+btn('Configurações','go:settings','Settings',page==='settings')+btn('Ajuda','help','CircleHelp')+'</div>'
+ const explorer='<div class="mobileModes" role="group" aria-label="Área do sistema">'+modeBtn('panel','Painel','go:panel','PanelTop')+modeBtn('map','Mapa','mobilemap:0','Network')+'</div><nav class="mobileExplorer" aria-label="Explorador de páginas"><div class="mobileRootFolder">'+ic('FolderOpen',19)+'<span>'+(mode==='map'?'Mapa':'Painel')+'</span></div><ul class="mobileTree">'+(mode==='map'?mapPages:panelPages).map(treeNode).join('')+'</ul></nav>'
+ const drawer='<div class="mobileDrawerTop">'+mark(36)+'<span class="mobileDrawerTitle">Adhera OS</span><button data-mobile-close aria-label="Fechar navegação">'+ic('X',21)+'</button></div><div class="mobileAccount">'+avatar((profile.avatar_initials||first||'AB').slice(0,2).toUpperCase())+'<div><strong>'+nm+'</strong><small>Minha conta</small></div><button data-do="profile" aria-label="Minha conta">'+ic('ChevronRight',18)+'</button></div>'+explorer+'<div class="mobileFooter">'+btn('Notificações','bell','Bell')+btn('Configurações','go:settings','Settings',page==='settings')+btn('Ajuda','help','CircleHelp')+'</div>'
  AdheraMobileNav.render({bar,drawer,mode:page==='map'?'map':'panel'})
 }
 function selectMap(i){

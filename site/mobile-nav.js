@@ -1,8 +1,8 @@
 (() => {
 "use strict";
 const mq=matchMedia("(max-width: 767px)");
-let open=false,activeGroup="panel",previousFocus=null,lastSwipe=null;
-const expanded=new Set(["panel-root"]);
+let open=false,previousFocus=null,lastSwipe=null,keepOpenOnRender=false;
+const expanded=new Set();
 const $=s=>document.querySelector(s);
 function syncTree(){
  const drawer=$("#mobileDrawer");
@@ -16,7 +16,6 @@ function syncTree(){
  })
 }
 function revealActive(){
- expanded.add(activeGroup+"-root");
  const current=$("#mobileDrawer .mobileExplorer [aria-current=page]");
  for(let parent=current?.parentElement?.closest("[data-mobile-branch]");parent;parent=parent.parentElement.closest("[data-mobile-branch]"))expanded.add(parent.dataset.mobileBranch);
  syncTree()
@@ -35,15 +34,18 @@ function setOpen(next,restoreFocus=true){
  if(next){drawer.querySelector("[data-mobile-close]")?.focus({preventScroll:true})}
  else if(restoreFocus){const target=previousFocus?.isConnected?previousFocus:bar.querySelector("[data-mobile-toggle]");target?.focus({preventScroll:true})}
 }
-function render({bar,drawer,mode}){
+function render({bar,drawer}){
  const barEl=$("#mobileBar"),drawerEl=$("#mobileDrawer");if(!barEl||!drawerEl)return;
+ const keep=keepOpenOnRender;keepOpenOnRender=false;
  if(open)setOpen(false,false);
- activeGroup=mode;barEl.innerHTML=bar;drawerEl.innerHTML=drawer;revealActive();
+ barEl.innerHTML=bar;drawerEl.innerHTML=drawer;revealActive();
+ if(keep)setOpen(true,false);
 }
 function bind(){
  document.addEventListener("click",e=>{
   if(e.target.closest("[data-mobile-toggle]")){setOpen(!open);return}
   if(e.target.closest("[data-mobile-close]")||e.target===$("#mobileScrim")){setOpen(false);return}
+  if(open&&e.target.closest("#mobileDrawer [data-mobile-mode]")){keepOpenOnRender=true;return}
   const b=e.target.closest("[data-mobile-expand]");if(b){const id=b.dataset.mobileExpand;expanded.has(id)?expanded.delete(id):expanded.add(id);syncTree();return}
  },true);
  document.addEventListener("click",e=>{if(open&&e.target.closest("#mobileDrawer [data-do]"))setOpen(false,false)},true);
