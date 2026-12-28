@@ -384,7 +384,9 @@ body:not(.sub) #dock{grid-row:2}
 .newsLabel span{flex:none}
 .newsLabel small{color:#e4e2f2;font-size:inherit;font-weight:400;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .newsHeadline{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-size:clamp(21px,1.95vw,34px);letter-spacing:-.04em;color:white;line-height:1.24;font-weight:480;text-decoration:none;text-wrap:pretty;overflow-wrap:anywhere;-webkit-user-drag:none}
-.newsHeadline[href]:hover{text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
+/* Keep the headline an actual link without a white underline on tap/hover. */
+#loading a.newsHeadline,#loading a.newsHeadline:is(:link,:visited,:hover,:active,:focus){text-decoration:none!important;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+#loading a.newsHeadline:focus-visible{outline:2px solid #b9aff5;outline-offset:2px}
 #loading :is(button,a):focus-visible{outline:2px solid white;outline-offset:-2px}
 #sincNews{display:inline-flex;align-items:center;justify-content:center;justify-self:start;gap:9px;text-decoration:none;color:white;height:42px;white-space:nowrap;border-radius:99px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px #ffffff4a,0 5px 20px #07061924;padding:0 18px;font-size:14px;font-weight:520;letter-spacing:-.015em;transition:background-color .24s,transform .2s;background:radial-gradient(ellipse 88% 92% at 34% 100%,#9151e252,transparent 85%),linear-gradient(112deg,#160e24ab,#10162f9c)}
 #sincNews:hover{background-color:#584480}
@@ -440,7 +442,8 @@ body:not(.sub) #dock{grid-row:2}
 #loading .welcome::after{background:linear-gradient(180deg,#08041960 0%,#0a081313 28%,#08061820 58%,#050511df 100%)}
 #loading .welcome::before{transition:opacity .95s ease,transform 8s cubic-bezier(.18,.6,.27,1)}
 #loading #dayNews{width:100%;margin-bottom:max(5.5vh,env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:22px;visibility:visible;opacity:1;overflow:visible;transition:none}
-#newsWindow{width:min(100%,850px);overflow:hidden;overflow:clip;grid-column:1;grid-row:1}
+#newsWindow{width:min(100%,850px);overflow:hidden;overflow:clip;grid-column:1;grid-row:1;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
+#newsWindow :is(#newsRail,.newsSlide,.newsHeadline){touch-action:none;-webkit-user-select:none;user-select:none}
 #newsRail{transition:transform .88s cubic-bezier(.26,.05,.14,1)}
 #newsRail.tracking{transition:none}
 #newsRail.settle{transition-duration:.52s}
@@ -2438,50 +2441,110 @@ function bindNewsSwipe(){
    showNews(track.origin+step,'gesture')
   },170)
  },{passive:false})
- newsRail.addEventListener('pointerdown',e=>{
-  if(!e.isPrimary||e.button!==0||headlines.length<2||e.target.closest('#sincNews'))return
-  if(wheelTrack)showNews(Math.round(wheelTrack.position),'gesture')
-  blockNewsClick=false
-  stopNewsTimer()
-  swipe={id:e.pointerId,start:e.clientY,x:e.clientX,t:e.timeStamp,drag:false}
- })
- newsRail.addEventListener('pointermove',e=>{
-  if(!swipe||swipe.id!==e.pointerId)return
-  const dy=e.clientY-swipe.start
-  if(!swipe.drag){
-   if(Math.abs(dy)<6||Math.abs(dy)<Math.abs(e.clientX-swipe.x))return
-   swipe.drag=true
-   swipe.height=newsRail.getBoundingClientRect().height
-   newsRail.setPointerCapture(e.pointerId)
-   swipe.offset=new DOMMatrixReadOnly(getComputedStyle(newsRail).transform).m42
-   newsRail.classList.add('tracking','dragging')
-  }
-  const edge=-(headlines.length-1)*swipe.height
-  let y=swipe.offset+Math.max(-swipe.height,Math.min(swipe.height,dy))
-  if(y>0)y*=.2
-  if(y<edge)y=edge+(y-edge)*.2
-  newsRail.style.transform='translate3d(0,'+y+'px,0)'
- })
- function release(e){
-  if(!swipe||e.pointerId!==swipe.id)return
-  const drag=swipe
-  swipe=null
-  if(!drag.drag){syncNewsTimer();return}
-  newsRail.classList.remove('dragging')
+ // The window is fixed; the rail underneath it moves. Touch events are handled
+ // explicitly for Safari; desktop mouse/pen still use pointer events.
+ const newsWindow=$('#newsWindow')
+ let clickBlockTimer
+ function blockClick(){
   blockNewsClick=true
-  const dy=e.clientY-drag.start
-  const flick=Math.abs(dy)>22&&Math.abs(dy)/(e.timeStamp-drag.t+1)>.35
-  const step=e.type==='pointerup'&&(flick||Math.abs(dy)>drag.height*.2)?-Math.sign(dy):0
-  showNews(Math.min(headlines.length-1,Math.max(0,newsIndex+step)),'gesture')
+  clearTimeout(clickBlockTimer)
+  clickBlockTimer=setTimeout(()=>{blockNewsClick=false},650)
  }
- window.addEventListener('pointerup',release)
- window.addEventListener('pointercancel',release)
- newsRail.addEventListener('lostpointercapture',release)
- newsRail.addEventListener('click',e=>{
-  if(blockNewsClick&&e.detail&&!e.target.closest('#sincNews')){e.preventDefault();e.stopPropagation();blockNewsClick=false}
+ function currentNewsOffset(h){
+  const transform=getComputedStyle(newsRail).transform
+  try{return transform==='none'?-newsIndex*h:new DOMMatrixReadOnly(transform).m42}catch{return -newsIndex*h}
+ }
+ function beginSwipe(kind,id,x,y,t){
+  if(swipe||headlines.length<2||staged||intro.hidden||intro.inert||!intro.classList.contains('ready'))return false
+  if(wheelTrack)showNews(Math.round(wheelTrack.position),'gesture')
+  const h=newsRail.getBoundingClientRect().height
+  if(!h)return false
+  clearTimeout(clickBlockTimer);blockNewsClick=false
+  stopNewsTimer()
+  swipe={kind,id,start:y,x,t,drag:false,moved:false,height:h,origin:newsIndex,offset:currentNewsOffset(h)}
+  // Freeze the current animation at the exact position where the finger landed.
+  newsRail.classList.add('tracking')
+  newsRail.style.transform='translate3d(0,'+swipe.offset+'px,0)'
+  return true
+ }
+ function moveSwipe(kind,id,x,y){
+  if(!swipe||swipe.kind!==kind||swipe.id!==id)return false
+  const dy=y-swipe.start,dx=x-swipe.x
+  if(Math.hypot(dx,dy)>8)swipe.moved=true
+  if(!swipe.drag){
+   if(Math.abs(dy)<5||Math.abs(dy)<Math.abs(dx))return false
+   swipe.drag=true
+   if(kind==='pointer'){try{newsWindow.setPointerCapture(id)}catch{}}
+   newsRail.classList.add('dragging')
+  }
+  const h=swipe.height,edge=-(headlines.length-1)*h
+  const low=-Math.min(headlines.length-1,swipe.origin+1)*h,high=-Math.max(0,swipe.origin-1)*h
+  let py=Math.max(low,Math.min(high,swipe.offset+Math.max(-h,Math.min(h,dy))))
+  if(swipe.origin===0&&swipe.offset+dy>0)py=Math.min(h*.15,(swipe.offset+dy)*.2)
+  if(swipe.origin===headlines.length-1&&swipe.offset+dy<edge)py=edge+Math.max(-h*.15,(swipe.offset+dy-edge)*.2)
+  newsRail.style.transform='translate3d(0,'+py+'px,0)'
+  return true
+ }
+ function endSwipe(kind,id,y,t,commit){
+  if(!swipe||swipe.kind!==kind||swipe.id!==id)return false
+  const drag=swipe;swipe=null
+  newsRail.classList.remove('dragging')
+  if(!drag.drag){
+   newsRail.classList.remove('tracking')
+   newsRail.style.transform='translate3d(0,'+(-100*drag.origin)+'%,0)'
+   if(drag.moved)blockClick()
+   syncNewsTimer()
+   return drag.moved
+  }
+  blockClick()
+  const dy=y-drag.start
+  const flick=Math.abs(dy)>22&&Math.abs(dy)/Math.max(1,t-drag.t)>.35
+  const step=commit&&(flick||Math.abs(dy)>drag.height*.2)?-Math.sign(dy):0
+  showNews(Math.min(headlines.length-1,Math.max(0,drag.origin+step)),'gesture')
+  return true
+ }
+ function touchById(list,id){return Array.from(list).find(t=>t.identifier===id)}
+ intro.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1){
+   if(swipe?.kind==='touch')endSwipe('touch',swipe.id,swipe.start,e.timeStamp,false)
+   return
+  }
+  const target=e.target
+  if(target.closest('button,select,label,a:not(.newsHeadline)'))return
+  // Also accept swipes on empty space when the presentation fits the screen.
+  if(!target.closest('#newsWindow')&&intro.scrollHeight>intro.clientHeight+3)return
+  const t=e.touches[0]
+  beginSwipe('touch',t.identifier,t.clientX,t.clientY,e.timeStamp)
+ },{passive:true,capture:true})
+ intro.addEventListener('touchmove',e=>{
+  if(swipe?.kind!=='touch')return
+  const t=touchById(e.touches,swipe.id)
+  if(t&&moveSwipe('touch',t.identifier,t.clientX,t.clientY)&&e.cancelable)e.preventDefault()
+ },{passive:false,capture:true})
+ const releaseTouch=(e,commit)=>{
+  if(swipe?.kind!=='touch')return
+  const t=touchById(e.changedTouches,swipe.id)
+  if(t&&endSwipe('touch',t.identifier,t.clientY,e.timeStamp,commit)&&e.cancelable)e.preventDefault()
+ }
+ intro.addEventListener('touchend',e=>releaseTouch(e,true),{passive:false,capture:true})
+ intro.addEventListener('touchcancel',e=>releaseTouch(e,false),{passive:false,capture:true})
+ newsWindow.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'||!e.isPrimary||e.button!==0)return
+  beginSwipe('pointer',e.pointerId,e.clientX,e.clientY,e.timeStamp)
+ })
+ window.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='touch'&&moveSwipe('pointer',e.pointerId,e.clientX,e.clientY)&&e.cancelable)e.preventDefault()
+ },{passive:false})
+ const releasePointer=(e,commit)=>{if(e.pointerType!=='touch')endSwipe('pointer',e.pointerId,e.clientY,e.timeStamp,commit)}
+ window.addEventListener('pointerup',e=>releasePointer(e,true))
+ window.addEventListener('pointercancel',e=>releasePointer(e,false))
+ newsWindow.addEventListener('lostpointercapture',e=>releasePointer(e,false))
+ newsWindow.addEventListener('click',e=>{
+  if(blockNewsClick){e.preventDefault();e.stopPropagation();blockNewsClick=false;clearTimeout(clickBlockTimer)}
  },true)
  newsRail.addEventListener('focusout',()=>{if(pausedByKey){pausedByKey=false;syncNewsTimer()}})
  newsRail.addEventListener('keydown',e=>{
+  blockNewsClick=false;clearTimeout(clickBlockTimer)
   if(!headlines.length||e.target.closest('#sincNews'))return
   if(e.key===' '){e.preventDefault();pausedByKey=!pausedByKey;syncNewsTimer()}
   if(e.key==='ArrowUp'||e.key==='ArrowDown'){
