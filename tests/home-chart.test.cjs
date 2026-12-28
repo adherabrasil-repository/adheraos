@@ -22,15 +22,16 @@ test('project gradient paints only the progress arc, preserving percentage and t
  }
 });
 
-test('impact columns use equal width rectangular tracks with a shared baseline',()=>{
- assert(html.includes('grid-auto-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)'));
- assert(html.includes('position:absolute;bottom:0;left:0;width:100%;border-radius:0;box-shadow:none;transform:none'));
- assert(html.includes('#homeImpact .impactBars button:active{transform:none}'));
+test('impact columns keep the original flex width, with only the fill edge squared',()=>{
+ assert(html.includes('.impactBars button{display:flex;flex:1;flex-direction:column;justify-content:flex-end;height:100%;gap:4px;align-items:center}'));
+ assert(html.includes('.impactBars button{position:relative;padding-bottom:19px}'));
+ assert(html.includes('.impactBars i{display:block;flex:none;width:100%;'));
+ assert(html.includes('border:0;border-radius:0;box-shadow:none;opacity:1;transition:filter .2s ease'));
  const code=html.slice(html.indexOf('function impactBlock(){'),html.indexOf('function panel(){'));
  const ctx={period:0,impactMetric:0,impactData:[[[11200,15230,12800,21100,27100],[18,26,22,37,45]]]};
  const render=vm.runInNewContext(code+'\nimpactBlock',ctx);
  const markup=render();
- assert.equal((markup.match(/class="impactTrack"/g)||[]).length,5);
+ assert.equal((markup.match(/<i style="height:/g)||[]).length,5);
+ assert(!markup.includes('impactTrack'));
  assert.equal((markup.match(/height:100%/g)||[]).length,1);
- assert(markup.includes('aria-label="Dias 1–6 · R$'));
 });

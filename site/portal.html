@@ -925,18 +925,14 @@ body.sub #modal:has(.accountInfo){background:#191d29;border:0;width:min(430px,92
 .impactNums button[aria-pressed=true]{opacity:1;border-color:white}
 .impactNums b,.homeCounts b{font-weight:500;font-size:clamp(20px,1.7vw,28px);letter-spacing:-.04em}
 .impactBars{height:62px;gap:6px;margin:0 0 7px}
-#homeImpact .impactBars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch}
-#homeImpact .impactBars button{display:grid;grid-template-rows:minmax(0,1fr) 15px;gap:4px;align-items:stretch;justify-items:stretch;min-width:0;min-height:0;height:100%;padding:0;border:0;border-radius:0;background:none;transform:none;box-shadow:none}
-#homeImpact .impactBars button:active{transform:none}
-#homeImpact .impactTrack{display:block;position:relative;width:100%;height:100%;min-height:0;overflow:hidden;border-radius:0}
-#homeImpact .impactBars button small{position:static;display:block;text-align:center;line-height:15px;overflow:hidden;text-overflow:ellipsis}
-.impactBars i{display:block;position:absolute;bottom:0;left:0;width:100%;border-radius:0;box-shadow:none;transform:none}
+.impactBars button{display:flex;flex:1;flex-direction:column;justify-content:flex-end;height:100%;gap:4px;align-items:center}
+.impactBars button{position:relative;padding-bottom:19px}.impactBars button small{position:absolute;bottom:0}.impactBars i{display:block;flex:none;width:100%;background:linear-gradient(#ffffffdf,#ffffff30);border-top:1px solid white;opacity:.8}
 /* Home chart accents follow the selected panel theme. Use brighter shades of
    its palette so small indicators remain legible against the same background. */
 #view[data-page=panel]{--home-chart-start:#7b3ec0;--home-chart-mid:#5e43d9;--home-chart-end:#3977ff}
 body[data-theme=blue] #view[data-page=panel]{--home-chart-start:#4358b6;--home-chart-mid:#657de1;--home-chart-end:#a2a9eb}
 body[data-theme=peach] #view[data-page=panel]{--home-chart-start:#657894;--home-chart-mid:#b394ad;--home-chart-end:#efb493}
-#homeImpact .impactBars i{background:linear-gradient(to top,var(--home-chart-start) 0%,var(--home-chart-mid) 53%,var(--home-chart-end) 100%);border:0;border-radius:0;box-shadow:none;clip-path:none;opacity:1;transition:filter .2s ease}
+#homeImpact .impactBars i{background:linear-gradient(to top,var(--home-chart-start) 0%,var(--home-chart-mid) 53%,var(--home-chart-end) 100%);border:0;border-radius:0;box-shadow:none;opacity:1;transition:filter .2s ease}
 #homeImpact .impactBars button:is(:hover,:focus-visible) i{filter:brightness(1.14)}
 #projectFocus .dial strong{color:#fff}
 #projectFocus .dial .homeChartStart{stop-color:var(--home-chart-start)}
@@ -1681,7 +1677,7 @@ function impactBlock(){
  const label=i=>period===0?'Dias '+(6*i+1)+'–'+(6*i+6): (i+1)+'º '+(period===1?'mês':'trimestre')
  return `<div class="homeTools"><small>Demonstração</small><div class="homeTabs">${['30 dias','Trimestre','Ano'].map((t,i)=>`<button aria-pressed="${i===period}" data-do="impactTime:${i}">${t}</button>`).join('')}</div></div>
  <button class="impactPick" data-do="impactMetric:${1-impactMetric}" aria-label="Alternar para ${impactMetric?'economia':'horas poupadas'}"><span>${impactMetric?'Horas poupadas':'Economia'} ⇄</span><b>${fmt(values.reduce((a,b)=>a+b,0))}</b></button>
- <div class="impactBars">${values.map((v,i)=>`<button data-do="impactInfo:${i}" aria-label="${label(i)} · ${fmt(v)}" title="${label(i)} · ${fmt(v)}"><span class="impactTrack" aria-hidden="true"><i style="height:${v/Math.max(...values)*100}%"></i></span><small>${period===0?(i*6+1)+'–'+(i*6+6):label(i)}</small></button>`).join('')}</div>
+ <div class="impactBars">${values.map((v,i)=>`<button data-do="impactInfo:${i}" aria-label="${label(i)} · ${fmt(v)}" title="${label(i)} · ${fmt(v)}"><i style="height:${v/Math.max(...values)*100}%"></i><small>${period===0?(i*6+1)+'–'+(i*6+6):label(i)}</small></button>`).join('')}</div>
 `
 }
 function panel(){
