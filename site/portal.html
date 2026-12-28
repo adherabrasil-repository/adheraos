@@ -958,6 +958,69 @@ body.sub #modal:has(.accountInfo){background:#191d29;border:0;width:min(430px,92
  #view[data-page=panel] .homeLinks button{font-size:12px;padding-inline:7px;gap:4px}
 }
 @media(max-width:1100px){.homeLinks{gap:4px}.homeLinks svg{display:none}}
+/* Evolução de competências do ÆON */
+.evBody{color:#fff;font-size:14px;text-align:left;padding:12px 16px;box-sizing:border-box}
+.evHeader{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:11px}
+.evHeader h1{font-size:29px;font-weight:500;letter-spacing:-.035em;margin:0 0 6px}
+.evHeader p{font-size:14px;margin:0;color:#eef3ff}
+.evSummary{display:flex;align-items:center;justify-content:flex-end;gap:20px}
+.evSummary>div{display:grid;gap:2px;text-align:left}
+.evSummary b{font-weight:500;font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums}
+.evSummary small,.evFamilyHead small,.evName small,.evLevel small{font-size:12px;color:#e7ecff}
+.evSummary button{width:30px;height:30px;border:1px solid #ffffff70;border-radius:50%}
+.evStatus{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;margin:0 0 14px;padding:8px 0;border-top:1px solid #ffffff50;border-bottom:1px solid #ffffff40}
+.evStatus span{display:flex;align-items:center;gap:8px}
+.evStatus i{width:7px;height:7px;display:inline-block;border:1px solid #fff9;border-radius:50%;flex:none}
+.evStatus button{font-size:12px;gap:4px;white-space:nowrap;padding:3px 6px}
+.evStatus button:hover{background:#fff2}
+.evFamilies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.evFamily{border:1px solid #ffffff62;background:#1024483c;padding:11px;min-width:0}
+.evFamilyHead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 2px 9px}
+.evFamilyHead h3,.evCompetencies h3{font-size:16px;font-weight:550;margin:0 0 2px}
+.evFamilyHead>span{font-size:15px;color:#fff;font-variant-numeric:tabular-nums}
+.evRows{display:grid;gap:1px}
+.evAgent{width:100%;display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:10px;padding:5px 5px;border:0;border-top:1px solid #ffffff24;border-radius:0;background:transparent;color:#fff;min-height:39px}
+.evMark{display:grid;place-items:center;width:24px;flex:none;opacity:.85}
+.evName{display:grid;gap:1px;flex:1;min-width:0;line-height:1.12}
+.evName strong{font-size:14px;font-weight:550;white-space:nowrap}
+.evName small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evLevel{display:flex;align-items:center;gap:6px;justify-content:flex-end;flex:none}
+.evLevel b{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
+.evLevel small{font-size:10px;font-weight:400}
+.evAgent:is(:hover,:focus-visible),.evCompGrid button:is(:hover,:focus-visible){background:#fff2;outline:1px solid #ffffffa0;outline-offset:-1px}
+.evCompetencies{margin-top:14px}
+.evCompetencies h3{margin-bottom:8px}
+.evCompGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.evCompGrid button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:8px;padding:12px;background:#142b4c3d;border:1px solid #ffffff62;border-radius:0;color:#fff;min-height:70px}
+.evCompGrid button span{display:flex;align-items:center;gap:6px;font-size:12px}
+.evCompGrid strong{font-size:15px;font-weight:500;line-height:1.18}
+.evDetailTop{display:flex;align-items:center;gap:12px;margin:5px 0 16px}
+.evDetailTop h3{margin:0}
+.evDetailTop small{display:block}
+.evDetailTop .evLevel{margin-left:auto}
+.evDetailNote{border-top:1px solid #ffffff40;padding-top:12px;font-size:13px}
+.evConnection{display:grid;gap:7px;margin:14px 0}
+.evConnection>div{padding:11px;border:1px solid #ffffff40;display:grid;gap:4px;background:#ffffff09}
+.evConnection small{font-size:13px;line-height:1.4}
+#modal:has(.evDetail){background:linear-gradient(145deg,#172443,#283658);color:#fff;border-color:#ffffff69}
+.evMobile{padding:8px 0 10px}
+.evMobile .evHeader{display:grid;gap:10px}
+.evMobile .evHeader h1{font-size:23px}
+.evMobile .evHeader p{font-size:12px}
+.evMobile .evSummary{justify-content:flex-start;gap:22px}
+.evMobile .evSummary b{font-size:24px}
+.evMobile .evStatus{flex-wrap:wrap;font-size:11px;gap:5px;margin-bottom:10px}
+.evMobile .evStatus button{padding:3px 0}
+.evTabs{display:flex;gap:4px;margin-bottom:9px;flex-wrap:wrap}
+.evTabs button{border-radius:999px;font-size:11px;padding:7px 8px;border:1px solid transparent}
+.evTabs button[aria-pressed=true]{background:var(--os-action);border-color:#fff7}
+.evMobile .evFamilies{grid-template-columns:1fr;gap:0}
+.evMobile .evAgent{min-height:42px}
+.evMobile .evCompGrid{grid-template-columns:1fr 1fr;gap:8px}
+.evMobile .evCompGrid button{padding:9px;min-height:86px}
+.evMobile .evCompGrid strong{font-size:14px}
+.evMobile .evCompetencies{margin-top:7px}
+@media(max-width:515px){body:not(.sub) #nnNav button{padding-inline:7px}}
 </style>
 </head>
 <body>
@@ -1309,6 +1372,49 @@ function flowDraw(center){
  if(center)centerCamera();else paintCamera()
 }
 let computeMap=false,computeClient=0
+let evolutionMap=false,evolutionGroup=0
+const evolutionFamilies=[{"title":"Fundamentais","desc":"Infraestrutura e coordenação","items":[["ÆON","Assistente central","Orbit","Entende a necessidade do cliente e consolida evidências e recomendações.","Qualidade da resposta final, rastreabilidade e satisfação em tarefas validadas."],["ÆON Core","Modelos de linguagem","Box","Executa a inferência com modelos locais ou APIs autorizadas e seleciona a capacidade apropriada para cada tarefa.","Precisão, latência e custo por tarefa."],["ÆON Memory","Engenharia do conhecimento","Database","Organiza, recupera e relaciona conhecimento com fontes e permissões.","Cobertura, relevância e precisão da recuperação."],["ÆON Orchestrator","Coordenação","Network","Planeja investigações, distribui tarefas, aplica políticas e reúne os resultados.","Taxa de execução correta e respeito às permissões."],["ÆON Compute","Recursos computacionais","Cpu","Distribui processamento, memória e armazenamento, acompanhando custo e disponibilidade.","Custo por operação, latência e uso dos recursos."],["ÆON Lab","Pesquisa e treinamento","FlaskConical","Experimenta métodos, prepara dados autorizados e compara versões por avaliações.","Melhoria comprovada frente ao modelo anterior e ausência de regressões críticas."],["ÆON Vault","Armazenamento protegido","Lock","Preserva documentos, versões, backups e registros com controle de acesso.","Integridade, recuperação de backups e isolamento de dados."],["ÆON Agents","Administração de agentes","Layers","Mantém o catálogo de agentes, instruções, ferramentas e seus limites.","Confiabilidade do trabalho dos agentes e coordenação entre eles."]]},{"title":"Funcionais","desc":"Problemas das áreas da empresa","items":[["ÆON Strategy","Estratégia executiva","Target","Analisa cenários, prioridades, riscos e retorno de decisões.","Qualidade de recomendações em cenários avaliados."],["ÆON Finance","Gestão financeira","ChartNoAxesColumn","Analisa custos, margens, fluxo de caixa e viabilidade.","Exatidão de cálculos e estimativas verificadas."],["ÆON Operations","Engenharia de operações","Factory","Identifica gargalos, desperdícios e oportunidades de produtividade.","Redução de perdas ou melhoria operacional validada."],["ÆON Marketing","Inteligência de mercado","Megaphone","Avalia campanhas, posicionamento e comportamento de mercado.","Qualidade da análise e resultados medidos em campanhas."],["ÆON Sales","Operações comerciais","BriefcaseBusiness","Analisa propostas, funil de vendas e oportunidades.","Precisão das análises e impacto comercial medido."],["ÆON Tax","Inteligência tributária","FileText","Organiza informações fiscais, simula cenários e subsidia profissionais responsáveis pela revisão.","Exatidão perante fontes oficiais e validação especializada."],["ÆON Legal","Inteligência jurídica","Scale","Auxilia a análise de documentos, cláusulas e obrigações com revisão profissional.","Rastreabilidade, precisão documental e revisão humana."],["ÆON Code","Engenharia de software","CodeXml","Apoia desenvolvimento, integração, diagnóstico e testes de software.","Testes aprovados, segurança e qualidade das entregas."],["ÆON Research","Pesquisa","Search","Localiza estudos, compara fontes e documenta lacunas de conhecimento.","Qualidade e rastreabilidade das fontes."],["ÆON Maintenance","Manutenção","Wrench","Relaciona ordens de serviço, disponibilidade e condições de equipamentos.","Qualidade do diagnóstico e redução de paradas verificadas."],["ÆON Vision","Análise visual","ScanEye","Interpreta imagens autorizadas e sinaliza itens para revisão.","Precisão em conjuntos de imagens de referência."]]},{"title":"Setoriais","desc":"Conhecimento e soluções por setor","items":[["ÆON Mining","Mineração e geologia","Mountain","Analisa produção, características minerais, disponibilidade de ativos e eficiência de processos.","Melhoria validada em produção, custo e segurança."],["ÆON Energy","Energia e distribuição","Zap","Analisa consumo, perdas, geração e eficiência energética.","Precisão de análise e economia energética medida."],["ÆON Agriculture","Agricultura e produção rural","Sprout","Analisa produtividade, insumos e condições de produção.","Qualidade das previsões e ganhos agronômicos verificados."],["ÆON Industry","Processos industriais","Factory","Analisa qualidade, capacidade produtiva, desperdícios e utilização dos equipamentos.","Melhoria de produtividade e redução de defeitos medidas."],["ÆON Logistics","Logística e transporte","Truck","Analisa distribuição, estoque, prazos e custos de transporte.","Melhoria de prazo, custo e nível de serviço."],["ÆON Construction","Engenharia e construção","HardHat","Acompanha planejamento, custos, documentação e qualidade de obras.","Precisão das estimativas e avanço verificado."],["ÆON Aerospace","Tecnologia aeroespacial","Plane","Apoia pesquisa, gestão de ativos, documentação e operações civis.","Confiabilidade das análises e revisão técnica."],["ÆON Healthcare","Operações de saúde","HeartPulse","Apoia gestão administrativa, capacidade operacional e qualidade documental, com revisão de profissionais.","Melhoria operacional comprovada e proteção dos dados."],["ÆON Military","Setor militar e defesa","Shield","Apoia pesquisa institucional, conformidade, logística não operacional, manutenção administrativa e gestão de recursos sob supervisão humana.","Rastreabilidade, confiabilidade documental e conformidade verificadas."]]}]
+const evolutionCompetencies=[["Engenharia computacional","Otimizar custos","Gerenciar infraestrutura, capacidade, latência e custo por operação.","Cpu","Custo por tarefa validada; disponibilidade; tempo de processamento."],["Engenharia do conhecimento","Ampliar a inteligência","Construir conhecimento verificável, conectado e recuperável.","Database","Cobertura das fontes; qualidade, atualidade e precisão da recuperação."],["Engenharia de IA","Resolver problemas","Melhorar a eficácia das soluções, comparando resultados antes e depois.","Orbit","Taxa de resolução, precisão, impacto comprovado e segurança."],["Engenharia especializada","Resolver problemas setoriais","Adaptar métodos, ferramentas e avaliações às operações de cada setor.","Target","Desempenho em problemas inéditos do setor e validação com especialistas."]]
+const maturityCatalog=evolutionFamilies.flatMap(g=>g.items.map(a=>({name:a[0],role:a[1],icon:a[2],description:a[3],evaluation:a[4],family:g.title,level:0})))
+function evolutionMarkup(){
+ return '<div class="mapport"><div class="map evolutionCanvas"></div></div>'
+}
+function evolutionLayout(center){
+ const canvas=view.querySelector('.evolutionCanvas'),w=view.clientWidth,h=view.clientHeight
+ if(!canvas||!w||!h)return
+ const mobile=w<860
+ canvasWidth=mobile?Math.min(470,Math.max(286,w-24)):1260
+ canvas.style.cssText='width:'+canvasWidth+'px;height:auto;display:block;padding:0;margin:0;max-width:none'
+ const groupTabs=['Fundamentais','Funcionais','Setoriais','Competências'].map((n,i)=>'<button data-do="evgroup:'+i+'" aria-pressed="'+(evolutionGroup===i)+'">'+n+'</button>').join('')
+ const familyCards=evolutionFamilies.map((g,i)=>{
+  if(mobile&&evolutionGroup!==i)return ''
+  const entries=maturityCatalog.map((a,j)=>({...a,index:j})).filter(a=>a.family===g.title)
+  return '<section class="evFamily"><div class="evFamilyHead"><div><h3>'+g.title+'</h3><small>'+g.desc+'</small></div><span>'+entries.length+'</span></div><div class="evRows">'+entries.map(a=>'<button class="evAgent" data-do="evdetail:'+a.index+'" aria-label="'+a.name+' · Nível '+a.level+' · Ver detalhes"><span class="evMark">'+ic(a.icon,17)+'</span><span class="evName"><strong>'+a.name+'</strong><small>'+a.role+'</small></span><span class="evLevel"><small>Nível</small><b>'+String(a.level).padStart(2,'0')+'</b></span></button>').join('')+'</div></section>'
+ }).join('')
+ const comps=(!mobile||evolutionGroup===3)?'<section class="evCompetencies"><h3>Competências da Adhera</h3><div class="evCompGrid">'+evolutionCompetencies.map((a,i)=>'<button data-do="evcompetency:'+i+'"><span>'+ic(a[3],18)+a[0]+'</span><strong>'+a[1]+'</strong></button>').join('')+'</div></section>':''
+ canvas.innerHTML='<div class="evBody '+(mobile?'evMobile':'')+'"><div class="evHeader"><div><h1>Evolução das inteligências</h1><p>Competência medida pela capacidade de resolver problemas.</p></div><div class="evSummary"><div><b>'+maturityCatalog.length+'</b><small>Inteligências</small></div><div><b>'+maturityCatalog.filter(a=>a.level>0).length+'</b><small>Validadas</small></div><button data-do="evmethod" aria-label="Como os níveis são definidos">'+ic('CircleHelp',18)+'</button></div></div><div class="evStatus"><span><i></i> Nível 0 · Avaliação pendente em todas as funções</span><button data-do="evcompany">Vínculo com empresas '+ic('ArrowUpRight',14)+'</button></div>'+(mobile?'<div class="evTabs" role="group" aria-label="Famílias de inteligências">'+groupTabs+'</div>':'')+'<div class="evFamilies">'+familyCards+'</div>'+comps+'</div>'
+ canvasHeight=canvas.offsetHeight
+ canvas.style.height=canvasHeight+'px'
+ baseScale=mobile?Math.min(1,(w-12)/canvasWidth):Math.min(1.2,(w-20)/canvasWidth,(h-12)/canvasHeight)
+ if(!Number.isFinite(baseScale)||baseScale<=0)baseScale=1
+ initialY=mobile?Math.max(0,(canvasHeight*baseScale-h)/2):0
+ if(center)centerCamera();else paintCamera()
+}
+function evolutionDetails(i){
+ const a=maturityCatalog[i];if(!a)return
+ show(a.name,'<div class="evDetail"><div class="evDetailTop"><span>'+ic(a.icon,24)+'</span><div><h3>'+a.role+'</h3><small>'+a.family+'</small></div><div class="evLevel"><small>Nível</small><b>'+String(a.level).padStart(2,'0')+'</b></div></div><p>'+a.description+'</p><h4>Como medir a competência</h4><p>'+a.evaluation+'</p><h4>Estado atual</h4><p>Avaliação pendente. Nenhum treinamento ou benchmark aprovado foi registrado para esta função.</p><p class="evDetailNote">O primeiro nível só será atribuído após evidências verificadas pelo ÆON Lab.</p></div>')
+}
+function evolutionCompetency(i){
+ const a=evolutionCompetencies[i];if(!a)return
+ show(a[0],'<div class="evDetail"><div class="evDetailTop"><span>'+ic(a[3],24)+'</span><h3>'+a[1]+'</h3></div><p>'+a[2]+'</p><h4>Como medir</h4><p>'+a[4]+'</p><p class="evDetailNote">Indicadores propostos. Nenhum resultado foi medido neste painel inicial.</p></div>')
+}
+function evolutionMethod(){
+ show('Níveis de competência','<div class="evDetail"><div class="evDetailTop"><div class="evLevel"><small>Nível</small><b>00</b></div><p>Sem avaliação aprovada.</p></div><p>O nível representa competência comprovada em tarefas reais ou casos de teste representativos.</p><h4>Como especializamos uma inteligência</h4><p>Modelo base → conhecimento autorizado (Memory e RAG) → ferramentas e agentes especializados → ajustes permitidos do modelo → avaliação → nova versão validada.</p><h4>Primeiro avanço</h4><p>O ÆON Lab define casos de referência, metas e critérios por especialidade. Após testes com dados autorizados e validação técnica, uma versão poderá receber o nível 1.</p><h4>Evolução contínua</h4><p>Os níveis seguintes dependem de melhorias verificadas, custo, confiabilidade, segurança e resultados operacionais. Uma regressão pode reduzir o nível.</p><small>Este catálogo não está conectado a um sistema de treinamento ou medição real.</small></div>')
+}
+function evolutionCompany(){
+ show('Vínculo com empresas','<div class="evDetail"><p>Arquitetura proposta de personalização por empresa.</p><div class="evConnection"><div><strong>01 · Perfil da empresa</strong><small>Setor, unidades, objetivos, indicadores e módulos contratados.</small></div><div><strong>02 · ÆON Orchestrator</strong><small>Verifica usuário, permissões e especialidades habilitadas.</small></div><div><strong>03 · ÆON Memory + Vault</strong><small>Recupera somente fontes autorizadas daquele cliente.</small></div><div><strong>04 · ÆON Core + especialistas</strong><small>Executam a investigação com ferramentas adequadas ao setor.</small></div><div><strong>05 · Validação e solução</strong><small>Entrega evidências e recomendações. Resultados confirmados podem alimentar a memória privada.</small></div></div><h4>Exemplo · Mineradora</h4><p>Mining, Energy, Operations, Maintenance, Finance e Tax podem trabalhar em conjunto, conforme o contrato e as permissões. As especialidades são compartilháveis, mantendo os dados de cada empresa isolados.</p></div>')
+}
+
 const computeNames=['Serra Mineral','Aurora Energia','Vértice Tech','Adhera']
 const computeSpecs=[['CPU',72,'núcleos'],['GPU',100,'%'],['RAM',496,'GB'],['VRAM',252,'GB'],['SSD',160,'TB']]
 const computeBase=[[20,30,120,80,80],[12,20,80,48,40],[8,15,48,32,20],[24,25,184,76,10]]
@@ -1360,6 +1466,7 @@ function computeLayout(center){
  if(center)centerCamera();else paintCamera()
 }
 function mapMarkup(){
+ if(evolutionMap)return evolutionMarkup()
  if(computeMap)return '<div class="mapport"><div class="map computeCanvas"></div></div>'
  if(flowLab)return '<div class="mapport"><div class="map flowCanvas"></div></div>'
  if(architecture)return archMarkup()
@@ -1374,6 +1481,7 @@ function mapMarkup(){
 }
 function drawMap(center=false){
  if(!$('.map'))return
+ if(evolutionMap)return evolutionLayout(center)
  if(computeMap)return computeLayout(center)
  if(flowLab)return flowDraw(center)
  if(architecture)return drawArchitecture(center)
@@ -1852,7 +1960,7 @@ function navigate(n,update=true){
 }
 function render(){
  setAppearance()
- $('#nnNav').innerHTML=page==='map'?'<button data-do="network:0" aria-pressed="'+(!neural&&!architecture&&!flowLab&&!computeMap)+'">Organograma</button><button data-do="network:1" aria-pressed="'+neural+'">Rede neural</button><button data-do="network:2" aria-pressed="'+architecture+'">Arquitetura</button><button data-do="network:3" aria-pressed="'+flowLab+'">Laboratório</button><button data-do="network:4" aria-pressed="'+computeMap+'">ÆON Compute</button>':''
+ $('#nnNav').innerHTML=page==='map'?'<button data-do="network:0" aria-pressed="'+(!neural&&!architecture&&!flowLab&&!computeMap&&!evolutionMap)+'">Organograma</button><button data-do="network:1" aria-pressed="'+neural+'">Rede neural</button><button data-do="network:2" aria-pressed="'+architecture+'">Arquitetura</button><button data-do="network:3" aria-pressed="'+flowLab+'">Laboratório</button><button data-do="network:4" aria-pressed="'+computeMap+'">ÆON Compute</button><button data-do="network:5" aria-pressed="'+evolutionMap+'">Evolução</button>':''
  if(page==='map'){
   const tabs=$('#nnNav'),activeTab=tabs.querySelector('[aria-pressed=true]')
   tabs.scrollLeft=activeTab.offsetLeft-(tabs.clientWidth-activeTab.offsetWidth)/2
@@ -1876,7 +1984,7 @@ function render(){
  $('#dock').innerHTML=page==='map'?`<div class="pills panelSwitch">${switcher}</div>
  ${composer()}
  <div class="panelCamera glass">
- <button ${neural||architecture||flowLab||computeMap?'hidden':''} class="icon" title="Onde opera" data-do="hardware" aria-label="Onde opera" aria-pressed="${showHardware}">${ic('Server',16)}</button>${toolbar}</div>`:`<div class="pills panelSwitch">${switcher}</div>
+ <button ${neural||architecture||flowLab||computeMap||evolutionMap?'hidden':''} class="icon" title="Onde opera" data-do="hardware" aria-label="Onde opera" aria-pressed="${showHardware}">${ic('Server',16)}</button>${toolbar}</div>`:`<div class="pills panelSwitch">${switcher}</div>
  ${composer()}
  <div class="panelCamera glass">${iconButton('Ajuda','help','CircleHelp','icon')}${toolbar}</div>`
  applySelectionLight($('#top'));applySelectionLight($('#dock'))
@@ -1970,7 +2078,12 @@ function act(cmd){
  case 'flstep':case 'flnext':case 'flback':flowPause();flowStep=Math.max(0,Math.min(flowNodes().length-1,a==='flstep'?i:flowStep+(a==='flnext'?1:-1)));flowUpdate();break
  case 'cpclient':computeClient=i;computeLayout(false);break
  case 'cpreset':case 'cpequal':computeAlloc=computeBase.map(row=>a==='cpreset'?row.slice():computeSpecs.map(s=>s[1]/4));computeLayout(false);break
- case 'network':computeMap=i===4;flowPause();setupView=true;flowLab=i===3;architecture=i===2;neural=i===1;render();break
+ case 'evgroup':if(i>=0&&i<4){evolutionGroup=i;evolutionLayout(true);view.querySelector('[data-do="evgroup:'+i+'"]')?.focus({preventScroll:true})}break
+ case 'evdetail':evolutionDetails(i);break
+ case 'evcompetency':evolutionCompetency(i);break
+ case 'evmethod':evolutionMethod();break
+ case 'evcompany':evolutionCompany();break
+ case 'network':evolutionMap=i===5;computeMap=i===4;flowPause();setupView=true;flowLab=i===3;architecture=i===2;neural=i===1;render();break
  case 'nnmotion':{
   nnStill=!nnStill
   const canvas=view.querySelector('.neuralCanvas')
