@@ -1,16 +1,33 @@
 (() => {
 "use strict";
 const mq=matchMedia("(max-width: 767px)");
-let open=false,group="panel",activeGroup="panel",previousFocus=null,lastSwipe=null;
+let open=false,activeGroup="panel",previousFocus=null,lastSwipe=null;
+const expanded=new Set(["panel-root"]);
 const $=s=>document.querySelector(s);
-function groupSelect(g){group=g;$("#mobileDrawer").querySelectorAll("[data-mobile-group]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mobileGroup===g)));$("#mobileDrawer").querySelectorAll("[data-mobile-pagegroup]").forEach(p=>p.hidden=p.dataset.mobilePagegroup!==g)}
+function syncTree(){
+ const drawer=$("#mobileDrawer");
+ drawer.querySelectorAll("[data-mobile-branch]").forEach(branch=>{
+  const id=branch.dataset.mobileBranch,show=expanded.has(id);
+  const toggle=branch.querySelector(":scope > .mobileTreeRow > [data-mobile-expand]"),children=branch.querySelector(":scope > .mobileTreeChildren");
+  toggle.setAttribute("aria-expanded",String(show));
+  toggle.setAttribute("aria-label",(show?"Recolher ":"Expandir ")+branch.querySelector(":scope > .mobileTreeRow .mobileTreeLink span").textContent);
+  children.hidden=!show;
+  branch.classList.toggle("expanded",show)
+ })
+}
+function revealActive(){
+ expanded.add(activeGroup+"-root");
+ const current=$("#mobileDrawer .mobileExplorer [aria-current=page]");
+ for(let parent=current?.parentElement?.closest("[data-mobile-branch]");parent;parent=parent.parentElement.closest("[data-mobile-branch]"))expanded.add(parent.dataset.mobileBranch);
+ syncTree()
+}
 function setOpen(next,restoreFocus=true){
  const desktop=$("#desktop"),drawer=$("#mobileDrawer"),bar=$("#mobileBar"),scrim=$("#mobileScrim"),edge=$("#mobileEdge");
  if(!drawer||!bar||!scrim||!edge)return;
  if(next&&(!mq.matches||desktop.hidden||desktop.inert||$("#modal")?.open))return;
  if(open===next)return;
  open=next;
- if(next){previousFocus=document.activeElement;groupSelect(activeGroup)}
+ if(next){previousFocus=document.activeElement;revealActive()}
  desktop.classList.toggle("mobileNavOpen",next);
  drawer.inert=!next;drawer.setAttribute("aria-hidden",String(!next));
  scrim.inert=!next;bar.querySelector("[data-mobile-toggle]").setAttribute("aria-expanded",String(next));
@@ -21,13 +38,13 @@ function setOpen(next,restoreFocus=true){
 function render({bar,drawer,mode}){
  const barEl=$("#mobileBar"),drawerEl=$("#mobileDrawer");if(!barEl||!drawerEl)return;
  if(open)setOpen(false,false);
- activeGroup=mode;barEl.innerHTML=bar;drawerEl.innerHTML=drawer;groupSelect(activeGroup);
+ activeGroup=mode;barEl.innerHTML=bar;drawerEl.innerHTML=drawer;revealActive();
 }
 function bind(){
  document.addEventListener("click",e=>{
   if(e.target.closest("[data-mobile-toggle]")){setOpen(!open);return}
   if(e.target.closest("[data-mobile-close]")||e.target===$("#mobileScrim")){setOpen(false);return}
-  const b=e.target.closest("[data-mobile-group]");if(b){groupSelect(b.dataset.mobileGroup);return}
+  const b=e.target.closest("[data-mobile-expand]");if(b){const id=b.dataset.mobileExpand;expanded.has(id)?expanded.delete(id):expanded.add(id);syncTree();return}
  },true);
  document.addEventListener("click",e=>{if(open&&e.target.closest("#mobileDrawer [data-do]"))setOpen(false,false)},true);
  const drawer=$("#mobileDrawer");
