@@ -1806,9 +1806,11 @@ function modules(){
 const interactiveField='input,textarea,select,label,[contenteditable],a[href],video,audio'
 function canZoom(){return !!view.firstElementChild && !modal.open && !document.getElementById('desktop').inert && !document.getElementById('desktop').classList.contains('mobileNavOpen')}
 let panelScale=1
+const mobileScroll=()=>matchMedia('(max-width:767px)').matches&&(page!=='map'||serverMap)
 function fitPanel(reset=true){
  const board=view.querySelector('.panelBoard')
  if(!board)return
+ if(mobileScroll()){board.style.removeProperty('transform');zoom=1;panelScale=1;panX=panY=0;return}
  const lastHeight=canvasHeight
  canvasWidth=board.offsetWidth
  canvasHeight=board.offsetHeight
@@ -1837,6 +1839,7 @@ const limit=(n,max)=>Math.max(-max,Math.min(max,n))
 function paintCamera(){
  const map=view.querySelector('.map,.panelBoard')
  if(!map)return
+ if(mobileScroll()){map.style.removeProperty('transform');return}
  const w=view.clientWidth,h=view.clientHeight
  if(page!=='map' && innerWidth<960){
   panX=limit(panX,Math.max(0,(canvasWidth*zoom-w)/2+12))
@@ -1871,7 +1874,7 @@ function bindCamera(){
   return [(a.clientX+b.clientX-r.width)/2-r.left,(a.clientY+b.clientY-r.height)/2-r.top,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)]
  }
  view.addEventListener('pointerdown',e=>{
-  if(!canZoom()||e.button!==0||fingers.size>=2||e.target.closest(interactiveField)||e.target.closest('.srvInfo,.srvLeft,.srvHead,.srvCrumb,.srvStage button'))return
+  if(mobileScroll()||!canZoom()||e.button!==0||fingers.size>=2||e.target.closest(interactiveField)||e.target.closest('.srvInfo,.srvLeft,.srvHead,.srvCrumb,.srvStage button'))return
   if(!fingers.size)skipClick=false
   fingers.set(e.pointerId,e)
   if(fingers.size===2)moving=skipClick=true
@@ -1899,14 +1902,14 @@ function bindCamera(){
   if(skipClick&&e.detail&&!e.target.closest('.serverCanvas')){e.preventDefault();e.stopImmediatePropagation();skipClick=false}
  },true)
  view.addEventListener('wheel',e=>{
-  if(!canZoom()||e.target.closest('textarea,select,.srvList,.srvPath,.srvTimeline,.srvMobile .srvInfo'))return
+  if(mobileScroll()||!canZoom()||e.target.closest('textarea,select,.srvList,.srvPath,.srvTimeline,.srvMobile .srvInfo'))return
   e.preventDefault()
   const r=view.getBoundingClientRect(),units=e.deltaMode===1?16:e.deltaMode===2?r.height:1
   magnify(Math.exp(-limit(e.deltaY*units*(e.ctrlKey?.009:.0016),.8)),e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)
  },{passive:false})
  view.addEventListener('dblclick',e=>{if(canZoom()&&!e.target.closest('button,'+interactiveField))centerCamera()})
  window.addEventListener('keydown',e=>{
-  if(e.target.closest('input,textarea,select,[contenteditable]')||!canZoom()||modal.open||e.altKey||e.ctrlKey||e.metaKey)return
+  if(mobileScroll()||e.target.closest('input,textarea,select,[contenteditable]')||!canZoom()||modal.open||e.altKey||e.ctrlKey||e.metaKey)return
   if(e.key==='+'||e.key==='=')magnify(1.22)
   else if(e.key==='-')magnify(1/1.22)
   else if(e.key==='0'||e.key==='Home')centerCamera()
@@ -1918,7 +1921,7 @@ function bindCamera(){
   e.preventDefault();queueCamera()
  })
  view.addEventListener('focusin',e=>{
-  if(!canZoom()||!e.target.matches(':focus-visible'))return
+  if(mobileScroll()||!canZoom()||!e.target.matches(':focus-visible'))return
   const a=e.target.getBoundingClientRect(),r=view.getBoundingClientRect()
   if(a.left<r.left||a.right>r.right)panX+=r.left+r.width/2-a.left-a.width/2
   if(a.top<r.top||a.bottom>r.bottom)panY+=r.top+r.height/2-a.top-a.height/2
@@ -2015,18 +2018,18 @@ function renderMobileNav(){
  const label=page==='map'?namesMap[activeMap]:page==='panel'?'Home':names[page]
  const btn=(text,action,icon,on=false)=>'<button data-do="'+action+'" '+(on?'aria-current="page"':'')+'>'+ic(icon,19)+'<span>'+esc(text)+'</span></button>'
  const bar='<button data-mobile-toggle aria-label="Abrir navegação" aria-controls="mobileDrawer" aria-expanded="false">'+ic('Menu',23)+'</button><button class="mobileBrand" data-do="go:panel" aria-label="Adhera OS">'+mark(29)+'<span class="originalName"></span></button><span class="mobileCurrent">'+esc(label)+'</span>'
- const drawer='<div class="mobileDrawerTop">'+mark(36)+'<button data-mobile-close aria-label="Fechar navegação">'+ic('X',21)+'</button></div><div class="mobileAccount">'+avatar((profile.avatar_initials||first||'AB').slice(0,2).toUpperCase())+'<div><strong>'+nm+'</strong><small>Minha conta</small></div><button data-do="profile" aria-label="Minha conta">'+ic('ChevronRight',18)+'</button></div><div class="mobileModes" role="group" aria-label="Área do sistema"><button data-mobile-group="panel">'+ic('PanelTop',18)+'Painel</button><button data-mobile-group="map">'+ic('Network',18)+'Mapa</button></div><nav class="mobilePages" data-mobile-pagegroup="panel" aria-label="Páginas do painel">'+nav.map(n=>btn(n==='panel'?'Home':names[n],'go:'+n,modIcon[ids.indexOf(n)]||'CircleDot',page===n)).join('')+'</nav><nav class="mobilePages" data-mobile-pagegroup="map" aria-label="Páginas do mapa">'+namesMap.map((n,i)=>btn(n,'mobilemap:'+i,iconsMap[i],page==='map'&&activeMap===i)).join('')+'</nav><div class="mobileFooter">'+btn('Notificações','bell','Bell')+btn('Configurações','go:settings','Settings',page==='settings')+btn('Ajuda','help','CircleHelp')+'</div>'
+ const drawer='<div class="mobileDrawerTop">'+mark(36)+'<button data-mobile-close aria-label="Fechar navegação">'+ic('X',21)+'</button></div><div class="mobileAccount">'+avatar((profile.avatar_initials||first||'AB').slice(0,2).toUpperCase())+'<div><strong>'+nm+'</strong><small>Minha conta</small></div><button data-do="profile" aria-label="Minha conta">'+ic('ChevronRight',18)+'</button></div><div class="mobileModes" role="group" aria-label="Área do sistema"><button data-mobile-group="panel" data-do="go:panel">'+ic('PanelTop',18)+'Painel</button><button data-mobile-group="map" data-do="mobilemap:0">'+ic('Network',18)+'Mapa</button></div><nav class="mobilePages" data-mobile-pagegroup="panel" aria-label="Páginas do painel">'+nav.map(n=>btn(n==='panel'?'Home':names[n],'go:'+n,modIcon[ids.indexOf(n)]||'CircleDot',page===n)).join('')+'</nav><nav class="mobilePages" data-mobile-pagegroup="map" aria-label="Páginas do mapa">'+namesMap.map((n,i)=>btn(n,'mobilemap:'+i,iconsMap[i],page==='map'&&activeMap===i)).join('')+'</nav><div class="mobileFooter">'+btn('Notificações','bell','Bell')+btn('Configurações','go:settings','Settings',page==='settings')+btn('Ajuda','help','CircleHelp')+'</div>'
  AdheraMobileNav.render({bar,drawer,mode:page==='map'?'map':'panel'})
 }
 function selectMap(i){
  if(!Number.isInteger(i)||i<0||i>6)return;
  AdheraServerMap.stop();
  serverMap=i===6;evolutionMap=i===5;computeMap=i===4;flowPause();setupView=true;flowLab=i===3;architecture=i===2;neural=i===1;
- if(page==='map')render();else navigate('map');
+ if(page==='map'){render();view.scrollTo(0,0)}else navigate('map');
 }
 function drawPage(reset=false){
  followBoard.disconnect()
- view.dataset.page=page;view.innerHTML=page==='map'?mapMarkup():'<div class="wrap">'+modules()+'</div>'
+ view.dataset.page=page;view.classList.toggle('nativeServer',page==='map'&&serverMap);view.innerHTML=page==='map'?mapMarkup():'<div class="wrap">'+modules()+'</div>'
  applySelectionLight(view)
  if(page!=='map')view.firstElementChild.classList.add('panelBoard')
  if(page==='compute')resource()

@@ -50,12 +50,14 @@ let root=null,current=null,selected=null,yaw=.19,tilt=.43,route=false,step=0,tim
 const esc=s=>String(s).replace(/[&<>"']/g,v=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[v]);
 const find=(n,path)=>n.path===path?n:n.children.map(ch=>find(ch,path)).find(Boolean);
 function markup(){return '<div class="mapport"><div class="map serverCanvas"></div></div>'}
-function stop(){if(timer)clearInterval(timer);timer=null;if(animFrame)cancelAnimationFrame(animFrame);animFrame=0;}
+function stop(){stopLayers();if(timer)clearInterval(timer);timer=null;if(animFrame)cancelAnimationFrame(animFrame);animFrame=0;}
 function render(el,families,mobile,gestures={}){
  stop();
+ if(layersMode)return renderLayers(el,families,mobile,gestures);
+ el.classList.remove("srvLayers");
  if(!root){root=build(families);current=root;selected=root}
  const W=mobile?374:1320,H=mobile?650:630,sw=mobile?374:805,sh=mobile?290:500;
- el.innerHTML='<div class="srvHead"><div><h1>Servidor Linux</h1><p>Arquitetura proposta · '+families.reduce((s,g)=>s+g.items.length,0)+' funções ÆON</p></div><div class="srvMode"><button data-mode="tree">Diretórios</button><button data-mode="route">Percurso</button></div></div><div class="srvCrumb"><button class="srvUp" aria-label="Subir um diretório">↑</button><div class="srvPath"></div><button class="srvRoot">Raiz</button><button class="srvAeon">ÆON</button></div><div class="srvContent"><div class="srvStage" style="width:'+sw+'px;height:'+sh+'px"><canvas aria-hidden="true"></canvas><div class="srvNodes"></div><span class="srvHint">Arraste para girar · toque para abrir</span></div><aside class="srvLeft"></aside><aside class="srvInfo" aria-live="polite"></aside></div>';
+ el.innerHTML='<div class="srvHead"><div><h1>Servidor Linux</h1><p>Arquitetura proposta · '+families.reduce((s,g)=>s+g.items.length,0)+' funções ÆON</p></div><div class="srvMode"><button data-mode="tree">Diretórios</button><button data-mode="route">Percurso</button><button data-mode="layers">Camadas</button></div></div><div class="srvCrumb"><button class="srvUp" aria-label="Subir um diretório">↑</button><div class="srvPath"></div><button class="srvRoot">Raiz</button><button class="srvAeon">ÆON</button></div><div class="srvContent"><div class="srvStage" style="width:'+sw+'px;height:'+sh+'px"><canvas aria-hidden="true"></canvas><div class="srvNodes"></div><span class="srvHint">Arraste para girar · toque para abrir</span></div><aside class="srvLeft"></aside><aside class="srvInfo" aria-live="polite"></aside></div>';
  el.classList.toggle("srvMobile",mobile);
  const stage=el.querySelector(".srvStage"),c=stage.querySelector("canvas"),layer=stage.querySelector(".srvNodes"),info=el.querySelector(".srvInfo"),left=el.querySelector(".srvLeft"),ctx=c.getContext("2d");
  c.width=sw*2;c.height=sh*2;ctx.scale(2,2);
@@ -119,9 +121,90 @@ function render(el,families,mobile,gestures={}){
  stage.addEventListener("dblclick",e=>{if(!e.target.closest("button")){e.stopPropagation();gestures.reset?.()}});
  el.querySelector(".srvUp").onclick=()=>{if(current.parent)next(current.parent)};
  el.querySelector(".srvRoot").onclick=()=>next(root);el.querySelector(".srvAeon").onclick=()=>next(find(root,"/opt/adhera"));
- el.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>mode(b.dataset.mode==="route"));
+ el.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{if(b.dataset.mode==="layers"){layersMode=true;render(el,families,mobile,gestures)}else mode(b.dataset.mode==="route")});
  if(route)showStep();else update();
  return {width:W,height:H}
 }
+// Didactic exploded 3D model: software layers request work from existing hardware.
+let layersMode=false,layerTimer=null,layerFrame=0,layerStep=0,layerYaw=.14;
+function stopLayers(){if(layerTimer)clearInterval(layerTimer);layerTimer=null;if(layerFrame)cancelAnimationFrame(layerFrame);layerFrame=0}
+const layerSteps=[
+ {title:"A pergunta entra",tier:3,detail:"O cliente envia uma pergunta pelo Adhera OS. O portal recebe a mensagem pela rede e chama o ÆON Orchestrator.",code:"POST /api/aeon/ask",chips:["Rede","CPU","RAM"]},
+ {title:"O software planeja",tier:3,detail:"O Orchestrator, um programa, seleciona as ferramentas e o conhecimento permitido. Ele não cria circuitos nem escreve diretamente na CPU.",code:"orchestrator.run(pergunta)",chips:["CPU","RAM"]},
+ {title:"As instruções viram operações",tier:2,detail:"O ambiente Python e as bibliotecas executam as funções do agente. Um terminal poderia iniciar esse programa, mas não é necessário para cada pergunta.",code:"python -m aeon.orchestrator",chips:["CPU","RAM"]},
+ {title:"O Linux intermedeia",tier:1,detail:"O programa solicita acesso a arquivos, memória e dispositivos por chamadas de sistema e bibliotecas. O kernel controla recursos; os drivers comunicam-se com os dispositivos.",code:"read(fd, buffer, tamanho)",chips:["CPU","RAM","SSD"]},
+ {title:"O hardware executa",tier:0,detail:"A CPU executa instruções da sua arquitetura. A GPU realiza cálculos do modelo via biblioteca e driver; a VRAM contém dados do modelo em uso. O SSD entrega ou guarda dados persistentes.",code:"inferência → GPU · leitura → SSD",chips:["CPU","GPU","VRAM","RAM","SSD"]},
+ {title:"O resultado faz o caminho de volta",tier:3,detail:"Os resultados retornam ao programa, que interpreta, verifica e responde ao cliente. Somente informações autorizadas são preservadas no SSD.",code:"return resposta",chips:["GPU","CPU","RAM","SSD","Rede"]}
+];
+const layerNames=["Hardware físico","Linux · kernel e drivers","Runtime · bibliotecas","Adhera OS · ÆON"];
+function renderLayers(el,families,mobile,gestures){
+ stopLayers();const W=mobile?374:1320,H=mobile?760:630;
+ el.classList.toggle("srvMobile",mobile);el.classList.add("srvLayers");el.classList.remove("srvRoute");
+ el.innerHTML='<div class="srvHead"><div><h1>Servidor Linux</h1><p>Do software ao hardware · arquitetura proposta</p></div><div class="srvMode"><button data-mode="tree">Diretórios</button><button data-mode="route">Percurso</button><button data-mode="layers" aria-pressed="true">Camadas</button></div></div><div class="layerLayout"><div class="layerIntro"><small>SOFTWARE → HARDWARE</small><h2>Uma máquina.<br>Muitas inteligências.</h2><p>As camadas são abstrações do software, não placas físicas adicionais.</p><div class="layerSteps"></div></div><div class="layerStage"><canvas aria-label="Modelo tridimensional das camadas do servidor"></canvas><div class="layerCaption">Arraste na horizontal para girar · toque em uma camada</div></div><aside class="layerDetail" aria-live="polite"></aside></div>';
+ const stage=el.querySelector(".layerStage"),canvas=stage.querySelector("canvas"),ctx=canvas.getContext("2d"),details=el.querySelector(".layerDetail"),stepsEl=el.querySelector(".layerSteps");
+ let hits=[],drag=null,lastTime=0,dirty=true,stepTime=performance.now();
+ const select=i=>{layerStep=Math.max(0,Math.min(layerSteps.length-1,i));stepTime=performance.now();dirty=true;refresh();draw(stepTime)};
+ const escHtml=v=>esc(v);
+ function refresh(){
+  stepsEl.innerHTML=layerSteps.map((s,i)=>'<button data-layer-step="'+i+'" aria-current="'+(i===layerStep?'step':'false')+'"><span>'+String(i+1).padStart(2,"0")+'</span>'+escHtml(s.title)+'</button>').join("");
+  stepsEl.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{stopLayers();select(i)});
+  let item=layerSteps[layerStep];details.innerHTML='<small>'+String(layerStep+1).padStart(2,"0")+' / '+layerSteps.length+' · '+escHtml(layerNames[item.tier])+'</small><h2>'+escHtml(item.title)+'</h2><p>'+escHtml(item.detail)+'</p><div class="layerCode"><small>'+ (layerStep===2?'Terminal opcional · exemplo':'Representação simplificada') +'</small><code>'+escHtml(item.code)+'</code></div><div class="srvHwStrip">'+item.chips.map(c=>'<span class="active">'+escHtml(c)+'</span>').join("")+'</div><div class="srvPlayback"><button data-layer-nav="prev" aria-label="Anterior" '+(!layerStep?'disabled':'')+'>‹</button><button data-layer-nav="play">'+(layerTimer?'Pausar':layerStep===layerSteps.length-1?'Repetir':'Apresentar')+'</button><button data-layer-nav="next" aria-label="Próxima" '+(layerStep===layerSteps.length-1?'disabled':'')+'>›</button></div>';
+  details.querySelector('[data-layer-nav=prev]').onclick=()=>{stopLayers();select(layerStep-1)};
+  details.querySelector('[data-layer-nav=next]').onclick=()=>{stopLayers();select(layerStep+1)};
+  details.querySelector('[data-layer-nav=play]').onclick=()=>{if(layerTimer){stopLayers();refresh();return}if(layerStep===layerSteps.length-1)layerStep=0;layerTimer=setInterval(()=>{if(!el.isConnected||!layersMode){stopLayers();return}if(layerStep===layerSteps.length-1){stopLayers();refresh();return}select(layerStep+1)},5300);stepTime=performance.now();refresh();loop(stepTime)};
+ }
+ function draw(time){
+  if(!el.isConnected)return;const w=stage.clientWidth||Math.min(W,720),h=stage.clientHeight-24||480,dpr=Math.min(devicePixelRatio||1,2);
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);dirty=true}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);hits=[];
+  const k=Math.min(w/560,h/500),cx=w*.5,cy=h*.834,scale=k,spacing=113,angle=layerYaw;
+  function p(x,z,y){const xx=x*Math.cos(angle)-z*Math.sin(angle),zz=x*Math.sin(angle)+z*Math.cos(angle);return [cx+(xx+zz*.50)*scale,cy+(zz*.37-xx*.09-y)*scale]}
+  function poly(points,fill,stroke,width=1){ctx.beginPath();points.forEach((a,i)=>i?ctx.lineTo(...a):ctx.moveTo(...a));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}}
+  function line(a,b,stroke,width=1,dash=[]){ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.setLineDash(dash);ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();ctx.setLineDash([])}
+  function label(x,z,y,t,size=15,color="#f8f8ff",weight=500){const a=p(x,z,y);ctx.font=weight+" "+Math.max(9,size*scale)+"px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=color;ctx.fillText(t,a[0],a[1])}
+  function box(x,z,y,ww,dd,height,fill,edge="#c6d3eb80",side="#20304a"){
+   const a=p(x-ww/2,z-dd/2,y+height),b=p(x+ww/2,z-dd/2,y+height),c=p(x+ww/2,z+dd/2,y+height),d=p(x-ww/2,z+dd/2,y+height);
+   poly([b,c,p(x+ww/2,z+dd/2,y),p(x+ww/2,z-dd/2,y)],side,edge,.65);
+   poly([c,d,p(x-ww/2,z+dd/2,y),p(x+ww/2,z+dd/2,y)],side,edge,.65);
+   poly([a,b,c,d],fill,edge,1);return [a,b,c,d]
+  }
+  const active=layerSteps[layerStep].tier,colors=["#203653","#253b60","#405173","#53668c"];
+  // Vertical rails show service calls, not physical wires between software abstractions.
+  for(const x of [-218,218])line(p(x,15,5),p(x,15,3*spacing+40),"#edf0ff65",1.2,[4,6]);
+  for(let i=0;i<4;i++){
+   const y=i*spacing,on=i===active;
+   if(i===0){
+    box(0,0,y,428,194,12,on?"#304869":"#273c56",on?"#fff2b7":"#aebfe9a0","#192b40");
+    for(let z=-70;z<=70;z+=35)line(p(-196,z,13),p(196,z,13),"#b5c6eb18");
+    for(let x=-180;x<=180;x+=45)line(p(x,-82,13),p(x,82,13),"#b5c6eb15");
+    const hw=[[-135,-36,96,70,"CPU"],[-6,-36,132,70,"GPU"],[140,-39,90,50,"VRAM"],[-103,56,148,33,"RAM"],[92,56,142,33,"SSD"]];
+    hw.forEach(([x,z,ww,dd,t])=>{const hit=layerSteps[layerStep].chips.includes(t)&&on;box(x,z,13,ww,dd,14,hit?"#65788e":"#172b46",hit?"#fff0b0":"#9cb6e5ae","#101e32");label(x,z,28,t,17,hit?"#fff2b6":"#f6f7ff",650)});
+   }else{
+    box(0,0,y,428,164,6,on?"#607292":colors[i],on?"#fff1b6":"#bac8e7a0","#253650");
+    label(0,-48,y+8,layerNames[i],17,on?"#fff4c3":"#f8f8ff",650);
+    const cells=i===1?["Kernel","Drivers"]:i===2?["Python / serviços","APIs / bibliotecas"]:["Adhera OS","ÆON Core","Orchestrator"];
+    const ww= i===3?124:185;
+    cells.forEach((t,j)=>{const x=(j-(cells.length-1)/2)*(ww+10);box(x,34,y+7,ww,52,8,on?"#344866":"#263b56",on?"#fff1b688":"#b2c5ef80");label(x,34,y+16,t,i===3?14:15,"#fff",550)});
+   }
+   let [lx,ly]=p(-218,-90,y+15),[rx,ry]=p(218,90,y+28);
+   hits.push({i,x1:Math.min(lx,rx)-20,x2:Math.max(lx,rx)+20,y:(ly+ry)/2});
+   const anchor=p(218,15,y+8);ctx.beginPath();ctx.arc(...anchor,on?4.5:2.5,0,Math.PI*2);ctx.fillStyle=on?"#fff2b7":"#dbe5f9";ctx.fill();
+  }
+  // Moving request signal; return direction is reversed in the final step.
+  const progress=((time-stepTime)%1600)/1600,from=layerStep===5?0:Math.min(3,active+1),to=active;
+  for(let j=0;j<3;j++){const t=(progress+j/3)%1;let a=p(218,15,(from+(to-from)*t)*spacing+8);ctx.beginPath();ctx.arc(...a,Math.max(2,4*scale),0,Math.PI*2);ctx.fillStyle="#fff3bd";ctx.fill()}
+  dirty=false;
+ }
+ function loop(t){if(!layerTimer||!layersMode||!el.isConnected){layerFrame=0;return}if(t-lastTime>30){lastTime=t;draw(t)}layerFrame=requestAnimationFrame(loop)}
+ const pointer=e=>{const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+ stage.addEventListener("pointerdown",e=>{if(e.button!==0)return;e.stopPropagation();drag={id:e.pointerId,x:e.clientX,y:e.clientY,origin:e.clientX};stage.setPointerCapture(e.pointerId)});
+ stage.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;e.stopPropagation();layerYaw=Math.max(-.72,Math.min(.72,layerYaw+(e.clientX-drag.x)*.004));drag.x=e.clientX;draw(performance.now())});
+ stage.addEventListener("pointerup",e=>{if(!drag||e.pointerId!==drag.id)return;e.stopPropagation();if(Math.abs(e.clientX-drag.origin)<8&&Math.abs(e.clientY-drag.y)<10){const [x,y]=pointer(e),hit=hits.filter(h=>x>=h.x1&&x<=h.x2).sort((a,b)=>Math.abs(a.y-y)-Math.abs(b.y-y))[0];if(hit){stopLayers();select([4,3,2,0][hit.i])}}drag=null});
+ stage.addEventListener("pointercancel",()=>drag=null);stage.addEventListener("lostpointercapture",()=>drag=null);
+ el.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{if(b.dataset.mode==="layers")return;stopLayers();layersMode=false;route=b.dataset.mode==="route";if(route)step=0;render(el,families,mobile,gestures)});
+ refresh();draw(performance.now());requestAnimationFrame(t=>{if(el.isConnected&&el.classList.contains("srvLayers"))draw(t)});
+ return {width:W,height:H};
+}
+
 window.AdheraServerMap={markup,render,stop};
 })();

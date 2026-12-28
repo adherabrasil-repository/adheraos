@@ -30,10 +30,26 @@ function bind(){
   const b=e.target.closest("[data-mobile-group]");if(b){groupSelect(b.dataset.mobileGroup);return}
  },true);
  document.addEventListener("click",e=>{if(open&&e.target.closest("#mobileDrawer [data-do]"))setOpen(false,false)},true);
- const edge=$("#mobileEdge");let start=null;
- edge.addEventListener("pointerdown",e=>{if(!mq.matches||open||e.button!==0)return;start={x:e.clientX,y:e.clientY,id:e.pointerId};edge.setPointerCapture(e.pointerId)});
- edge.addEventListener("pointermove",e=>{if(!start||e.pointerId!==start.id)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(dx>42&&dx>Math.abs(dy)*1.4){start=null;setOpen(true)}});
- ["pointerup","pointercancel","lostpointercapture"].forEach(k=>edge.addEventListener(k,()=>{start=null}));
+ // A vertical drag is always native scrolling. A deliberate right swipe opens navigation.
+ // When viewing a free-form map, reserve the left edge to avoid stealing its camera gestures.
+ let start=null;
+ const view=$("#view");
+ view.addEventListener("touchstart",e=>{
+  if(!mq.matches||open||e.touches.length!==1||e.target.closest("input,textarea,select,[contenteditable],.srvStage,.layerStage")){start=null;return}
+  const t=e.touches[0];if(view.dataset.page==="map"&&t.clientX>42){start=null;return}
+  start={x:t.clientX,y:t.clientY,claimed:false};
+ },{passive:true,capture:true});
+ view.addEventListener("touchmove",e=>{
+  if(!start||open||e.touches.length!==1){start=null;return}
+  const t=e.touches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;
+  if(!start.claimed&&Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){start=null;return}
+  if(dx>12&&dx>Math.abs(dy)*1.4)start.claimed=true;
+  if(start.claimed){
+   if(e.cancelable)e.preventDefault();
+   if(dx>38){start=null;setOpen(true)}
+  }
+ },{passive:false,capture:true});
+ ["touchend","touchcancel"].forEach(k=>view.addEventListener(k,()=>{start=null},{passive:true,capture:true}));
  const drawer=$("#mobileDrawer");
  drawer.addEventListener("touchstart",e=>{if(e.touches.length!==1){lastSwipe=null;return}const t=e.touches[0];lastSwipe={x:t.clientX,y:t.clientY}}, {passive:true});
  drawer.addEventListener("touchend",e=>{if(!lastSwipe)return;const t=e.changedTouches[0];if(lastSwipe.x-t.clientX>55&&lastSwipe.x-t.clientX>Math.abs(t.clientY-lastSwipe.y)*1.4)setOpen(false);lastSwipe=null},{passive:true});

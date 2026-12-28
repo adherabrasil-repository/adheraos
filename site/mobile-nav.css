@@ -48,3 +48,35 @@
  #mobileDrawer button:focus-visible,#mobileBar button:focus-visible{outline:2px solid #fff;outline-offset:2px}
  @media(prefers-reduced-motion:reduce){#mobileDrawer,#mobileScrim{transition:none}}
 }
+
+/* On phones, let the browser provide real scrolling, with native momentum.
+   Only the freely movable diagrams keep their separate camera. */
+@media(max-width:767px){
+ body #desktop #view:not([data-page=map]),
+ body #desktop #view[data-page=map].nativeServer{
+  overflow-x:hidden;overflow-y:auto;touch-action:pan-y pinch-zoom;
+  overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;
+  cursor:auto;scrollbar-width:none;
+ }
+ body #desktop #view:not([data-page=map]) .panelBoard{
+  position:relative;inset:auto;translate:none;transform:none!important;
+  transform-origin:initial;will-change:auto;margin:0 auto;
+  width:min(100% - 28px,1150px);padding:16px 0 30px;
+ }
+ body #desktop #view:not([data-page=map]) .panelBoard .grid{grid-template-columns:minmax(0,1fr)!important}
+ body #desktop #view:not([data-page=map]) .panelBoard .grid>.tile{grid-column:auto}
+ body #desktop #view[data-page=map].nativeServer .mapport{height:auto;min-height:100%;overflow:visible}
+ body #desktop #view[data-page=map].nativeServer .serverCanvas{
+  position:relative;inset:auto;translate:none;transform:none!important;
+  margin:0 auto!important;width:100%!important;height:auto!important;
+  min-height:100%;will-change:auto;max-width:100%!important;padding:0 0 28px!important;
+ }
+ .nativeServer .srvMobile .srvContent{height:auto;min-height:0;gap:12px}
+ .nativeServer .srvMobile .srvInfo{max-height:none;overflow:visible;flex:none;padding-bottom:12px}
+ .nativeServer .srvMobile .srvList{overflow:visible;max-height:none;min-height:0}
+ .nativeServer .srvMobile .srvStage{max-width:100%;touch-action:pan-y pinch-zoom}
+ #mobileEdge{pointer-events:none;touch-action:auto}
+}
+@media(max-width:767px){
+ html,body{overscroll-behavior-x:none}
+}
