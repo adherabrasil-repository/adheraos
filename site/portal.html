@@ -933,6 +933,31 @@ body.sub #modal:has(.accountInfo){background:#191d29;border:0;width:min(430px,92
 .homeCounts button{padding:12px;background:#ffffff0b;border:1px solid #ffffff36}
 .homeCounts button:hover{background:#fff2}
 @media(max-width:650px){.homeInsight,.projectFocus{min-height:96px}.homeLinks{margin-top:14px}.homeTabs button{min-height:36px}.impactBars{height:84px}}
+#view[data-page=panel] .panelBoard{padding-block:6px}
+#view[data-page=panel] .tile{display:flex;flex-direction:column}
+#view[data-page=panel] .tile>.split{margin-bottom:10px}
+#view[data-page=panel] .tile>.list{flex:1;display:grid;grid-auto-rows:1fr;gap:8px}
+#view[data-page=panel] .tile>.list>.item{height:100%}
+#view[data-page=panel] .homeCounts{flex:1;grid-template:repeat(2,1fr)/repeat(2,minmax(0,1fr))}
+#view[data-page=panel] .homeCounts button{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;padding:8px 4px;min-height:64px}
+.homeCounts b{line-height:1.05;font-variant-numeric:tabular-nums}
+.homeCounts small{width:100%;text-align:center;line-height:1.25}
+#homeImpact,#projectFocus{display:flex;flex-direction:column;justify-content:space-between;flex:1}
+.impactPick{width:100%;justify-content:space-between;gap:5px;margin:10px 0;font-size:13px;flex-wrap:wrap}
+.impactPick b{font-size:clamp(21px,1.8vw,28px);font-weight:500;letter-spacing:-.04em}
+#homeImpact .impactBars{margin:0;flex:1;min-height:62px}
+#homeImpact .impactBars small{white-space:nowrap;font-size:11px}
+#homeImpact .homeTabs button{padding-inline:5px}
+.homeInsight,.projectFocus{flex:1;min-height:94px}
+.homeLinks{justify-content:center}
+#projectFocus .homeTools{margin-top:6px}
+@media(min-width:960px){
+ #view[data-page=panel] .panelBoard{width:min(1220px,94%);padding:0}
+ #view[data-page=panel] .tile{padding:clamp(14px,2vh,24px) clamp(14px,1.4vw,24px)}
+ #view[data-page=panel] .tile>.list .item{padding-block:clamp(6px,1vh,13px)}
+ #view[data-page=panel] .homeLinks button{font-size:12px;padding-inline:7px;gap:4px}
+}
+@media(max-width:1100px){.homeLinks{gap:4px}.homeLinks svg{display:none}}
 </style>
 </head>
 <body>
@@ -1503,9 +1528,9 @@ function impactBlock(){
  const fmt=v=>(impactMetric?'':'R$ ')+v.toLocaleString('pt-BR')+(impactMetric?' h':'')
  const label=i=>period===0?'Dias '+(6*i+1)+'–'+(6*i+6): (i+1)+'º '+(period===1?'mês':'trimestre')
  return `<div class="homeTools"><small>Demonstração</small><div class="homeTabs">${['30 dias','Trimestre','Ano'].map((t,i)=>`<button aria-pressed="${i===period}" data-do="impactTime:${i}">${t}</button>`).join('')}</div></div>
- <div class="impactNums">${['Economia','Horas poupadas'].map((t,i)=>`<button data-do="impactMetric:${i}" aria-pressed="${i===impactMetric}"><small>${t}</small><b>${i?impactData[period][1].reduce((a,b)=>a+b,0).toLocaleString('pt-BR')+' h':'R$ '+impactData[period][0].reduce((a,b)=>a+b,0).toLocaleString('pt-BR')}</b></button>`).join('')}</div>
+ <button class="impactPick" data-do="impactMetric:${1-impactMetric}" aria-label="Alternar para ${impactMetric?'economia':'horas poupadas'}"><span>${impactMetric?'Horas poupadas':'Economia'} ⇄</span><b>${fmt(values.reduce((a,b)=>a+b,0))}</b></button>
  <div class="impactBars">${values.map((v,i)=>`<button data-do="impactInfo:${i}" aria-label="${label(i)} · ${fmt(v)}" title="${label(i)} · ${fmt(v)}"><i style="height:${v/Math.max(...values)*100}%"></i><small>${period===0?(i*6+1)+'–'+(i*6+6):label(i)}</small></button>`).join('')}</div>
- <small>${period===0?'Grupos de 6 dias':'Por '+(period===1?'mês':'trimestre')} · +${[28,21,18][period]}% de eficiência no período</small>`
+`
 }
 function panel(){
  const rows=projectStats(),dated=rows.filter(r=>r.date&&r.pct!==100).sort((a,b)=>a.date.localeCompare(b.date))
@@ -1989,7 +2014,7 @@ function act(cmd){
  case 'impactTime':case 'impactMetric':
  if(a==='impactTime')period=i;else impactMetric=i
  $('#homeImpact').innerHTML=impactBlock()
- $('#homeImpact [data-do="'+cmd+'"]')?.focus({preventScroll:true});break
+ $('#homeImpact '+(a==='impactMetric'?'.impactPick':'[data-do="'+cmd+'"]'))?.focus({preventScroll:true});break
  case 'impactInfo':{
  const values=impactData[period][impactMetric],v=values[i],share=Math.round(v*100/values.reduce((a,b)=>a+b,0))
  show(impactMetric?'Horas poupadas':'Economia estimada','<small>Demonstração · '+(period===0?'Dias '+(6*i+1)+' a '+(6*i+6):(i+1)+'º '+(period===1?'mês':'trimestre'))+'</small><div class="metric">'+(impactMetric?'':'R$ ')+v.toLocaleString('pt-BR')+(impactMetric?' h':'')+'</div>'+meter(share)+'<p>'+share+'% do total do período selecionado.</p>'+button('Ver indicadores','go:analytics','ChartSpline'))
