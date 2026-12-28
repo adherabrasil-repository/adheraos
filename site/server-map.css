@@ -42,3 +42,31 @@
  .nativeServer .srvMode{gap:4px;margin-top:6px}
  .nativeServer .srvMode button{font-size:12px;padding:7px 11px}
 }
+
+/* The operating-system selector belongs to the existing free-floating server map. */
+.srvTitleRoot{font:500 23px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.05em;color:#e5e8f5;margin-left:8px;opacity:.85}
+.srvPlatforms{display:flex;gap:8px;align-items:center;height:46px;padding:0 10px 9px}
+.srvPlatforms button{border:1px solid transparent;border-radius:30px;padding:8px 16px;background:none;color:inherit;font:inherit;font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap;display:flex;gap:11px;align-items:center}
+.srvPlatforms button code{font:12px ui-monospace,SFMono-Regular,Consolas,monospace;opacity:.65}
+.srvPlatforms button[aria-pressed=true]{background:var(--os-action,linear-gradient(140deg,#152c78,#807ab1));border-color:#ffffff31}
+.srvPlatforms button:not([aria-pressed=true]):hover{background:#ffffff17}
+.srvPlatforms button:focus-visible,.srvReference:focus-visible{outline:2px solid #d8dcff;outline-offset:2px}
+.srvExample{border-top:1px solid #ffffff30;border-bottom:1px solid #ffffff30;display:flex;flex-direction:column;gap:7px;margin:5px 0 0;padding:12px 0}
+.srvExample code{font-size:12px;overflow-wrap:anywhere}
+.srvReference{font-size:11px;color:inherit;text-decoration:none;opacity:.8;margin:13px 0 5px;width:max-content;max-width:100%}
+.srvReference:hover{opacity:1}
+.srvLeft .srvImpl{font-size:12px;line-height:1.45;opacity:.85}
+.srvLeft h2,.srvInfo h2{overflow-wrap:anywhere}
+.srvMobile .srvPlatforms{height:43px;padding:0 8px 5px;gap:3px;justify-content:flex-start}
+.srvMobile .srvPlatforms button{font-size:12px;padding:8px 11px;gap:7px}
+.srvMobile .srvPlatforms button code{font-size:11px}
+.srvMobile .srvTitleRoot{font-size:18px;margin-left:4px}
+.srvMobile .srvHead{flex-wrap:wrap;min-height:74px;height:auto;padding:3px 8px 6px}
+.srvMobile .srvHead>div:first-child{flex:1 0 100%}
+.srvMobile .srvMode{margin-top:4px}
+.srvMobile .srvMode button{font-size:12px;padding:6px 11px}
+.srvMobile .srvInfo .srvExample{padding:8px 0}
+.srvMobile .srvInfo .srvReference{margin:7px 0}
+.srvMobile .srvInfo{max-height:320px}
+.srvMobile .srvContent{height:615px}
+.srvMobile.srvRoute .srvContent{height:565px}
