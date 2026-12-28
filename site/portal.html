@@ -1034,6 +1034,8 @@ body[data-theme=peach] #view[data-page=panel]{--home-chart-start:#657894;--home-
 </style>
 <link rel="stylesheet" href="/server-map.css">
 <script src="/server-map.js"></script>
+<link rel="stylesheet" href="/neural-inspector.css?v=1">
+<script src="/neural-inspector.js?v=1"></script>
 <link rel="stylesheet" href="/mobile-nav.css?v=20261228-tree2"><script src="/mobile-nav.js?v=20261228-tree2"></script>
 <script src="/mobile-gestures.js?v=20261228-edge2"></script>
 </head>
@@ -1154,7 +1156,7 @@ function relations(i){if(architecture&&page==='map')return arc_links.flatMap(([a
 const places=[[125,383],[709,53],[417,383],[709,603],[1001,53],[709,383],[1001,163],[1001,273],[1001,383],[1001,493],[1001,603],[1293,163],[1293,273],[1293,383],[1293,493],[1293,603]]
 const hardware=['Aplicação · CPU','GPU e VRAM','CPU e RAM','SSD e RAM','CPU ou GPU','CPU e RAM','CPU · via Core','CPU · via Core','CPU · via Core','CPU · via Core','CPU · via Core','CPU · índice','CPU · séries','CPU · séries','CPU · CRM','GPU e VRAM']
 let showHardware=false
-let neural=false,chosen=2,capacity=null,trial=null
+let neural=false,nnInspector=false,chosen=2,capacity=null,trial=null
 const nnSteps=[
  ['Entrada','A pergunta chega pelo Adhera OS. O sistema verifica o acesso e reúne o contexto autorizado.'],
  ['Tokens','O texto é dividido em unidades e cada unidade recebe uma representação numérica.'],
@@ -1209,14 +1211,37 @@ function nnDiagram(){
  const explanation=nnSteps[chosen][1]
  return '<svg width="'+W+'" height="'+H+'" aria-hidden="true"><defs><radialGradient id="nnLight"><stop stop-color="#fff"/><stop offset=".4" stop-color="#9beaff" stop-opacity=".65"/><stop offset="1" stop-color="#91cbff" stop-opacity="0"/></radialGradient><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10L3 5Z" fill="white"/></marker></defs><g fill="none" stroke="#e0ebff" stroke-width=".85">'+edges+'</g><g fill="none" stroke="#e2faff" stroke-width="1.8" stroke-linecap="round">'+signals+'</g>'+dots+'</svg>'+buttons+
  '<button class="nnMotion" data-do="nnmotion">'+(nnStill?'Animar':'Pausar')+'</button>'+
- '<div class="nnTitle">ÆON / Rede neural <small>Diagrama conceitual</small></div><div class="nnAccount">'+esc(profile.company_name||first)+'</div>'+
+ '<div class="nnTitle">ÆON / Rede neural <small>Diagrama conceitual</small></div><button class="nnInspectorEntry" data-do="nninspect:1">Neural Inspector ↗</button>'+
  '<div class="nnInfo" aria-live="polite"><strong>'+(nnSteps[chosen][0])+'</strong><p>'+explanation+'</p><small class="nnCaption">Simulação · B = bilhões. A densidade representa o tamanho do modelo. A GPU altera o ritmo dos pulsos, sem medir desempenho real.</small></div>'+
  '<div class="nnSim">'+nnSettings()+'</div>'
 }
 function nnRate(el){
  el.querySelectorAll('.nnPulse,.nnBeat,.nnAura').forEach(node=>node.getAnimations?.().forEach(anim=>{anim.playbackRate=nnSpeed}))
 }
+function inspectorDraw(center){
+ const el=view.querySelector('.neuralInspectorCanvas'),mobile=view.clientWidth<900
+ if(!el)return
+ let queued=false
+ const measure=()=>Math.ceil(Math.max(...Array.from(el.children).map(c=>c.offsetTop+c.offsetHeight)))+18
+ const relayout=()=>{
+  if(!mobile||queued)return;queued=true;requestAnimationFrame(()=>{
+   queued=false;if(!el.isConnected||!neural||!nnInspector||page!=='map')return;
+   const h=measure();if(!Number.isFinite(h)||h<200||h===canvasHeight)return;
+   const delta=h-canvasHeight;canvasHeight=h;el.style.height=h+'px';
+   initialY=Math.max(0,(h*baseScale-view.clientHeight)/2);panY+=delta*zoom/2;paintCamera()
+  })
+ }
+ const dims=AdheraNeuralInspector.render(el,mobile,relayout);
+ canvasWidth=dims.width;canvasHeight=dims.height;
+ el.style.cssText='width:'+canvasWidth+'px;height:auto;max-width:none;display:block;padding:0;margin:0'
+ if(mobile)canvasHeight=measure()
+ el.style.height=canvasHeight+'px'
+ baseScale=mobile?Math.min(1.05,(view.clientWidth-16)/canvasWidth):Math.min(1.1,(view.clientWidth-20)/canvasWidth,(view.clientHeight-12)/canvasHeight)
+ initialY=mobile?Math.max(0,(canvasHeight*baseScale-view.clientHeight)/2):0
+ if(center)centerCamera();else paintCamera()
+}
 function nnDraw(center){
+ if(nnInspector)return inspectorDraw(center)
  const el=view.querySelector('.neuralCanvas'),mobile=view.clientWidth<690
  canvasWidth=mobile?370:1120;canvasHeight=mobile?938:686
  el.style.cssText='width:'+canvasWidth+'px;height:'+canvasHeight+'px;max-width:none;display:block;padding:0;margin:0'
@@ -1486,7 +1511,7 @@ function mapMarkup(){
  if(computeMap)return '<div class="mapport"><div class="map computeCanvas"></div></div>'
  if(flowLab)return '<div class="mapport"><div class="map flowCanvas"></div></div>'
  if(architecture)return archMarkup()
- if(neural)return '<div class="mapport"><div class="map neuralCanvas"></div></div>'
+ if(neural)return nnInspector?AdheraNeuralInspector.markup():'<div class="mapport"><div class="map neuralCanvas"></div></div>'
  return `<div class="mapport"><div class="map horizontal"><svg class="wires" width="100%" height="100%" aria-hidden="true"></svg>
  <div class="mapinfo"><p class="crumb">Adhera &nbsp;/&nbsp; ÆON</p><h1>Mapa das 16 funções</h1><p>${showHardware?'Infraestrutura proposta':'Arquitetura proposta'}</p></div>
  <div class="legend">${categories.map((n,i)=>`<div class="key ${styleOf([0,6,11][i])}"><i class="dot"></i>${n}</div>`).join('')}</div>
@@ -1865,7 +1890,7 @@ function paintCamera(){
  const map=view.querySelector('.map,.panelBoard')
  if(!map)return
  const w=view.clientWidth,h=view.clientHeight
- if((page!=='map'&&innerWidth<960)||(serverMap&&page==='map'&&isMobileCamera())){
+ if((page!=='map'&&innerWidth<960)||((serverMap||(neural&&nnInspector))&&page==='map'&&isMobileCamera())){
   panX=limit(panX,Math.max(0,(canvasWidth*zoom-w)/2+12))
   panY=limit(panY,Math.max(0,(canvasHeight*zoom-h)/2))
  }else{
@@ -1938,7 +1963,7 @@ function bindCamera(){
   return [(a.clientX+b.clientX-r.width)/2-r.left,(a.clientY+b.clientY-r.height)/2-r.top,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)]
  }
  view.addEventListener('pointerdown',e=>{
-  if((isMobileCamera()&&e.pointerType==='touch')||!canZoom()||e.button!==0||fingers.size>=2||e.target.closest(interactiveField)||e.target.closest('.srvInfo,.srvLeft,.srvHead,.srvCrumb,.srvStage button'))return
+  if((isMobileCamera()&&e.pointerType==='touch')||!canZoom()||e.button!==0||fingers.size>=2||e.target.closest(interactiveField)||e.target.closest('.srvInfo,.srvLeft,.srvHead,.srvCrumb,.srvStage button,.niNeuron,.niGraphBottom button,.niInputs button,.niOutputValues button,.niModes button'))return
   if(!fingers.size)skipClick=false
   fingers.set(e.pointerId,e)
   if(fingers.size===2)moving=skipClick=true
@@ -2031,7 +2056,7 @@ function moduleItem(n){return item(names[n],{panel:'Visão executiva',projects:'
 const composer=(dialog=false)=>`<form class="compose" data-form="ask">${dialog?'':mark(23)}<input name="q" autocomplete="off" aria-label="Pergunta para o ÆON" placeholder="${innerWidth<620?'Pergunte ao ÆON...':'Pergunte ao ÆON sobre sua operação...'}" maxlength="750" value="${dialog?'':esc(draftText)}"><button type="button" class="icon" aria-label="Sugestões de perguntas" title="Sugestões de perguntas" data-do="suggest">${ic('Lightbulb',19)}</button><button class="send" aria-label="Enviar pergunta">${ic('ArrowUp',21)}</button></form>`
 function stop(){clearInterval(run);run=null}
 function navigate(n,update=true){
- AdheraServerMap.stop();AdheraMobileNav.close();
+ AdheraNeuralInspector.stop();AdheraServerMap.stop();AdheraMobileNav.close();
  settingsTopic='menu'
  flowPause()
  if(n==='home')n='panel'
@@ -2042,7 +2067,7 @@ function navigate(n,update=true){
  render();view.scrollTo(0,0)
 }
 function render(){
- AdheraServerMap.stop();
+ AdheraNeuralInspector.stop();AdheraServerMap.stop();
  setAppearance()
  $('#nnNav').innerHTML=page==='map'?'<button data-do="network:0" aria-pressed="'+(!neural&&!architecture&&!flowLab&&!computeMap&&!evolutionMap&&!serverMap)+'">Organograma</button><button data-do="network:1" aria-pressed="'+neural+'">Rede neural</button><button data-do="network:2" aria-pressed="'+architecture+'">Arquitetura</button><button data-do="network:3" aria-pressed="'+flowLab+'">Laboratório</button><button data-do="network:4" aria-pressed="'+computeMap+'">ÆON Compute</button><button data-do="network:5" aria-pressed="'+evolutionMap+'">Evolução</button><button data-do="network:6" aria-pressed="'+serverMap+'">Servidor</button>':''
  if(page==='map'){
@@ -2106,7 +2131,7 @@ function selectMap(i){
  if(page==='map'){render();view.scrollTo(0,0)}else navigate('map');
 }
 function drawPage(reset=false){
- restoreGesture();skipClick=false;followBoard.disconnect()
+ AdheraNeuralInspector.stop();restoreGesture();skipClick=false;followBoard.disconnect()
  view.dataset.page=page;view.classList.toggle('nativeServer',page==='map'&&serverMap);view.innerHTML=page==='map'?mapMarkup():'<div class="wrap">'+modules()+'</div>'
  applySelectionLight(view)
  if(page!=='map')view.firstElementChild.classList.add('panelBoard')
@@ -2199,6 +2224,7 @@ function act(cmd){
  case 'evmethod':evolutionMethod();break
  case 'evcompany':evolutionCompany();break
  case 'mobilemap':case 'network':selectMap(i);break
+ case 'nninspect':if(neural&&page==='map'){nnInspector=i===1;drawPage(true)}break
  case 'nnmotion':{
   nnStill=!nnStill
   const canvas=view.querySelector('.neuralCanvas')

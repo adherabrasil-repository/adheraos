@@ -1,0 +1,99 @@
+/* Inspector inherits the active map gradient. No extra workspace backgrounds. */
+#view .nnInspectorEntry{position:absolute;top:0;right:104px;padding:7px 15px;border:1px solid #fff6;border-radius:999px;color:#fff;background:var(--os-action,linear-gradient(145deg,#193778,#a292b0));font-size:13px;cursor:pointer}
+#view .nnInspectorEntry:hover{filter:brightness(1.16)}
+@container(max-width:500px){#view .nnInspectorEntry{top:85px;left:0;right:auto;font-size:11px;padding:7px 11px}}
+#view .neuralInspectorCanvas{color:#f5f6ff;text-align:left;letter-spacing:-.015em;font-family:inherit;animation:none}
+#view .neuralInspectorCanvas button{font-family:inherit;color:inherit;cursor:pointer}
+#view .neuralInspectorCanvas button:disabled{opacity:.45;cursor:default}
+#view .neuralInspectorCanvas :is(button,select,input):focus-visible{outline:2px solid #dce7ff;outline-offset:3px}
+.niHead{display:flex;align-items:flex-start;justify-content:space-between;padding:0 10px;gap:12px}
+.niHead small,.niGraphTop small,.niDetailTop small,.niExecution>small{font-size:11px;letter-spacing:.10em;color:#e5eaffce}
+.niHead h1{font-size:31px;line-height:1.1;letter-spacing:-.045em;font-weight:510;margin:4px 0}
+.niHead p{margin:7px 0;font-size:14px;color:#e9eeffdb}
+.niHead .niModes{display:flex;align-items:center;gap:6px}
+.niModes button,.niGraphBottom button,.niRun button{border:1px solid #e2eaff59;background:#fff0;border-radius:999px;padding:8px 15px;font-size:13px;white-space:nowrap}
+.niModes button[aria-pressed=true],.niRun .niPrimary{background:var(--os-action,linear-gradient(145deg,#193778,#9e8eaf));border-color:#ffffff29}
+.niModes button:hover,.niGraphBottom button:hover,.niRun button:hover:not(:disabled){background-color:#fff2;filter:brightness(1.1)}
+.niMetrics{display:grid;grid-template-columns:1.2fr .8fr .9fr .7fr 1.25fr;margin:13px 10px 18px;border-top:1px solid #d9e6ff42;border-bottom:1px solid #d9e6ff42;padding:13px 0;gap:12px}
+.niMetrics>div{padding:0 10px;min-width:0}
+.niMetrics>div:first-child{padding-left:0}
+.niMetrics small,.niOutputs small,.niRun label{font-size:11px;color:#e0e7f9c9;display:block;margin-bottom:5px;font-weight:400}
+.niMetrics strong{font-size:20px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.niLayout{display:grid;grid-template-columns:216px minmax(0,716px) 306px;gap:24px;padding:0 10px}
+.niInputs,.niGraph,.niDetail{min-width:0}
+.niInputs h2,.niGraphTop h2,.niDetail h2{font-size:21px;font-weight:500;line-height:1.2;letter-spacing:-.035em;margin:0}
+.niInputs p,.niDetail p,.niCaption{font-size:12px;line-height:1.45;color:#f2f4ffe1;margin:7px 0 12px}
+.niSliders{display:grid;gap:19px;margin:20px 0 22px}
+.niInput{display:flex;flex-direction:column;gap:8px;font-size:13px}
+.niInput>span{display:flex;justify-content:space-between}
+.niInput output{font-family:ui-monospace,monospace;font-size:12px;color:#fff}
+.niInput input{appearance:none;width:100%;height:3px;min-height:3px;max-height:3px;outline:none;border:0;padding:0;margin:4px 0;background:#d9e5ff61;border-radius:5px;cursor:pointer;touch-action:pan-x}
+.niInput input::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border:1px solid #fff;background:#e7ebff;border-radius:50%;box-shadow:0 0 0 4px #e7ebff19}
+.niInput input::-moz-range-thumb{width:14px;height:14px;border:1px solid #fff;background:#e7ebff;border-radius:50%}
+.niRun{display:grid;gap:8px;border-top:1px solid #dce6ff35;padding-top:14px}
+.niRun label{margin:0}.niRun select{width:100%;font:inherit;font-size:13px;background:#20345b72;color:white;border:1px solid #deebff58;border-radius:8px;padding:9px 8px}
+.niRun select option{color:#f4f7ff;background:#172b4d}
+.niRun button{text-align:center}
+.niRun .niPrimary{text-align:left;display:flex;justify-content:space-between}
+.niDeviceNote{font-size:11px;color:#eff3ffcd;line-height:1.4;margin-top:12px}
+.niGraphTop{display:flex;justify-content:space-between;align-items:flex-end;gap:6px}
+.niGraphTop h2{margin:6px 0 0}.niLegend{display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:10px;color:#e9edffe0}
+.niLegend i{width:7px;height:7px;display:inline-block;border-radius:50%;margin-left:3px;background:#b3d9ff}
+.niLegend i:nth-of-type(2){background:#f0b7a3}.niLegend i:nth-of-type(3){background:#96a2be}
+.niStage{width:100%;position:relative;isolation:isolate;margin:13px 0 5px}
+.niStage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.niEdge{fill:none;stroke-width:.75;stroke:#bacdff;opacity:.10;transition:opacity .4s}
+.niEdge.neg{stroke:#ffc6ad}.niEdge.lit{opacity:.22}.niEdge.hot{stroke-width:1.5;opacity:.23}.niEdge.hot.lit{opacity:.94}
+.niSignal{stroke:#fff;stroke-width:1.8;fill:none;stroke-dasharray:4 96;animation:niSignal 1.3s linear infinite}
+@keyframes niSignal{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.niLaneLabel{font:12px system-ui;fill:#f6f6ff}.niLaneCount{font:11px system-ui;fill:#dbe6ffbb}
+#view .niNeuron{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;background:transparent;border:0;padding:0;width:29px;height:29px;border-radius:50%;opacity:.45;z-index:2}
+#view .niNeuron i{width:10px;height:10px;border-radius:50%;background:#b4d8ff;box-shadow:0 0 0 3px #b4d8ff28,0 0 10px #b4d8ff60;transition:opacity .2s}
+#view .niNeuron.neg i{background:#ffc3ad;box-shadow:0 0 0 3px #ffc3ad28,0 0 10px #ffc3ad60}
+#view .niNeuron.zero i{background:#9ba7c4;box-shadow:0 0 0 3px #9ba7c42b}
+#view .niNeuron.lit{opacity:1}
+#view .niNeuron[aria-pressed=true]{border:1px solid #fff;z-index:3;opacity:1}
+#view .niNeuron[aria-pressed=true] i{width:12px;height:12px}
+#view .niNeuron span{position:absolute;left:32px;font-size:11px;font-family:ui-monospace,monospace;color:white;background:#21304ac9;padding:3px 5px;border-radius:3px;pointer-events:none;white-space:nowrap}
+.niGraphBottom{display:flex;gap:5px;align-items:center}
+.niGraphBottom button{padding:6px 12px;font-size:12px}.niGraphBottom button[data-ni=replay]{min-width:142px}.niProgress{font-size:11px;color:#e6edffe0;margin-left:auto}
+.niOutputs{margin-top:14px;padding-top:13px;border-top:1px solid #e4eaff36;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.niOutputValues{display:flex;gap:4px}.niOutputValues button{border:1px solid #e5eaff43;background:#fff0;border-radius:3px;padding:7px 8px;font-size:11px;display:flex;gap:7px;align-items:center}.niOutputValues button[aria-pressed=true]{background:#ffffff25;border-color:#fff}
+.niOutputValues strong{font:12px ui-monospace,monospace;color:#f5f7ff}
+.niTime{text-align:right}.niTime strong{font-size:17px;font-weight:500;white-space:nowrap}.niTime small:last-child{font-size:10px;margin-top:3px;margin-bottom:0}
+.niCaption{margin-top:11px;font-size:11px;color:#edf1ffad}
+.niDetail{border-left:1px solid #e6eaff37;padding-left:17px}
+.niDetailTop{position:relative;padding:0 0 11px;border-bottom:1px solid #e5edff36;min-height:60px}
+.niDetailTop h2{margin-top:7px;max-width:70%}
+.niValue{font-family:ui-monospace,monospace;font-size:18px;position:absolute;right:0;bottom:11px;color:#e8f5ff}
+.niValue.neg,.niCalc td.neg{color:#ffd1bd}.niCalc td.pos{color:#cfecff}.niCalc td.zero{color:#d3dae8}
+.niCalc{width:100%;border-collapse:collapse;font:12px ui-monospace,SFMono-Regular,Consolas,monospace;text-align:right}
+.niCalc th{font-size:10px;font-weight:500;color:#d9e5ffc9;text-align:right;padding:5px 0;border-bottom:1px solid #dce6ff38}
+.niCalc td{padding:5px 0;border-bottom:1px solid #dce6ff19}
+.niCalc :is(td,th):first-child{text-align:left}
+.niSummaries{margin:10px 0}.niSummaries>div,.niExecution>div{display:flex;justify-content:space-between;gap:4px;align-items:center;padding:6px 0;font-size:12px;color:#e9edff}
+.niSummaries strong,.niExecution strong{font:12px ui-monospace,monospace;font-weight:550;color:#fff}
+.niSummaries>div:last-child{border-top:1px solid #e4eaff4a;padding-top:10px}
+.niRounding{display:block;font-size:10px;line-height:1.35;color:#dce6ffbb}
+.niEq{padding:18px 10px;border:1px solid #dce6ff45;font:14px ui-monospace,monospace}
+.niExecution{margin-top:13px;padding-top:10px;border-top:1px solid #dce6ff35}
+.niExecution p{font-size:10px;color:#dce6ffb8;margin:5px 0}
+.niMobile .niHead{display:block;padding:0 10px}
+.niMobile .niHead h1{font-size:27px}.niMobile .niHead p{font-size:12px}
+.niMobile .niModes{margin:9px 0 0}.niMobile .niModes button{padding:6px 12px;font-size:12px}
+.niMobile .niMetrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:10px 0;margin:11px 10px 15px}
+.niMobile .niMetrics>div{padding:0}.niMobile .niMetrics small{font-size:10px}.niMobile .niMetrics strong{font-size:16px}.niMobile .niMetrics>div:last-child{grid-column:span 2}
+.niMobile .niLayout{display:flex;flex-direction:column;gap:22px;padding:0 12px 16px}
+.niMobile .niGraph{order:-1}.niMobile .niGraphTop h2{font-size:19px}.niMobile .niLegend{font-size:9px;gap:4px}
+.niMobile .niStage{margin:11px 0 6px}.niMobile .niNeuron{width:25px!important;height:25px!important}.niMobile .niNeuron i{width:8px!important;height:8px!important}
+.niMobile .niNeuron span{font-size:9px!important;left:20px!important}.niMobile .niNeuron[data-ni-node^="4:"] span{left:auto!important;right:20px}
+.niMobile .niLaneLabel{font-size:12px}
+.niMobile .niOutputValues button{padding:6px 5px;gap:4px}.niMobile .niOutputValues strong{font-size:10px}
+.niMobile .niTime strong{font-size:14px}.niMobile .niTime small{font-size:9px}
+.niMobile .niDetail{border-left:0;border-top:1px solid #dce6ff46;padding:14px 0 0}
+.niMobile .niInputs{border-top:1px solid #dce6ff46;padding-top:15px;order:2}
+.niMobile .niSliders{display:grid;grid-template-columns:1fr 1fr;gap:20px 14px;margin:14px 0}
+.niMobile .niInput input{margin-bottom:6px}.niMobile .niRun{grid-template-columns:1fr 1fr;align-items:center}.niMobile .niRun label{grid-column:1/-1}.niMobile .niRun button[data-ni=reset]{grid-column:1/-1}
+@media(prefers-reduced-motion:reduce){.niSignal{animation:none}}
+#view .niNeuron[data-ni-node^="4:"] span{left:auto;right:32px}
+.niMobile .niNeuron[data-ni-node^="4:"] span{right:20px!important}
