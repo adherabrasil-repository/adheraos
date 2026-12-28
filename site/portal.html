@@ -1022,6 +1022,8 @@ body.sub #modal:has(.accountInfo){background:#191d29;border:0;width:min(430px,92
 .evMobile .evCompetencies{margin-top:7px}
 @media(max-width:515px){body:not(.sub) #nnNav button{padding-inline:7px}}
 </style>
+<link rel="stylesheet" href="/server-map.css">
+<script src="/server-map.js"></script>
 </head>
 <body>
 <div id="sky" aria-hidden="true"></div>
@@ -1372,7 +1374,7 @@ function flowDraw(center){
  if(center)centerCamera();else paintCamera()
 }
 let computeMap=false,computeClient=0
-let evolutionMap=false,evolutionGroup=0
+let evolutionMap=false,evolutionGroup=0,serverMap=false
 const evolutionFamilies=[{"title":"Fundamentais","desc":"Infraestrutura e coordenação","items":[["ÆON","Assistente central","Orbit","Entende a necessidade do cliente e consolida evidências e recomendações.","Qualidade da resposta final, rastreabilidade e satisfação em tarefas validadas."],["ÆON Core","Modelos de linguagem","Box","Executa a inferência com modelos locais ou APIs autorizadas e seleciona a capacidade apropriada para cada tarefa.","Precisão, latência e custo por tarefa."],["ÆON Memory","Engenharia do conhecimento","Database","Organiza, recupera e relaciona conhecimento com fontes e permissões.","Cobertura, relevância e precisão da recuperação."],["ÆON Orchestrator","Coordenação","Network","Planeja investigações, distribui tarefas, aplica políticas e reúne os resultados.","Taxa de execução correta e respeito às permissões."],["ÆON Compute","Recursos computacionais","Cpu","Distribui processamento, memória e armazenamento, acompanhando custo e disponibilidade.","Custo por operação, latência e uso dos recursos."],["ÆON Lab","Pesquisa e treinamento","FlaskConical","Experimenta métodos, prepara dados autorizados e compara versões por avaliações.","Melhoria comprovada frente ao modelo anterior e ausência de regressões críticas."],["ÆON Vault","Armazenamento protegido","Lock","Preserva documentos, versões, backups e registros com controle de acesso.","Integridade, recuperação de backups e isolamento de dados."],["ÆON Agents","Administração de agentes","Layers","Mantém o catálogo de agentes, instruções, ferramentas e seus limites.","Confiabilidade do trabalho dos agentes e coordenação entre eles."]]},{"title":"Funcionais","desc":"Problemas das áreas da empresa","items":[["ÆON Strategy","Estratégia executiva","Target","Analisa cenários, prioridades, riscos e retorno de decisões.","Qualidade de recomendações em cenários avaliados."],["ÆON Finance","Gestão financeira","ChartNoAxesColumn","Analisa custos, margens, fluxo de caixa e viabilidade.","Exatidão de cálculos e estimativas verificadas."],["ÆON Operations","Engenharia de operações","Factory","Identifica gargalos, desperdícios e oportunidades de produtividade.","Redução de perdas ou melhoria operacional validada."],["ÆON Marketing","Inteligência de mercado","Megaphone","Avalia campanhas, posicionamento e comportamento de mercado.","Qualidade da análise e resultados medidos em campanhas."],["ÆON Sales","Operações comerciais","BriefcaseBusiness","Analisa propostas, funil de vendas e oportunidades.","Precisão das análises e impacto comercial medido."],["ÆON Tax","Inteligência tributária","FileText","Organiza informações fiscais, simula cenários e subsidia profissionais responsáveis pela revisão.","Exatidão perante fontes oficiais e validação especializada."],["ÆON Legal","Inteligência jurídica","Scale","Auxilia a análise de documentos, cláusulas e obrigações com revisão profissional.","Rastreabilidade, precisão documental e revisão humana."],["ÆON Code","Engenharia de software","CodeXml","Apoia desenvolvimento, integração, diagnóstico e testes de software.","Testes aprovados, segurança e qualidade das entregas."],["ÆON Research","Pesquisa","Search","Localiza estudos, compara fontes e documenta lacunas de conhecimento.","Qualidade e rastreabilidade das fontes."],["ÆON Maintenance","Manutenção","Wrench","Relaciona ordens de serviço, disponibilidade e condições de equipamentos.","Qualidade do diagnóstico e redução de paradas verificadas."],["ÆON Vision","Análise visual","ScanEye","Interpreta imagens autorizadas e sinaliza itens para revisão.","Precisão em conjuntos de imagens de referência."]]},{"title":"Setoriais","desc":"Conhecimento e soluções por setor","items":[["ÆON Mining","Mineração e geologia","Mountain","Analisa produção, características minerais, disponibilidade de ativos e eficiência de processos.","Melhoria validada em produção, custo e segurança."],["ÆON Energy","Energia e distribuição","Zap","Analisa consumo, perdas, geração e eficiência energética.","Precisão de análise e economia energética medida."],["ÆON Agriculture","Agricultura e produção rural","Sprout","Analisa produtividade, insumos e condições de produção.","Qualidade das previsões e ganhos agronômicos verificados."],["ÆON Industry","Processos industriais","Factory","Analisa qualidade, capacidade produtiva, desperdícios e utilização dos equipamentos.","Melhoria de produtividade e redução de defeitos medidas."],["ÆON Logistics","Logística e transporte","Truck","Analisa distribuição, estoque, prazos e custos de transporte.","Melhoria de prazo, custo e nível de serviço."],["ÆON Construction","Engenharia e construção","HardHat","Acompanha planejamento, custos, documentação e qualidade de obras.","Precisão das estimativas e avanço verificado."],["ÆON Aerospace","Tecnologia aeroespacial","Plane","Apoia pesquisa, gestão de ativos, documentação e operações civis.","Confiabilidade das análises e revisão técnica."],["ÆON Healthcare","Operações de saúde","HeartPulse","Apoia gestão administrativa, capacidade operacional e qualidade documental, com revisão de profissionais.","Melhoria operacional comprovada e proteção dos dados."],["ÆON Military","Setor militar e defesa","Shield","Apoia pesquisa institucional, conformidade, logística não operacional, manutenção administrativa e gestão de recursos sob supervisão humana.","Rastreabilidade, confiabilidade documental e conformidade verificadas."]]}]
 const evolutionCompetencies=[["Engenharia computacional","Otimizar custos","Gerenciar infraestrutura, capacidade, latência e custo por operação.","Cpu","Custo por tarefa validada; disponibilidade; tempo de processamento."],["Engenharia do conhecimento","Ampliar a inteligência","Construir conhecimento verificável, conectado e recuperável.","Database","Cobertura das fontes; qualidade, atualidade e precisão da recuperação."],["Engenharia de IA","Resolver problemas","Melhorar a eficácia das soluções, comparando resultados antes e depois.","Orbit","Taxa de resolução, precisão, impacto comprovado e segurança."],["Engenharia especializada","Resolver problemas setoriais","Adaptar métodos, ferramentas e avaliações às operações de cada setor.","Target","Desempenho em problemas inéditos do setor e validação com especialistas."]]
 const maturityCatalog=evolutionFamilies.flatMap(g=>g.items.map(a=>({name:a[0],role:a[1],icon:a[2],description:a[3],evaluation:a[4],family:g.title,level:0})))
@@ -1466,6 +1468,7 @@ function computeLayout(center){
  if(center)centerCamera();else paintCamera()
 }
 function mapMarkup(){
+ if(serverMap)return AdheraServerMap.markup()
  if(evolutionMap)return evolutionMarkup()
  if(computeMap)return '<div class="mapport"><div class="map computeCanvas"></div></div>'
  if(flowLab)return '<div class="mapport"><div class="map flowCanvas"></div></div>'
@@ -1481,6 +1484,14 @@ function mapMarkup(){
 }
 function drawMap(center=false){
  if(!$('.map'))return
+ if(serverMap){
+ const m=view.clientWidth<900,el=view.querySelector('.serverCanvas');
+ const s=AdheraServerMap.render(el,evolutionFamilies,m);
+ canvasWidth=s.width;canvasHeight=s.height;initialY=0;
+ el.style.cssText='width:'+canvasWidth+'px;height:'+canvasHeight+'px;display:block;padding:0;margin:0;max-width:none';
+ baseScale=Math.min(1.15,(view.clientWidth-12)/canvasWidth,(view.clientHeight-8)/canvasHeight);
+ if(center)centerCamera();else paintCamera();return
+ }
  if(evolutionMap)return evolutionLayout(center)
  if(computeMap)return computeLayout(center)
  if(flowLab)return flowDraw(center)
@@ -1856,7 +1867,7 @@ function bindCamera(){
   return [(a.clientX+b.clientX-r.width)/2-r.left,(a.clientY+b.clientY-r.height)/2-r.top,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)]
  }
  view.addEventListener('pointerdown',e=>{
-  if(!canZoom()||e.button!==0||fingers.size>=2||e.target.closest(interactiveField))return
+  if(!canZoom()||e.button!==0||fingers.size>=2||e.target.closest(interactiveField)||e.target.closest('.srvInfo,.srvCrumb,.srvStage button'))return
   if(!fingers.size)skipClick=false
   fingers.set(e.pointerId,e)
   if(fingers.size===2)moving=skipClick=true
@@ -1881,10 +1892,10 @@ function bindCamera(){
  for(const event of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(event,end)
  window.addEventListener('blur',restoreGesture)
  view.addEventListener('click',e=>{
-  if(skipClick&&e.detail){e.preventDefault();e.stopImmediatePropagation();skipClick=false}
+  if(skipClick&&e.detail&&!e.target.closest('.serverCanvas')){e.preventDefault();e.stopImmediatePropagation();skipClick=false}
  },true)
  view.addEventListener('wheel',e=>{
-  if(!canZoom()||e.target.closest('textarea,select'))return
+  if(!canZoom()||e.target.closest('textarea,select,.srvList,.srvPath,.srvMobile .srvInfo'))return
   e.preventDefault()
   const r=view.getBoundingClientRect(),units=e.deltaMode===1?16:e.deltaMode===2?r.height:1
   magnify(Math.exp(-limit(e.deltaY*units*(e.ctrlKey?.009:.0016),.8)),e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)
@@ -1960,7 +1971,7 @@ function navigate(n,update=true){
 }
 function render(){
  setAppearance()
- $('#nnNav').innerHTML=page==='map'?'<button data-do="network:0" aria-pressed="'+(!neural&&!architecture&&!flowLab&&!computeMap&&!evolutionMap)+'">Organograma</button><button data-do="network:1" aria-pressed="'+neural+'">Rede neural</button><button data-do="network:2" aria-pressed="'+architecture+'">Arquitetura</button><button data-do="network:3" aria-pressed="'+flowLab+'">Laboratório</button><button data-do="network:4" aria-pressed="'+computeMap+'">ÆON Compute</button><button data-do="network:5" aria-pressed="'+evolutionMap+'">Evolução</button>':''
+ $('#nnNav').innerHTML=page==='map'?'<button data-do="network:0" aria-pressed="'+(!neural&&!architecture&&!flowLab&&!computeMap&&!evolutionMap&&!serverMap)+'">Organograma</button><button data-do="network:1" aria-pressed="'+neural+'">Rede neural</button><button data-do="network:2" aria-pressed="'+architecture+'">Arquitetura</button><button data-do="network:3" aria-pressed="'+flowLab+'">Laboratório</button><button data-do="network:4" aria-pressed="'+computeMap+'">ÆON Compute</button><button data-do="network:5" aria-pressed="'+evolutionMap+'">Evolução</button><button data-do="network:6" aria-pressed="'+serverMap+'">Servidor</button>':''
  if(page==='map'){
   const tabs=$('#nnNav'),activeTab=tabs.querySelector('[aria-pressed=true]')
   tabs.scrollLeft=activeTab.offsetLeft-(tabs.clientWidth-activeTab.offsetWidth)/2
@@ -1984,7 +1995,7 @@ function render(){
  $('#dock').innerHTML=page==='map'?`<div class="pills panelSwitch">${switcher}</div>
  ${composer()}
  <div class="panelCamera glass">
- <button ${neural||architecture||flowLab||computeMap||evolutionMap?'hidden':''} class="icon" title="Onde opera" data-do="hardware" aria-label="Onde opera" aria-pressed="${showHardware}">${ic('Server',16)}</button>${toolbar}</div>`:`<div class="pills panelSwitch">${switcher}</div>
+ <button ${neural||architecture||flowLab||computeMap||evolutionMap||serverMap?'hidden':''} class="icon" title="Onde opera" data-do="hardware" aria-label="Onde opera" aria-pressed="${showHardware}">${ic('Server',16)}</button>${toolbar}</div>`:`<div class="pills panelSwitch">${switcher}</div>
  ${composer()}
  <div class="panelCamera glass">${iconButton('Ajuda','help','CircleHelp','icon')}${toolbar}</div>`
  applySelectionLight($('#top'));applySelectionLight($('#dock'))
@@ -2083,7 +2094,7 @@ function act(cmd){
  case 'evcompetency':evolutionCompetency(i);break
  case 'evmethod':evolutionMethod();break
  case 'evcompany':evolutionCompany();break
- case 'network':evolutionMap=i===5;computeMap=i===4;flowPause();setupView=true;flowLab=i===3;architecture=i===2;neural=i===1;render();break
+ case 'network':serverMap=i===6;evolutionMap=i===5;computeMap=i===4;flowPause();setupView=true;flowLab=i===3;architecture=i===2;neural=i===1;render();break
  case 'nnmotion':{
   nnStill=!nnStill
   const canvas=view.querySelector('.neuralCanvas')
