@@ -21,3 +21,16 @@ test('project gradient paints only the progress arc, preserving percentage and t
   for(const x of ['Start','Mid','End'])assert(markup.includes('class="homeChart'+x+'"'));
  }
 });
+
+test('impact columns use equal width rectangular tracks with a shared baseline',()=>{
+ assert(html.includes('grid-auto-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)'));
+ assert(html.includes('position:absolute;bottom:0;left:0;width:100%;border-radius:0;box-shadow:none;transform:none'));
+ assert(html.includes('#homeImpact .impactBars button:active{transform:none}'));
+ const code=html.slice(html.indexOf('function impactBlock(){'),html.indexOf('function panel(){'));
+ const ctx={period:0,impactMetric:0,impactData:[[[11200,15230,12800,21100,27100],[18,26,22,37,45]]]};
+ const render=vm.runInNewContext(code+'\nimpactBlock',ctx);
+ const markup=render();
+ assert.equal((markup.match(/class="impactTrack"/g)||[]).length,5);
+ assert.equal((markup.match(/height:100%/g)||[]).length,1);
+ assert(markup.includes('aria-label="Dias 1–6 · R$'));
+});
