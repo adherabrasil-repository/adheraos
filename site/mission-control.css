@@ -1,0 +1,72 @@
+/* Mission Control uses the map's existing theme variables, flat outlines and rounded controls. */
+#view .mcCanvas{font-family:inherit;letter-spacing:-.012em;color:#fff;text-align:left;animation:none}
+#view .mcCanvas button{font-family:inherit;color:inherit;cursor:pointer}
+#view .mcCanvas button:disabled{opacity:.42;cursor:default}
+#view .mcCanvas :is(button,input,textarea):focus-visible{outline:2px solid #fff;outline-offset:3px}
+.mcHeader{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:4px 10px 14px}
+.mcHeader small,.mcDetailTitle small{font-size:11px;letter-spacing:.105em;color:#e8efffca}
+.mcHeader h1{font-size:34px;font-weight:510;line-height:1.08;letter-spacing:-.045em;margin:6px 0 0}
+.mcHeader p{font-size:13px;color:#f1f4ffe0;margin:7px 0 0}
+.mcMetrics{display:flex;gap:29px;flex:none;padding:0 0 3px}
+.mcMetrics small{display:block;letter-spacing:0;font-size:11px}
+.mcMetrics strong{display:block;font-weight:500;font-size:25px;font-variant-numeric:tabular-nums;margin-top:4px}
+.mcBrief{padding:12px 10px 14px;border-top:1px solid #fff4;border-bottom:1px solid #fff4;display:grid;grid-template-columns:1fr .7fr 1.25fr 1.8fr;gap:12px;align-items:start}
+.mcCanvas label{display:block;color:#f1f4ffe0;font-size:11px;font-weight:500}
+.mcCanvas :is(input,textarea){display:block;width:100%;box-sizing:border-box;min-width:0;min-height:39px;color:#fff;background:#17263e26;border:1px solid #fff5;border-radius:2px;font-family:inherit;font-size:13px;line-height:1.4;padding:9px;margin:5px 0 0;resize:vertical}
+.mcCanvas :is(input,textarea):disabled{opacity:.76}
+.mcCanvas textarea::placeholder{color:#e4e9ffd0}
+.mcBody{display:grid;grid-template-columns:minmax(0,900px) minmax(0,1fr);gap:24px;padding:20px 10px 12px}
+.mcGraph,.mcDetail,.mcJournal{min-width:0}
+.mcSectionHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mcSectionHead h2,.mcDetail h2{font-size:19px;font-weight:500;letter-spacing:-.035em;margin:0}
+.mcSectionHead span{font-size:11px;color:#eff3ffdc;display:flex;align-items:center;gap:6px}
+.mcLegendDot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#c8e7ff}
+.mcStage{position:relative;isolation:isolate;width:100%;margin:12px 0 4px}
+.mcWires{position:absolute;inset:0;width:100%;height:100%;color:#e6edff9c;pointer-events:none;overflow:visible}
+.mcWire{fill:none;stroke:#e6edff75;stroke-width:1;vector-effect:non-scaling-stroke}
+.mcWire.done{stroke:#eaf5ffab}.mcWire.live{stroke:#f5faff;stroke-width:1.35}
+.mcPulse{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:8 92;animation:mcSignal 1.5s linear infinite;vector-effect:non-scaling-stroke}
+@keyframes mcSignal{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+#view .mcNode{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;text-align:left;padding:9px 10px;background:#0d203a24;border:1px solid #e7efff64;border-radius:1px;box-shadow:none;transition:background .2s,border-color .2s}
+#view .mcNode:is(:hover,[aria-pressed=true]){background:#ffffff1e;border-color:#f3f6ff}
+#view .mcNode.running{background:#d7e8ff1b;border-color:#f0f8ff}
+#view .mcNode.review{border-color:#ffe0c4;background:#ffd7b81c}
+#view .mcNode strong{display:block;font-size:14px;font-weight:600;line-height:1.08;white-space:normal}
+#view .mcNode small{font-size:11px;color:#edf2ffdc;line-height:1.2}
+.mcNodeStatus{display:flex;align-items:center;gap:5px;font-size:9px;line-height:1;letter-spacing:.015em;color:#ecf2ffb0}
+.mcNodeStatus i{width:6px;height:6px;border-radius:50%;background:#c3cbd482}
+.mcNode.running .mcNodeStatus i{background:#cdeaff;box-shadow:0 0 6px #cdeaff;animation:mcBlink 1.2s ease-in-out infinite alternate}
+.mcNode.done .mcNodeStatus i{background:#a9e5cd}.mcNode.review .mcNodeStatus i{background:#ffe1bd}
+@keyframes mcBlink{to{opacity:.45}}
+.mcControls,.mcReview>div{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.mcControls button,.mcReview button{border:1px solid #ffffff67;background:transparent;border-radius:999px;padding:8px 14px;font-size:12px;line-height:1.2;white-space:nowrap}
+.mcControls .mcPrimary,.mcReview .mcPrimary{background:var(--os-action);border-color:#fff9}
+.mcControls button:hover:not(:disabled),.mcReview button:hover:not(:disabled){background:var(--os-action);border-color:#fffc}
+.mcNotice{font-size:11px;line-height:1.4;color:#f0f4ffcf;margin:9px 0 0;min-height:15px}
+.mcDetail{padding-left:18px;border-left:1px solid #ffffff40;max-height:422px;overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff66 transparent;overscroll-behavior:contain}
+.mcDetailTitle{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.mcDetailTitle h2{margin-top:5px}
+.mcDetailVersion{border:1px solid #fff5;padding:4px 7px;border-radius:3px;font-size:11px}
+.mcDetail>p{font-size:12px;margin:7px 0 13px;color:#eef1ffdf}
+.mcDetail dl{margin:0;padding:9px 0;border-top:1px solid #fff4;display:grid;gap:5px}
+.mcDetail dt{font-size:10px;color:#e0e7fbc9}
+.mcDetail dd{font-size:12px;margin:0 0 5px;line-height:1.4;overflow-wrap:anywhere}
+.mcDetail code{font:11px ui-monospace,monospace;color:#eaf0ff}
+.mcDetail .mcPending{border-top:1px solid #fff4;padding-top:10px}
+.mcArtifact{border-top:1px solid #fff4;padding:12px 0 0}
+.mcArtifact h3{font-size:15px;margin:0;font-weight:550}.mcArtifact p{font-size:12px;line-height:1.45;margin:10px 0;overflow-wrap:anywhere}.mcArtifact b{font-size:11px;color:#e0e7fbc9;font-weight:500}
+.mcReview{border-top:1px solid #fff4;padding-top:11px}.mcReview>div{margin-top:8px}
+.mcJournal{padding:10px 10px 4px;border-top:1px solid #fff4}
+.mcEvents{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:0}
+.mcEvents li{display:grid;grid-template-columns:70px 145px 1fr;gap:12px;padding:6px 0;border-top:1px solid #fff2;font-size:11px;line-height:1.35;color:#f0f4ffda}
+.mcEvents strong{font-weight:500;color:#fff}.mcEvents time{font-variant-numeric:tabular-nums;color:#edf3ffb8}
+.mcEvents .mcEmpty{display:block;border:0;padding:7px 0}
+.mcMobile .mcHeader{display:block;padding:0 10px 13px}
+.mcMobile .mcHeader h1{font-size:29px}.mcMobile .mcHeader p{font-size:12px}.mcMobile .mcMetrics{justify-content:space-between;margin-top:13px;gap:5px}.mcMobile .mcMetrics strong{font-size:22px}
+.mcMobile .mcBrief{grid-template-columns:1fr 1fr;gap:9px}.mcMobile .mcBrief label:nth-child(n+3){grid-column:1/-1}
+.mcMobile .mcBody{display:block;padding:15px 8px 12px}.mcMobile .mcStage{margin:12px 0}
+.mcMobile .mcNode{gap:5px;padding:8px}.mcMobile .mcNode strong{font-size:13px}
+.mcMobile .mcDetail{border-left:0;border-top:1px solid #fff4;padding:13px 2px 0;margin-top:14px;max-height:none;overflow:visible}
+.mcMobile .mcEvents li{grid-template-columns:64px 1fr;gap:4px 7px}.mcMobile .mcEvents li span{grid-column:2}
+.mcMobile .mcEvents .mcEmpty{display:block}.mcMobile .mcControls button{padding:8px 11px}
+@media(prefers-reduced-motion:reduce){.mcPulse,.mcNodeStatus i{animation:none!important}.mcNode{transition:none!important}}

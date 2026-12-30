@@ -1036,6 +1036,8 @@ body[data-theme=peach] #view[data-page=panel]{--home-chart-start:#657894;--home-
 <script src="/server-map.js"></script>
 <link rel="stylesheet" href="/neural-inspector.css?v=1">
 <script src="/neural-inspector.js?v=1"></script>
+<link rel="stylesheet" href="/mission-control.css?v=1">
+<script src="/mission-control.js?v=1"></script>
 <link rel="stylesheet" href="/mobile-nav.css?v=20261228-tree2"><script src="/mobile-nav.js?v=20261228-tree2"></script>
 <script src="/mobile-gestures.js?v=20261228-edge2"></script>
 </head>
@@ -1412,7 +1414,7 @@ function flowDraw(center){
  if(center)centerCamera();else paintCamera()
 }
 let computeMap=false,computeClient=0
-let evolutionMap=false,evolutionGroup=0,serverMap=false
+let evolutionMap=false,evolutionGroup=0,serverMap=false,missionMap=false
 const evolutionFamilies=[{"title":"Fundamentais","desc":"Infraestrutura e coordenação","items":[["ÆON","Assistente central","Orbit","Entende a necessidade do cliente e consolida evidências e recomendações.","Qualidade da resposta final, rastreabilidade e satisfação em tarefas validadas."],["ÆON Core","Modelos de linguagem","Box","Executa a inferência com modelos locais ou APIs autorizadas e seleciona a capacidade apropriada para cada tarefa.","Precisão, latência e custo por tarefa."],["ÆON Memory","Engenharia do conhecimento","Database","Organiza, recupera e relaciona conhecimento com fontes e permissões.","Cobertura, relevância e precisão da recuperação."],["ÆON Orchestrator","Coordenação","Network","Planeja investigações, distribui tarefas, aplica políticas e reúne os resultados.","Taxa de execução correta e respeito às permissões."],["ÆON Compute","Recursos computacionais","Cpu","Distribui processamento, memória e armazenamento, acompanhando custo e disponibilidade.","Custo por operação, latência e uso dos recursos."],["ÆON Lab","Pesquisa e treinamento","FlaskConical","Experimenta métodos, prepara dados autorizados e compara versões por avaliações.","Melhoria comprovada frente ao modelo anterior e ausência de regressões críticas."],["ÆON Vault","Armazenamento protegido","Lock","Preserva documentos, versões, backups e registros com controle de acesso.","Integridade, recuperação de backups e isolamento de dados."],["ÆON Agents","Administração de agentes","Layers","Mantém o catálogo de agentes, instruções, ferramentas e seus limites.","Confiabilidade do trabalho dos agentes e coordenação entre eles."]]},{"title":"Funcionais","desc":"Problemas das áreas da empresa","items":[["ÆON Strategy","Estratégia executiva","Target","Analisa cenários, prioridades, riscos e retorno de decisões.","Qualidade de recomendações em cenários avaliados."],["ÆON Finance","Gestão financeira","ChartNoAxesColumn","Analisa custos, margens, fluxo de caixa e viabilidade.","Exatidão de cálculos e estimativas verificadas."],["ÆON Operations","Engenharia de operações","Factory","Identifica gargalos, desperdícios e oportunidades de produtividade.","Redução de perdas ou melhoria operacional validada."],["ÆON Marketing","Inteligência de mercado","Megaphone","Avalia campanhas, posicionamento e comportamento de mercado.","Qualidade da análise e resultados medidos em campanhas."],["ÆON Sales","Operações comerciais","BriefcaseBusiness","Analisa propostas, funil de vendas e oportunidades.","Precisão das análises e impacto comercial medido."],["ÆON Tax","Inteligência tributária","FileText","Organiza informações fiscais, simula cenários e subsidia profissionais responsáveis pela revisão.","Exatidão perante fontes oficiais e validação especializada."],["ÆON Legal","Inteligência jurídica","Scale","Auxilia a análise de documentos, cláusulas e obrigações com revisão profissional.","Rastreabilidade, precisão documental e revisão humana."],["ÆON Code","Engenharia de software","CodeXml","Apoia desenvolvimento, integração, diagnóstico e testes de software.","Testes aprovados, segurança e qualidade das entregas."],["ÆON Research","Pesquisa","Search","Localiza estudos, compara fontes e documenta lacunas de conhecimento.","Qualidade e rastreabilidade das fontes."],["ÆON Maintenance","Manutenção","Wrench","Relaciona ordens de serviço, disponibilidade e condições de equipamentos.","Qualidade do diagnóstico e redução de paradas verificadas."],["ÆON Vision","Análise visual","ScanEye","Interpreta imagens autorizadas e sinaliza itens para revisão.","Precisão em conjuntos de imagens de referência."]]},{"title":"Setoriais","desc":"Conhecimento e soluções por setor","items":[["ÆON Mining","Mineração e geologia","Mountain","Analisa produção, características minerais, disponibilidade de ativos e eficiência de processos.","Melhoria validada em produção, custo e segurança."],["ÆON Energy","Energia e distribuição","Zap","Analisa consumo, perdas, geração e eficiência energética.","Precisão de análise e economia energética medida."],["ÆON Agriculture","Agricultura e produção rural","Sprout","Analisa produtividade, insumos e condições de produção.","Qualidade das previsões e ganhos agronômicos verificados."],["ÆON Industry","Processos industriais","Factory","Analisa qualidade, capacidade produtiva, desperdícios e utilização dos equipamentos.","Melhoria de produtividade e redução de defeitos medidas."],["ÆON Logistics","Logística e transporte","Truck","Analisa distribuição, estoque, prazos e custos de transporte.","Melhoria de prazo, custo e nível de serviço."],["ÆON Construction","Engenharia e construção","HardHat","Acompanha planejamento, custos, documentação e qualidade de obras.","Precisão das estimativas e avanço verificado."],["ÆON Aerospace","Tecnologia aeroespacial","Plane","Apoia pesquisa, gestão de ativos, documentação e operações civis.","Confiabilidade das análises e revisão técnica."],["ÆON Healthcare","Operações de saúde","HeartPulse","Apoia gestão administrativa, capacidade operacional e qualidade documental, com revisão de profissionais.","Melhoria operacional comprovada e proteção dos dados."],["ÆON Military","Setor militar e defesa","Shield","Apoia pesquisa institucional, conformidade, logística não operacional, manutenção administrativa e gestão de recursos sob supervisão humana.","Rastreabilidade, confiabilidade documental e conformidade verificadas."]]}]
 const evolutionCompetencies=[["Engenharia computacional","Otimizar custos","Gerenciar infraestrutura, capacidade, latência e custo por operação.","Cpu","Custo por tarefa validada; disponibilidade; tempo de processamento."],["Engenharia do conhecimento","Ampliar a inteligência","Construir conhecimento verificável, conectado e recuperável.","Database","Cobertura das fontes; qualidade, atualidade e precisão da recuperação."],["Engenharia de IA","Resolver problemas","Melhorar a eficácia das soluções, comparando resultados antes e depois.","Orbit","Taxa de resolução, precisão, impacto comprovado e segurança."],["Engenharia especializada","Resolver problemas setoriais","Adaptar métodos, ferramentas e avaliações às operações de cada setor.","Target","Desempenho em problemas inéditos do setor e validação com especialistas."]]
 const maturityCatalog=evolutionFamilies.flatMap(g=>g.items.map(a=>({name:a[0],role:a[1],icon:a[2],description:a[3],evaluation:a[4],family:g.title,level:0})))
@@ -1506,6 +1508,7 @@ function computeLayout(center){
  if(center)centerCamera();else paintCamera()
 }
 function mapMarkup(){
+ if(missionMap)return AdheraMissionControl.markup()
  if(serverMap)return AdheraServerMap.markup()
  if(evolutionMap)return evolutionMarkup()
  if(computeMap)return '<div class="mapport"><div class="map computeCanvas"></div></div>'
@@ -1533,8 +1536,30 @@ function fitServerMobile(el,reset){
  else if(previous!==canvasHeight)panY+=(canvasHeight-previous)*zoom/2;
  paintCamera()
 }
+function missionDraw(center){
+ const el=view.querySelector('.mcCanvas'),mobile=view.clientWidth<900
+ if(!el)return
+ let queued=false
+ const measure=()=>Math.ceil(Math.max(...Array.from(el.children).map(c=>c.offsetTop+c.offsetHeight)))+16
+ const relayout=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{
+  queued=false;if(!el.isConnected||!missionMap||page!=='map')return
+  const h=measure();if(!Number.isFinite(h)||h<200||h===canvasHeight)return
+  const delta=h-canvasHeight;canvasHeight=h;el.style.height=h+'px'
+  initialY=mobile?Math.max(0,(h*baseScale-view.clientHeight)/2):0
+  if(mobile)panY+=delta*zoom/2
+  paintCamera()
+ })}
+ const dims=AdheraMissionControl.render(el,mobile,relayout)
+ canvasWidth=dims.width
+ el.style.cssText='width:'+canvasWidth+'px;height:auto;max-width:none;display:block;padding:0;margin:0'
+ canvasHeight=measure();el.style.height=canvasHeight+'px'
+ baseScale=mobile?Math.min(1.05,(view.clientWidth-16)/canvasWidth):Math.min(1.1,(view.clientWidth-20)/canvasWidth,(view.clientHeight-12)/canvasHeight)
+ initialY=mobile?Math.max(0,(canvasHeight*baseScale-view.clientHeight)/2):0
+ if(center)centerCamera();else paintCamera()
+}
 function drawMap(center=false){
  if(!$('.map'))return
+ if(missionMap)return missionDraw(center)
  if(serverMap){
  const m=view.clientWidth<900,el=view.querySelector('.serverCanvas');
  const layout=()=>requestAnimationFrame(()=>{if(page==='map'&&serverMap&&el.isConnected&&isMobileCamera())fitServerMobile(el,false)});
@@ -1890,7 +1915,7 @@ function paintCamera(){
  const map=view.querySelector('.map,.panelBoard')
  if(!map)return
  const w=view.clientWidth,h=view.clientHeight
- if((page!=='map'&&innerWidth<960)||((serverMap||(neural&&nnInspector))&&page==='map'&&isMobileCamera())){
+ if((page!=='map'&&innerWidth<960)||((missionMap||serverMap||(neural&&nnInspector))&&page==='map'&&isMobileCamera())){
   panX=limit(panX,Math.max(0,(canvasWidth*zoom-w)/2+12))
   panY=limit(panY,Math.max(0,(canvasHeight*zoom-h)/2))
  }else{
@@ -1963,7 +1988,8 @@ function bindCamera(){
   return [(a.clientX+b.clientX-r.width)/2-r.left,(a.clientY+b.clientY-r.height)/2-r.top,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)]
  }
  view.addEventListener('pointerdown',e=>{
-  if((isMobileCamera()&&e.pointerType==='touch')||!canZoom()||e.button!==0||fingers.size>=2||e.target.closest(interactiveField)||e.target.closest('.srvInfo,.srvLeft,.srvHead,.srvCrumb,.srvStage button,.niNeuron,.niGraphBottom button,.niInputs button,.niOutputValues button,.niModes button'))return
+  if(e.target.closest('.mcCanvas button')&&!fingers.size)skipClick=false
+  if((isMobileCamera()&&e.pointerType==='touch')||!canZoom()||e.button!==0||fingers.size>=2||e.target.closest(interactiveField)||e.target.closest('.srvInfo,.srvLeft,.srvHead,.srvCrumb,.srvStage button,.niNeuron,.niGraphBottom button,.niInputs button,.niOutputValues button,.niModes button,.mcCanvas button,.mcDetail'))return
   if(!fingers.size)skipClick=false
   fingers.set(e.pointerId,e)
   if(fingers.size===2)moving=skipClick=true
@@ -1991,7 +2017,7 @@ function bindCamera(){
   if(skipClick&&e.detail&&(isMobileCamera()||!e.target.closest('.serverCanvas'))){e.preventDefault();e.stopImmediatePropagation();skipClick=false}
  },true)
  view.addEventListener('wheel',e=>{
-  if(!canZoom()||e.target.closest('textarea,select,.srvList,.srvPath,.srvTimeline,.srvMobile .srvInfo'))return
+  if(!canZoom()||e.target.closest('textarea,select,.srvList,.srvPath,.srvTimeline,.srvMobile .srvInfo,.mcCanvas:not(.mcMobile) .mcDetail'))return
   e.preventDefault()
   const r=view.getBoundingClientRect(),units=e.deltaMode===1?16:e.deltaMode===2?r.height:1
   magnify(Math.exp(-limit(e.deltaY*units*(e.ctrlKey?.009:.0016),.8)),e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)
@@ -2056,7 +2082,7 @@ function moduleItem(n){return item(names[n],{panel:'Visão executiva',projects:'
 const composer=(dialog=false)=>`<form class="compose" data-form="ask">${dialog?'':mark(23)}<input name="q" autocomplete="off" aria-label="Pergunta para o ÆON" placeholder="${innerWidth<620?'Pergunte ao ÆON...':'Pergunte ao ÆON sobre sua operação...'}" maxlength="750" value="${dialog?'':esc(draftText)}"><button type="button" class="icon" aria-label="Sugestões de perguntas" title="Sugestões de perguntas" data-do="suggest">${ic('Lightbulb',19)}</button><button class="send" aria-label="Enviar pergunta">${ic('ArrowUp',21)}</button></form>`
 function stop(){clearInterval(run);run=null}
 function navigate(n,update=true){
- AdheraNeuralInspector.stop();AdheraServerMap.stop();AdheraMobileNav.close();
+ AdheraMissionControl.stop();AdheraNeuralInspector.stop();AdheraServerMap.stop();AdheraMobileNav.close();
  settingsTopic='menu'
  flowPause()
  if(n==='home')n='panel'
@@ -2067,9 +2093,9 @@ function navigate(n,update=true){
  render();view.scrollTo(0,0)
 }
 function render(){
- AdheraNeuralInspector.stop();AdheraServerMap.stop();
+ AdheraMissionControl.stop();AdheraNeuralInspector.stop();AdheraServerMap.stop();
  setAppearance()
- $('#nnNav').innerHTML=page==='map'?'<button data-do="network:0" aria-pressed="'+(!neural&&!architecture&&!flowLab&&!computeMap&&!evolutionMap&&!serverMap)+'">Organograma</button><button data-do="network:1" aria-pressed="'+neural+'">Rede neural</button><button data-do="network:2" aria-pressed="'+architecture+'">Arquitetura</button><button data-do="network:3" aria-pressed="'+flowLab+'">Laboratório</button><button data-do="network:4" aria-pressed="'+computeMap+'">ÆON Compute</button><button data-do="network:5" aria-pressed="'+evolutionMap+'">Evolução</button><button data-do="network:6" aria-pressed="'+serverMap+'">Servidor</button>':''
+ $('#nnNav').innerHTML=page==='map'?'<button data-do="network:0" aria-pressed="'+(!neural&&!architecture&&!flowLab&&!computeMap&&!evolutionMap&&!serverMap&&!missionMap)+'">Organograma</button><button data-do="network:1" aria-pressed="'+neural+'">Rede neural</button><button data-do="network:2" aria-pressed="'+architecture+'">Arquitetura</button><button data-do="network:3" aria-pressed="'+flowLab+'">Laboratório</button><button data-do="network:4" aria-pressed="'+computeMap+'">ÆON Compute</button><button data-do="network:5" aria-pressed="'+evolutionMap+'">Evolução</button><button data-do="network:6" aria-pressed="'+serverMap+'">Servidor</button><button data-do="network:7" aria-pressed="'+missionMap+'">Mission Control</button>':''
  if(page==='map'){
   const tabs=$('#nnNav'),activeTab=tabs.querySelector('[aria-pressed=true]')
   tabs.scrollLeft=activeTab.offsetLeft-(tabs.clientWidth-activeTab.offsetWidth)/2
@@ -2093,16 +2119,16 @@ function render(){
  $('#dock').innerHTML=page==='map'?`<div class="pills panelSwitch">${switcher}</div>
  ${composer()}
  <div class="panelCamera glass">
- <button ${neural||architecture||flowLab||computeMap||evolutionMap||serverMap?'hidden':''} class="icon" title="Onde opera" data-do="hardware" aria-label="Onde opera" aria-pressed="${showHardware}">${ic('Server',16)}</button>${toolbar}</div>`:`<div class="pills panelSwitch">${switcher}</div>
+ <button ${neural||architecture||flowLab||computeMap||evolutionMap||serverMap||missionMap?'hidden':''} class="icon" title="Onde opera" data-do="hardware" aria-label="Onde opera" aria-pressed="${showHardware}">${ic('Server',16)}</button>${toolbar}</div>`:`<div class="pills panelSwitch">${switcher}</div>
  ${composer()}
  <div class="panelCamera glass">${iconButton('Ajuda','help','CircleHelp','icon')}${toolbar}</div>`
  applySelectionLight($('#top'));applySelectionLight($('#dock'))
  renderMobileNav();drawPage(true)
 }
 function renderMobileNav(){
- const namesMap=['Organograma','Rede neural','Arquitetura','Laboratório','ÆON Compute','Evolução','Servidor']
- const iconsMap=['Network','Orbit','Layers','FlaskConical','Cpu','ChartSpline','Server']
- const activeMap=serverMap?6:evolutionMap?5:computeMap?4:flowLab?3:architecture?2:neural?1:0
+ const namesMap=['Organograma','Rede neural','Arquitetura','Laboratório','ÆON Compute','Evolução','Servidor','Mission Control']
+ const iconsMap=['Network','Orbit','Layers','FlaskConical','Cpu','ChartSpline','Server','Network']
+ const activeMap=missionMap?7:serverMap?6:evolutionMap?5:computeMap?4:flowLab?3:architecture?2:neural?1:0
  const nm=esc(profile.contact_name||profile.company_name||first||'Cliente')
  const label=page==='map'?namesMap[activeMap]:page==='panel'?'Home':names[page]
  const btn=(text,action,icon,on=false)=>'<button data-do="'+action+'" '+(on?'aria-current="page"':'')+'>'+ic(icon,19)+'<span>'+esc(text)+'</span></button>'
@@ -2125,13 +2151,13 @@ function renderMobileNav(){
  AdheraMobileNav.render({bar,drawer,mode:page==='map'?'map':'panel'})
 }
 function selectMap(i){
- if(!Number.isInteger(i)||i<0||i>6)return;
- AdheraServerMap.stop();
- serverMap=i===6;evolutionMap=i===5;computeMap=i===4;flowPause();setupView=true;flowLab=i===3;architecture=i===2;neural=i===1;
+ if(!Number.isInteger(i)||i<0||i>7)return;
+ AdheraMissionControl.stop();AdheraServerMap.stop();
+ missionMap=i===7;serverMap=i===6;evolutionMap=i===5;computeMap=i===4;flowPause();setupView=true;flowLab=i===3;architecture=i===2;neural=i===1;
  if(page==='map'){render();view.scrollTo(0,0)}else navigate('map');
 }
 function drawPage(reset=false){
- AdheraNeuralInspector.stop();restoreGesture();skipClick=false;followBoard.disconnect()
+ AdheraMissionControl.stop();AdheraNeuralInspector.stop();restoreGesture();skipClick=false;followBoard.disconnect()
  view.dataset.page=page;view.classList.toggle('nativeServer',page==='map'&&serverMap);view.innerHTML=page==='map'?mapMarkup():'<div class="wrap">'+modules()+'</div>'
  applySelectionLight(view)
  if(page!=='map')view.firstElementChild.classList.add('panelBoard')

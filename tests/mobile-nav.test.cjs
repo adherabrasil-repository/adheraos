@@ -5,7 +5,7 @@ const css=fs.readFileSync(__dirname+'/../site/mobile-nav.css','utf8');
 const render=portal.slice(portal.indexOf('function renderMobileNav(){'),portal.indexOf('function selectMap(i){'));
 function getMarkup(page='panel'){
  let value;
- const c={page,profile:{contact_name:'Adhera'},first:'Adhera',serverMap:false,evolutionMap:false,computeMap:false,flowLab:false,architecture:false,neural:false,
+ const c={page,profile:{contact_name:'Adhera'},first:'Adhera',missionMap:false,serverMap:false,evolutionMap:false,computeMap:false,flowLab:false,architecture:false,neural:false,
   esc:s=>String(s),ic:s=>'<i>'+s+'</i>',mark:()=>'',avatar:()=>'',AdheraMobileNav:{render:x=>value=x}};
  vm.runInNewContext(portal.split('\n').filter(l=>l.startsWith('const names=')||l.startsWith('const modIcon=')||l.startsWith('const ids=Object.keys(names),nav=')).join('\n')+'\n'+render+'\nrenderMobileNav()',c);
  return value;
@@ -22,7 +22,7 @@ test('top selectors retain direct navigation and only the selected tree is prese
  }
  assert(panel.includes('data-mobile-expand="intelligence"'));assert(panel.includes('data-do="go:memory"'));assert(panel.includes('data-do="go:agents"'));
  assert(!panel.includes('data-do="mobilemap:1"'));assert(map.includes('data-do="mobilemap:1"'));
- assert(map.includes('data-do="mobilemap:6"'));
+ assert(map.includes('data-do="mobilemap:6"'));assert(map.includes('data-do="mobilemap:7"'));
 });
 test('fixed row and icon columns align text regardless of label width',()=>{
  assert(css.includes('grid-template-columns:22px minmax(0,1fr)'));
