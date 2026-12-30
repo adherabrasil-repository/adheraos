@@ -70,3 +70,125 @@
 .mcMobile .mcEvents li{grid-template-columns:64px 1fr;gap:4px 7px}.mcMobile .mcEvents li span{grid-column:2}
 .mcMobile .mcEvents .mcEmpty{display:block}.mcMobile .mcControls button{padding:8px 11px}
 @media(prefers-reduced-motion:reduce){.mcPulse,.mcNodeStatus i{animation:none!important}.mcNode{transition:none!important}}
+
+/* Mission inspector, pinned workflows and accounting. */
+.mcHeader{padding-bottom:11px}
+.mcHeader .mcMetrics{gap:23px}
+.mcMetrics strong{font-size:22px}
+.mcMetrics>div:nth-child(n+3) strong{font-size:19px}
+.mcPresets{padding:0 10px 12px;display:flex;gap:12px;align-items:center}
+.mcPresets>span{font-size:11px;color:#edf3ffc2;white-space:nowrap}
+.mcPresetRail{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.mcPresetRail button{border:1px solid transparent;background:transparent;border-radius:999px;padding:6px 11px;font-size:12px;line-height:1.3}
+.mcPresetRail button span{font-size:13px;opacity:.8;margin-right:3px}
+.mcPresetRail button[aria-pressed=true]{border-color:#fff7;background:var(--os-action)}
+.mcPresetRail button:not([aria-pressed=true]):hover:not(:disabled){border-color:#fff6;background:#ffffff11}
+#view .mcPresetRail button[aria-pressed=true]:disabled{opacity:1}
+.mcNodeStatus{width:100%;white-space:nowrap}
+.mcNodeCost{margin-left:auto;font-size:9px;font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:#e9f3ffb5}
+.mcDetail{max-height:464px;scrollbar-gutter:stable}
+.mcDetailTitle h2{font-size:20px}
+.mcRole{font-size:12px;color:#eef1ffdf;margin:7px 0 11px}
+.mcInspectActions{display:flex;gap:5px;align-items:center}
+.mcInspectActions button,.mcTabs button{border:1px solid #fff4;background:transparent;color:#fff;font:inherit;font-size:11px;border-radius:999px;padding:6px 9px;line-height:1.1;white-space:nowrap;cursor:pointer}
+.mcInspectActions button[data-mc=expand],.mcInspectActions button[data-mc=close]{display:grid;place-items:center;width:28px;height:28px;padding:0;font-size:17px;line-height:1}
+.mcInspectActions button[aria-pressed=true],.mcTabs button[aria-pressed=true]{border-color:#fff7;background:var(--os-action)}
+.mcTabs{display:flex;gap:3px;flex-wrap:wrap;padding:0 0 10px;border-bottom:1px solid #fff3;margin-bottom:10px}
+.mcTabs button{border-color:transparent;padding:6px 8px}
+.mcTabs button:hover,.mcInspectActions button:hover{border-color:#fff9;background:#ffffff14}
+.mcInspectPanel{min-width:0}
+.mcTerminal{border:1px solid #e6efff54;background:#0a1220c2;overflow:hidden;border-radius:2px}
+.mcTermHeader{display:flex;align-items:center;gap:5px;padding:8px 9px;border-bottom:1px solid #fff2;background:#d6e1ff0c;color:#e8efffca}
+.mcTermHeader i{width:5px;height:5px;display:inline-block;border:1px solid #c7d2e577;border-radius:50%;flex:none}
+.mcTermHeader code{font:10px ui-monospace,SFMono-Regular,Consolas,monospace!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e9f0ff;padding-left:4px}
+.mcTermHeader span{margin-left:auto;font:9px ui-monospace,monospace;letter-spacing:.12em;color:#adc4dd}
+.mcTermBody{min-height:195px;max-height:250px;overflow:auto;padding:10px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b7c7e34d transparent;font:11px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;color:#e4edf9;white-space:normal;overflow-wrap:anywhere}
+.mcTermIntro{color:#a4c9df;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #fff2}
+.mcTermIntro span,.mcTermEmpty{color:#abb8cc;font-size:10px;margin:2px 0}
+.mcTermLine{display:grid;grid-template-columns:53px 48px 1fr;gap:5px;margin:0 0 4px;align-items:start}
+.mcTermLine time{color:#a4b5c9;font-size:9px;font-variant-numeric:tabular-nums}
+.mcTermKind{font-size:9px;letter-spacing:.02em;color:#bcb9df}
+.mcTermKind.send,.mcTermKind.receive{color:#94cbe7}
+.mcTermKind.complete{color:#a9e5cd}
+.mcTermKind.cost,.mcTermKind.wait,.mcTermKind.revision{color:#ffd5ac}
+.mcTermCursor{color:#b1e0eb}.mcTermCursor i{display:inline-block;width:6px;height:10px;background:#d4e4fc75;vertical-align:middle;animation:mcBlink .9s steps(2,end) infinite}
+.mcMicro{font-size:11px;color:#e7edffb9;line-height:1.45;margin:8px 0}
+.mcTaskFields{margin:0 0 10px!important;border:0!important;padding:0!important;display:grid;grid-template-columns:1fr 1.4fr;gap:8px 10px}
+.mcTaskFields dt{font-size:11px!important;color:#edf3ffb6;align-self:start;line-height:1.4}
+.mcTaskFields dd{font-size:12px;margin:0!important;color:#f7f9ff;line-height:1.35;overflow-wrap:anywhere}
+.mcListHead{display:flex;justify-content:space-between;color:#e4ebffbb;font-size:11px;margin:0 0 8px}
+.mcMessage{margin:0;border-bottom:1px solid #ffffff2b}
+.mcMessage summary{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:5px;padding:8px 0;cursor:pointer;list-style:none}
+.mcMessage summary::-webkit-details-marker{display:none}
+.mcMsgArrow{font-size:17px;color:#d2e6ff}
+.mcMessage strong,.mcMessage small{display:block;line-height:1.25;overflow-wrap:anywhere}
+.mcMessage strong{font-size:12px;font-weight:550}.mcMessage small{font-size:10px;color:#e7edffc4;margin-top:3px}
+.mcMessage time{font-size:9px;font-variant-numeric:tabular-nums;color:#dbe6ffb8;white-space:nowrap}
+.mcMessage[open] summary .mcMsgArrow{color:#fff}
+.mcMessage pre{font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#e5edf8;background:#0a142c9e;padding:10px;margin:0 0 8px;max-height:240px;overflow:auto;border:1px solid #ffffff28}
+.mcSmallHeading{font-size:11px;font-weight:500;color:#e0eaffc2;margin:13px 0 3px}
+.mcSmallHeading:first-child{margin-top:0}
+.mcApp{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #fff2;padding:8px 0;font-size:12px}
+.mcApp>span{display:flex;align-items:center;gap:6px;min-width:0}
+.mcApp i{width:6px;height:6px;background:#d7e2f15e;border-radius:50%;flex:none}
+.mcApp i.used{background:#a9e5cd}
+.mcApp small{font-size:10px;text-align:right;color:#e5ebffbc;white-space:normal;flex:none;max-width:95px}
+.mcCostTotals{display:grid;grid-template-columns:1fr 1.2fr;gap:10px;padding:0 0 11px;border-bottom:1px solid #fff3}
+.mcCostTotals small{display:block;color:#edf2ffbb;font-size:10px}
+.mcCostTotals strong{display:block;font-size:19px;font-weight:500;margin-top:5px;font-variant-numeric:tabular-nums}
+.mcCostRate{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:10px 0}
+.mcCostRate label{min-width:0;font-size:11px}
+.mcCostRate input{max-width:154px;font-variant-numeric:tabular-nums}
+.mcCostRate>span{font-size:11px;padding:0 0 9px;color:#e9efffca;white-space:nowrap}
+.mcCostRows>div{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #fff2;font-size:11px}
+.mcCostRows strong{font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mcCostRows .mcCostSum{border-top:1px solid #ffffff61;margin-top:4px;padding-top:9px;font-size:12px}
+.mcCanvas [hidden],.mcDialog [hidden]{display:none!important}
+/* Enlarged, live read-only console. The portal's own dialogs are untouched. */
+body dialog.mcDialog{width:min(850px,calc(100vw - 36px));max-width:none;max-height:86dvh;padding:24px;background:linear-gradient(140deg,#172640fa,#253452fc 54%,#414567fa);border:1px solid #e1e9ff68;border-radius:15px;box-shadow:0 28px 85px #03071485;backdrop-filter:none;overflow:auto;color:white}
+body[data-theme=peach] dialog.mcDialog{background:linear-gradient(145deg,#273b58,#4e5c76 60%,#886f74)}
+body[data-theme=adhera] dialog.mcDialog{background:linear-gradient(145deg,#141326,#222b4d 65%,#3b3360)}
+body dialog.mcDialog::backdrop{background:#0306138a;backdrop-filter:blur(4px)}
+.mcDialogBody{max-width:100%;min-width:0}
+.mcDialog .mcDetailTitle h2{font-size:26px;letter-spacing:-.035em;font-weight:510;margin:5px 0 0}
+.mcDialog .mcRole{margin-bottom:15px}
+.mcDialog .mcInspectActions button{font-size:12px}
+.mcDialog .mcInspectActions button[data-mc=close]{width:34px;height:34px;font-size:22px}
+.mcDialog .mcTabs{gap:7px;margin:0 0 14px}
+.mcDialog .mcTabs button{font-size:13px;padding:8px 13px}
+.mcDialog .mcTermHeader{padding:11px 14px}
+.mcDialog .mcTermHeader code{font-size:12px!important}
+.mcDialog .mcTermBody{min-height:245px;max-height:44dvh;padding:14px;font-size:13px}
+.mcDialog .mcTermLine{grid-template-columns:64px 65px minmax(0,1fr);gap:8px;margin-bottom:6px}
+.mcDialog .mcTermLine time,.mcDialog .mcTermKind{font-size:11px}
+.mcDialog .mcTermIntro span,.mcDialog .mcTermEmpty{font-size:12px}
+.mcDialog .mcTaskFields{grid-template-columns:minmax(115px,1fr) 3fr}
+.mcDialog .mcTaskFields dt,.mcDialog .mcTaskFields dd,.mcDialog .mcArtifact p{font-size:13px!important}
+.mcDialog .mcArtifact h3{font-size:17px}
+.mcDialog .mcMessage pre{max-height:42dvh;font-size:12px}
+.mcDialog .mcMessage strong,.mcDialog .mcApp,.mcDialog .mcCostRows>div{font-size:14px}
+.mcDialog .mcMessage small,.mcDialog .mcMessage time,.mcDialog .mcApp small{font-size:11px}
+.mcDialog .mcCostTotals strong{font-size:25px}
+.mcDialog .mcCostRate label,.mcDialog .mcReview label{font-size:12px;color:#edf3ffce;display:block}
+.mcDialog :is(input,textarea){display:block;width:100%;font-family:inherit;font-size:14px;line-height:1.4;background:#0d193a38;color:#fff;border:1px solid #e9efff66;border-radius:5px;padding:9px;margin-top:6px;resize:vertical}
+.mcDialog .mcReview button{color:white;cursor:pointer}
+.mcDialog :is(button,summary,input,textarea):focus-visible{outline:2px solid #edf4ff;outline-offset:2px}
+.mcMobile .mcHeader .mcMetrics{display:grid;grid-template-columns:1fr 1fr 1.3fr 1.3fr;gap:8px}
+.mcMobile .mcMetrics strong{font-size:17px}.mcMobile .mcMetrics>div:nth-child(n+3) strong{font-size:15px}
+.mcMobile .mcMetrics small{font-size:10px}
+.mcMobile .mcPresets{display:block}.mcMobile .mcPresets>span{display:block;margin-bottom:5px}
+.mcMobile .mcPresetRail{gap:4px;flex-wrap:wrap}.mcMobile .mcPresetRail button{padding:6px 8px;font-size:11px}
+.mcMobile .mcDetail{display:none}
+.mcMobile .mcNodeCost{font-size:9px}
+@media(max-width:600px){
+ body dialog.mcDialog{width:calc(100vw - 20px);padding:15px;max-height:88dvh;border-radius:12px}
+ .mcDialog .mcDetailTitle h2{font-size:22px}
+ .mcDialog .mcTabs{gap:3px}.mcDialog .mcTabs button{padding:7px 8px;font-size:11px}
+ .mcDialog .mcTermBody{padding:8px;font-size:11px;max-height:45dvh;min-height:200px}
+ .mcDialog .mcTermLine{grid-template-columns:48px 46px minmax(0,1fr);gap:4px}
+ .mcDialog .mcTermLine time,.mcDialog .mcTermKind{font-size:9px}
+ .mcDialog .mcTermIntro span,.mcDialog .mcTermEmpty{font-size:10px}
+ .mcDialog .mcMessage time{font-size:9px}
+ .mcDialog .mcCostRows>div,.mcDialog .mcApp{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.mcTermCursor i{animation:none}}
