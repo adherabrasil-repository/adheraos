@@ -1039,7 +1039,19 @@ body[data-theme=peach] #view[data-page=panel]{--home-chart-start:#657894;--home-
 <link rel="stylesheet" href="/mission-control.css?v=2">
 <script src="/mission-control.js?v=2"></script>
 <link rel="stylesheet" href="/mobile-nav.css?v=20261228-tree2"><script src="/mobile-nav.js?v=20261228-tree2"></script>
-<script src="/mobile-gestures.js?v=20261228-edge2"></script>
+<script src="/mobile-gestures.js?v=20261230-refresh1"></script>
+<style>
+#pullRefresh{position:fixed;z-index:90;top:var(--pull-top,78px);left:50%;transform:translate(-50%,calc(-18px + var(--pull-y,0px)));opacity:0;pointer-events:none;display:flex;align-items:center;gap:9px;padding:9px 13px;border-radius:999px;border:1px solid #ffffff32;background:#11182ae8;color:#fff;font:500 12px Inter,system-ui,sans-serif;transition:opacity .18s,transform .16s ease;white-space:nowrap}
+#pullRefresh[data-active=true]{opacity:1}
+#pullRefresh .refreshRing{width:18px;height:18px;border:1.7px solid #ffffff38;border-top-color:#fff;border-radius:50%;transform:rotate(var(--pull-rotation,0deg))}
+#pullRefresh[data-loading=true] .refreshRing{animation:adheraPullSpin .8s linear infinite}
+@keyframes adheraPullSpin{to{transform:rotate(360deg)}}
+html.pull-reloading #loading{display:none!important}
+html.pull-reloading #pullRefresh{top:50%;opacity:1;transform:translate(-50%,-50%);background:transparent;border-color:transparent}
+html.pull-reloading #pullRefresh .refreshRing{animation:adheraPullSpin .8s linear infinite}
+@media(prefers-reduced-motion:reduce){#pullRefresh{transition:none}}
+</style>
+<script>try{if(window.AdheraMobileGestures.readRefresh(sessionStorage))document.documentElement.classList.add('pull-reloading')}catch{}</script>
 </head>
 <body>
 <section id="loading" class="booting" inert aria-label="Boas-vindas à Adhera" aria-busy="true" tabindex="-1">
@@ -1076,6 +1088,7 @@ body[data-theme=peach] #view[data-page=panel]{--home-chart-start:#657894;--home-
 </div>
 <dialog id="modal"></dialog>
 <div id="notice" role="status"></div>
+<div id="pullRefresh" role="status" aria-live="polite"><span class="refreshRing" aria-hidden="true"></span><span id="pullRefreshText">Atualizando…</span></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script>
@@ -1941,6 +1954,49 @@ function magnify(factor,x=0,y=0,dx=0,dy=0){
 function restoreGesture(){
  fingers.clear();moving=false;view.classList.remove('moving');mobileGestures?.reset()
 }
+let pullRefreshing=false
+function pullEligible(t,target){
+ if(pullRefreshing||!canZoom()||!t||target.closest(interactiveField)||t.clientX<=56||t.clientX>=innerWidth-22)return false
+ const r=view.getBoundingClientRect(),top=Math.max(0,(canvasHeight*zoom-view.clientHeight)/2)
+ // Panels: only at the top of the scrollable board. Free maps reserve the top
+ // strip for refresh so ordinary canvas pan, rotation and pinch stay independent.
+ if(page!=='map')return panY>=top-8
+ const bounded=missionMap||serverMap||(neural&&nnInspector)
+ return t.clientY-r.top<=112&&Math.abs(zoom/baseScale-1)<.06&&(bounded?panY>=top-8:Math.abs(panY-initialY)<=12)
+}
+function pullProgress(progress,ready){
+ if(pullRefreshing)return
+ const el=$('#pullRefresh'),label=$('#pullRefreshText')
+ el.style.setProperty('--pull-top',Math.round(view.getBoundingClientRect().top+8)+'px')
+ el.style.setProperty('--pull-y',Math.round(progress*28)+'px')
+ el.style.setProperty('--pull-rotation',Math.round(progress*360)+'deg')
+ el.dataset.active=String(progress>0)
+ const msg=ready?'Solte para atualizar':'Puxe para atualizar'
+ if(label.textContent!==msg)label.textContent=msg
+}
+function currentMapTab(){return missionMap?7:serverMap?6:evolutionMap?5:computeMap?4:flowLab?3:architecture?2:neural?1:0}
+function pullRefresh(){
+ if(pullRefreshing||!canZoom()||!uid)return
+ const state={uid,page,map:currentMapTab(),inspector:nnInspector}
+ let saved=false
+ try{saved=AdheraMobileGestures.saveRefresh(sessionStorage,state)}catch{}
+ if(!saved){notice('Não foi possível atualizar mantendo a página.');return}
+ pullRefreshing=true;const el=$('#pullRefresh');el.dataset.active='true';el.dataset.loading='true';el.style.setProperty('--pull-y','28px');$('#pullRefreshText').textContent='Atualizando…'
+ // Real reload, allowing the browser to fetch the latest portal build.
+ setTimeout(()=>location.reload(),220)
+}
+function resumePullRefresh(){
+ let saved=null
+ try{saved=AdheraMobileGestures.readRefresh(sessionStorage,true)}catch{}
+ if(!saved||saved.uid!==uid||!ids.includes(saved.page)){document.documentElement.classList.remove('pull-reloading');return false}
+ // Restore view and subview only after Supabase has confirmed the same account.
+ missionMap=saved.map===7;serverMap=saved.map===6;evolutionMap=saved.map===5;computeMap=saved.map===4;flowLab=saved.map===3;architecture=saved.map===2;neural=saved.map===1;nnInspector=neural&&saved.inspector===true
+ intro.hidden=true;intro.inert=true
+ const desktop=$('#desktop');desktop.hidden=false;desktop.inert=false
+ navigate(saved.page,true)
+ document.documentElement.classList.remove('pull-reloading')
+ return true
+}
 function bindCamera(){
  let lastTouchTap=null,guardedTap=null
  mobileGestures=AdheraMobileGestures.create({
@@ -1951,6 +2007,7 @@ function bindCamera(){
   edge:ready=>$('#desktop').classList.toggle('edgeReady',ready),
   dragging:on=>{if(on){skipClick=true;view.classList.add('moving')}else view.classList.remove('moving')},
   tap:()=>centerCamera(),
+  refreshProgress:pullProgress,refresh:pullRefresh,
   enabled:()=>isMobileCamera()&&canZoom(),
   inertia:()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
  })
@@ -1967,7 +2024,7 @@ function bindCamera(){
     if(button)guardedTap={button,x:t.clientX,y:t.clientY}
    }
   }else guardedTap=null
-  mobileGestures.start(e.touches,{interactive,stage:!!target.closest('.srvStage,.layerStage'),tapAllowed:!target.closest('button,'+interactiveField)})
+  mobileGestures.start(e.touches,{interactive,refresh:e.touches.length===1&&pullEligible(e.touches[0],target),stage:!!target.closest('.srvStage,.layerStage'),tapAllowed:!target.closest('button,'+interactiveField)})
  },{passive:false,capture:true})
  view.addEventListener('touchmove',e=>{
   if(!isMobileCamera()||!canZoom())return
@@ -2738,10 +2795,11 @@ async function boot(){
  if(data.session.user.user_metadata?.adhera_name)profile.avatar_initials=profile.contact_name?.slice(0,2).toUpperCase()
  first=(profile.contact_name||profile.company_name||'Cliente').trim().split(/\s+/)[0]
  try{if(localStorage.getItem('adhera-view-'+uid)==='map')start='map'}catch{}
+ if(resumePullRefresh())return
  openWelcome()
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
-boot().catch(()=>{intro.hidden=false;intro.inert=false;intro.classList.remove('booting','ready','leaving','complete');intro.removeAttribute('aria-busy');intro.innerHTML='<p class="retry">Não foi possível abrir a sessão. <a href="/acesso">Voltar ao acesso</a></p>'})
+boot().catch(()=>{document.documentElement.classList.remove('pull-reloading');intro.hidden=false;intro.inert=false;intro.classList.remove('booting','ready','leaving','complete');intro.removeAttribute('aria-busy');intro.innerHTML='<p class="retry">Não foi possível abrir a sessão. <a href="/acesso">Voltar ao acesso</a></p>'})
 
 })();
 </script>

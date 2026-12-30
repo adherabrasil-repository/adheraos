@@ -3,12 +3,12 @@ function rig(){
  let now=0,frames=new Map(),id=0,events=[];const push=(k,...xs)=>events.push([k,...xs]);
  const g={window:{},performance:{now:()=>now},requestAnimationFrame:f=>{frames.set(++id,f);return id},cancelAnimationFrame:n=>frames.delete(n)};
  vm.runInNewContext(fs.readFileSync(__dirname+'/../site/mobile-gestures.js','utf8'),g);
- const a=g.window.AdheraMobileGestures.create({pan:(...v)=>push('pan',...v),pinch:(...v)=>push('pinch',...v),orbit:(...v)=>push('orbit',...v),openMenu:()=>push('menu'),edge:v=>push('edge',v),dragging:v=>push('drag',v),inertia:()=>false,enabled:()=>true,tap:()=>push('reset')});
+ const a=g.window.AdheraMobileGestures.create({pan:(...v)=>push('pan',...v),pinch:(...v)=>push('pinch',...v),orbit:(...v)=>push('orbit',...v),openMenu:()=>push('menu'),edge:v=>push('edge',v),dragging:v=>push('drag',v),inertia:()=>false,enabled:()=>true,tap:()=>push('reset'),refreshProgress:(...v)=>push('progress',...v),refresh:()=>push('refresh')});
  const t=(id,x,y)=>({identifier:id,clientX:x,clientY:y});
  const s=(x,y,c={})=>a.start([t(1,x,y)],c);
  const m=(x,y)=>{now+=16;return a.move([t(1,x,y)])};
  const end=(x,y)=>a.finish([],false,[t(1,x,y)]);
- return {a,s,m,end,t,events,claim:g.window.AdheraMobileGestures.claimEdgeTouch,find:k=>events.filter(e=>e[0]===k)};
+ return {a,s,m,end,t,events,api:g.window.AdheraMobileGestures,claim:g.window.AdheraMobileGestures.claimEdgeTouch,find:k=>events.filter(e=>e[0]===k)};
 }
 test('interior horizontal drag pans, never opens navigation',()=>{let r=rig();r.s(120,200);r.m(200,201);r.end(200,201);assert.equal(r.find('pan').length,1);assert.equal(r.find('menu').length,0)});
 test('right swipe starting at the visible left grip opens menu only on release',()=>{let r=rig();r.s(28,230);r.m(100,233);assert.equal(r.find('menu').length,0);r.end(100,233);assert.equal(r.find('menu').length,1);assert.equal(r.find('pan').length,0)});
@@ -38,4 +38,34 @@ test('portal listens for non-passive edge touchstart in the shared camera',()=>{
  const s=fs.readFileSync(__dirname+'/../site/portal.html','utf8')
  const handler=s.match(/view\.addEventListener\('touchstart',e=>\{[\s\S]*?\},\{passive:false,capture:true\}\)/)
  assert(handler);assert(handler[0].includes('AdheraMobileGestures.claimEdgeTouch'))
+});
+
+test('pulling at the top shows progress and refreshes once on release',()=>{
+ let r=rig();r.s(160,100,{refresh:true});r.m(163,144);assert.equal(r.find('progress').at(-1)[2],false);
+ r.m(164,210);assert.equal(r.find('progress').at(-1)[2],true);assert.equal(r.find('refresh').length,0);
+ r.end(164,210);r.a.finish([]);assert.equal(r.find('refresh').length,1);assert.equal(r.find('pan').length,0)
+});
+test('short or reversed pulls cancel; touchcancel never reloads',()=>{
+ for(const [moves,cancel] of [[[[160,150]],false],[[[160,220],[160,148]],false],[[[160,220]],true]]){
+  let r=rig();r.s(160,100,{refresh:true});for(const [x,y] of moves)r.m(x,y);r.a.finish([],cancel);
+  assert.equal(r.find('refresh').length,0);assert.equal(r.find('progress').at(-1)[1],0)
+ }
+});
+test('vertical pan off the top, upward scroll and horizontal edge navigation never refresh',()=>{
+ for(const [x,y,dx,dy,ctx,event] of [[160,100,1,140,{},'pan'],[160,150,1,-100,{refresh:true},'pan'],[26,100,90,4,{refresh:true},'menu']]){
+  let r=rig();r.s(x,y,ctx);r.m(x+dx,y+dy);r.end(x+dx,y+dy);assert.equal(r.find(event).length,1);assert.equal(r.find('refresh').length,0)
+ }
+});
+test('pinch interrupts an armed pull and leaves zoom functional',()=>{
+ let r=rig();r.s(150,100,{refresh:true});r.m(150,215);r.a.start([r.t(1,150,215),r.t(2,250,215)]);
+ r.a.move([r.t(1,100,215),r.t(2,300,215)]);r.a.finish([]);
+ assert.equal(r.find('refresh').length,0);assert.equal(r.find('pinch').length,1);assert.equal(r.find('progress').at(-1)[1],0)
+});
+test('refresh state is one-use, validated, and expires',()=>{
+ const {api}=rig();const m=new Map(),store={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};
+ assert.equal(api.saveRefresh(store,{uid:'a',page:'map',map:7},1000),true);
+ assert.equal(api.readRefresh(store,false,1001).map,7);
+ assert.equal(api.readRefresh(store,true,1002).page,'map');assert.equal(api.readRefresh(store,false,1003),null);
+ api.saveRefresh(store,{uid:'a',page:'map',map:7},1000);assert.equal(api.readRefresh(store,true,181001),null);
+ api.saveRefresh(store,{uid:'a',page:'map',map:9},1000);assert.equal(api.readRefresh(store,true,1001),null)
 });
