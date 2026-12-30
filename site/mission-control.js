@@ -1,7 +1,7 @@
 /* ÆON Mission Control — local workflow prototype, not connected agents or server telemetry. */
 (function(global){
 "use strict";
-const initialBrief={company:"Serra Mineral",sector:"Mineração",audience:"Empresas industriais e parceiros comerciais",objective:"Construir uma identidade visual confiável, contemporânea e coerente com a operação da empresa."};
+const initialBrief={company:"Serra Mineral",sector:"Mineração",audience:"B2B · empresas industriais e parceiros comerciais",objective:"Construir uma identidade visual B2B que transmita confiança, solidez operacional e profissionalismo."};
 const tasks=[
  {id:"orchestrator",agent:"ÆON Orchestrator",role:"Planejamento e delegação",deps:[],artifact:"Briefing estruturado",hardware:"CPU / RAM · coordenação",workspace:"orchestrator"},
  {id:"branding",agent:"ÆON Branding",role:"Estratégia e posicionamento",deps:["orchestrator"],artifact:"Direção de marca",hardware:"CPU / RAM · modelo via Core (futuro)",workspace:"branding"},
@@ -168,13 +168,17 @@ function schedule(){
 function followActive(){
  const s=snapshot();if(!follow)return;
  selected=s.phase==="review"?"review":s.phase==="complete"?"delivery":currentTasks().find(t=>s.states[t.id]==="running")?.id||selected;
+ if(tab==="operation"&&!isOrchestration(selected))tab="terminal";
 }
 function advance(){run.step();followActive();if(snapshot().phase!=="running")stopTimer()}
 function markup(){return '<div class="mapport"><div class="map mcCanvas"></div></div>'}
-const desktop={W:900,H:318,w:156,h:79,coords:{orchestrator:[8,116],branding:[190,116],design:[372,40],copy:[372,192],audiovisual:[554,116],review:[736,66],delivery:[736,204]}};
-const mobile={W:338,H:570,w:146,h:73,coords:{orchestrator:[96,5],branding:[96,99],design:[5,193],copy:[187,193],audiovisual:[96,290],review:[96,384],delivery:[96,489]}};
+const desktop={W:820,H:290,w:176,h:87,coords:{orchestrator:[8,101],branding:[218,101],design:[428,25],copy:[428,177],audiovisual:[638,101]}};
+const mobile={W:326,H:397,w:144,h:75,coords:{orchestrator:[91,7],branding:[91,109],design:[6,211],copy:[176,211],audiovisual:[91,313]}};
+const orchestrationStages=[["orchestrator","Planejamento"],["review","Revisão"],["delivery","Entrega"]];
+const isOrchestration=id=>orchestrationStages.some(([k])=>k===id);
+function orchestrationTask(){const s=snapshot();return s.phase==="review"?"review":s.phase==="complete"||s.states.delivery==="running"?"delivery":"orchestrator"}
 function graphMarkup(m){
- const g=m?mobile:desktop,s=snapshot();
+ const g=m?mobile:desktop,s=snapshot(),visible=currentTasks().filter(t=>g.coords[t.id]);
  function point(id){const [x,y]=g.coords[id];return{x,y,cx:x+g.w/2,cy:y+g.h/2}}
  function route(a,b){
   const A=point(a),B=point(b);
@@ -183,17 +187,22 @@ function graphMarkup(m){
   const mid=(A.x+g.w+B.x)/2;
   return 'M'+(A.x+g.w)+' '+A.cy+'H'+mid+'V'+B.cy+'H'+B.x;
  }
- const edges=currentTasks().flatMap(t=>t.deps.map(d=>{
+ const edges=visible.flatMap(t=>t.deps.filter(d=>g.coords[d]).map(d=>{
   const path=route(d,t.id),live=s.states[d]==="done"&&["running","review"].includes(s.states[t.id]),done=s.states[t.id]==="done";
   return '<path class="mcWire '+(live?"live":done?"done":"")+'" d="'+path+'" marker-end="url(#mcArrow)"/>'+(live?'<path class="mcPulse" pathLength="100" d="'+path+'"/>':"");
  })).join("");
- const costs=run.totals().individual;
- return '<svg class="mcWires" viewBox="0 0 '+g.W+' '+g.H+'" aria-hidden="true"><defs><marker id="mcArrow" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10L2.5 5Z" fill="currentColor"/></marker></defs>'+edges+'</svg>'+currentTasks().map(t=>{
-  const [x,y]=g.coords[t.id],status=s.states[t.id],cost=costs.find(c=>c.task===t.id).cents;
-  return '<button class="mcNode '+status+'" data-mc-node="'+t.id+'" aria-pressed="'+(selected===t.id)+'" aria-label="'+esc(t.agent+" · "+t.role+" · "+labels[status])+'" style="left:'+x/g.W*100+'%;top:'+y/g.H*100+'%;width:'+g.w/g.W*100+'%;height:'+g.h/g.H*100+'%"><span class="mcNodeStatus"><i></i>'+labels[status]+(t.id==="review"?"":'<span class="mcNodeCost" title="Custo simulado contabilizado">'+esc(money(cost))+'</span>')+'</span><strong>'+esc(t.agent)+'</strong><small>'+esc(t.role)+'</small></button>';
+ return '<svg class="mcWires" viewBox="0 0 '+g.W+' '+g.H+'" aria-hidden="true"><defs><marker id="mcArrow" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10L2.5 5Z" fill="currentColor"/></marker></defs>'+edges+'</svg>'+visible.map(t=>{
+  const [x,y]=g.coords[t.id],stage=t.id==="orchestrator"?orchestrationTask():t.id,status=s.states[stage],role=stage==="review"?"Aprovação humana":stage==="delivery"?"Consolidação da entrega":t.role;
+  const pressed=t.id==="orchestrator"?isOrchestration(selected):selected===t.id;
+  return '<button class="mcNode '+status+'" data-mc-node="'+t.id+'" aria-pressed="'+pressed+'" aria-label="'+esc(t.agent+" · "+role+" · "+labels[status])+'" style="left:'+x/g.W*100+'%;top:'+y/g.H*100+'%;width:'+g.w/g.W*100+'%;height:'+g.h/g.H*100+'%"><span class="mcNodeStatus"><i></i>'+labels[status]+'</span><strong>'+esc(t.agent)+'</strong><small>'+esc(role)+'</small></button>';
  }).join("");
 }
-function setBriefDisabled(el,disabled){el.querySelectorAll(".mcBrief input,.mcBrief textarea,.mcPresetRail button").forEach(e=>e.disabled=disabled)}
+function operationContent(){
+ const s=snapshot(),disabled=s.phase!=="idle"?"disabled":"";
+ return '<div class="mcOperation"><div class="mcSectionHead"><h3>Orquestrações recorrentes</h3></div><div class="mcPresetRail" role="group" aria-label="Fluxos recorrentes">'+Object.entries(planData).map(([id,p])=>'<button data-mc-template="'+id+'" aria-pressed="'+(id===template)+'" '+disabled+'>'+esc(p.label)+'</button>').join("")+'</div>'+
+ '<div class="mcBriefEdit"><label>Empresa<input data-mc-brief="company" maxlength="120" value="'+esc(draft.company)+'" '+disabled+'></label><label>Setor<input data-mc-brief="sector" maxlength="120" value="'+esc(draft.sector)+'" '+disabled+'></label><label>Público<input data-mc-brief="audience" maxlength="120" value="'+esc(draft.audience)+'" '+disabled+'></label><label>Objetivo<textarea data-mc-brief="objective" rows="3" maxlength="500" '+disabled+'>'+esc(draft.objective)+'</textarea></label></div>'+
+ '<div class="mcControls"><button class="mcPrimary" data-mc="play" '+(["review","complete"].includes(s.phase)?"disabled":"")+'>'+(auto?"Pausar":s.phase==="idle"?"Iniciar missão":"Continuar")+'</button><button data-mc="step" '+(["review","complete"].includes(s.phase)?"disabled":"")+'>Avançar etapa</button><button data-mc="reviewjump" '+(s.phase==="review"?"":"hidden")+'>Revisar missão</button><button data-mc="reset">Nova missão</button><button data-mc="export" '+(s.phase==="idle"?"hidden":"")+'>Baixar registro</button></div><p class="mcMicro" role="status">'+esc(notice||"Execução local de demonstração; nenhum aplicativo externo é acionado.")+'</p></div>';
+}
 function formatTime(v){return new Date(v).toLocaleTimeString("pt-BR",{hour12:false})}
 function terminalContent(task){
  const trace=snapshot().traces.filter(e=>e.task===task.id);
@@ -229,8 +238,9 @@ function costContent(task){
 function inspectorMarkup(expanded=false){
  const s=snapshot(),task=byId(selected),status=s.states[selected],msgs=s.messages.filter(m=>m.from===selected||m.to===selected).length;
  const items=[["terminal","Terminal"],["tasks","Tarefas"],["messages","Mensagens"+(msgs?" ("+msgs+")":"")],["apps","Apps"],["costs","Custos"]];
- const panel=({terminal:terminalContent,tasks:taskContent,messages:messageContent,apps:appsContent,costs:costContent})[tab](task);
- return '<div class="mcDetailTitle"><div><small>'+esc(labels[status])+' · V'+s.version+'</small><h2>'+esc(task.agent)+'</h2></div><div class="mcInspectActions"><button data-mc="follow" aria-pressed="'+follow+'" title="Acompanhar o agente ativo">'+(follow?"Seguindo":"Seguir")+'</button>'+(expanded?'<button data-mc="close" aria-label="Fechar terminal">×</button>':'<button data-mc="expand" aria-label="Ampliar terminal" title="Ampliar terminal">↗</button>')+'</div></div><p class="mcRole">'+esc(task.role)+'</p><div class="mcTabs" role="group" aria-label="Informações do agente">'+items.map(([id,label])=>'<button data-mc-tab="'+id+'" aria-pressed="'+(tab===id)+'">'+label+'</button>').join("")+'</div><div class="mcInspectPanel" data-mc-panel="'+tab+'">'+panel+'</div>'+
+ if(isOrchestration(selected))items.push(["operation","Operação"]);
+ const panel=({terminal:terminalContent,tasks:taskContent,messages:messageContent,apps:appsContent,costs:costContent,operation:operationContent})[tab](task);
+ return '<div class="mcDetailTitle"><div><small>'+esc(labels[status])+' · V'+s.version+'</small><h2>'+esc(task.agent)+'</h2></div><div class="mcInspectActions"><button data-mc="follow" aria-pressed="'+follow+'" title="Acompanhar o agente ativo">'+(follow?"Seguindo":"Seguir")+'</button>'+(expanded?'<button data-mc="close" aria-label="Fechar terminal">×</button>':'<button data-mc="expand" aria-label="Ampliar terminal" title="Ampliar terminal">↗</button>')+'</div></div><p class="mcRole">'+esc(task.role)+'</p>'+(isOrchestration(selected)?'<div class="mcStageTabs" role="group" aria-label="Etapas da orquestração">'+orchestrationStages.map(([id,label])=>'<button data-mc-stage="'+id+'" aria-pressed="'+(selected===id)+'">'+label+'</button>').join("")+'</div>':"")+'<div class="mcTabs" role="group" aria-label="Informações do agente">'+items.map(([id,label])=>'<button data-mc-tab="'+id+'" aria-pressed="'+(tab===id)+'">'+label+'</button>').join("")+'</div><div class="mcInspectPanel" data-mc-panel="'+tab+'">'+panel+'</div>'+
  (selected==="review"&&s.phase==="review"?'<div class="mcReview"><label>Ajustes solicitados<textarea maxlength="500" rows="2" data-mc-feedback placeholder="Ex.: reforçar o posicionamento técnico">'+esc(feedback)+'</textarea></label><div><button class="mcPrimary" data-mc="approve">Aprovar versão</button><button data-mc="revise">Solicitar ajustes</button></div><p class="mcMicro">Aprovação de rascunhos demonstrativos, não de produção real.</p></div>':"");
 }
 function refreshInspector(container,expanded=false,preserveFocus=true){
@@ -238,7 +248,7 @@ function refreshInspector(container,expanded=false,preserveFocus=true){
  const term=container.querySelector(".mcTermBody"),old=term?.scrollTop||0,bottom=term?term.scrollHeight-term.clientHeight-old<24:true;
  const scroll=container.scrollTop;const focused=container.contains(global.document?.activeElement)?global.document.activeElement:null;
  // During a running mission only step events cause a refresh; never replace focused form controls.
- if(preserveFocus&&focused?.matches("[data-mc-feedback],[data-mc-rate]"))return;
+ if(preserveFocus&&focused?.matches("[data-mc-feedback],[data-mc-rate],[data-mc-brief]"))return;
  container.innerHTML=inspectorMarkup(expanded);
  container.scrollTop=scroll;
  const next=container.querySelector(".mcTermBody");if(next)next.scrollTop=bottom?next.scrollHeight:old;
@@ -260,13 +270,12 @@ function newRun(id=template,keepBrief=true){
  run=createRun({...initialBrief,objective:planData[id].objective},undefined,id);selected="orchestrator";tab="terminal";follow=true;feedback="";notice="";expandedMessages=new Set();
 }
 function handleInput(e){
- if(e.target.dataset.mcBrief){draft[e.target.dataset.mcBrief]=e.target.value;notice="";active.querySelector(".mcNotice").textContent=""}
+ if(e.target.dataset.mcBrief){draft[e.target.dataset.mcBrief]=e.target.value;notice="";syncBrief()}
  if(e.target.matches("[data-mc-feedback]"))feedback=e.target.value;
  if(e.target.matches("[data-mc-rate]")&&e.target.value!==""){
   const value=Number(e.target.value);
   if(Number.isFinite(value)&&run.setRate(e.target.dataset.mcRate,Math.round(value*100))){
    const forecast=money(run.totals().forecast);
-   active?.querySelector("[data-mc-forecast]")?.replaceChildren(forecast);
    const container=e.target.closest(".mcDetail,.mcDialogBody");
    container?.querySelector("[data-mc-forecast-detail]")?.replaceChildren(forecast);
   }
@@ -283,9 +292,11 @@ function handleToggle(e){
 function handleClick(e){
  const el=active;if(!el)return;
  const node=e.target.closest("[data-mc-node]");
- if(node){selected=node.dataset.mcNode;tab="terminal";follow=false;refresh(false);if(el.classList.contains("mcMobile"))openDialog();else el.querySelector('[data-mc-node="'+selected+'"]')?.focus({preventScroll:true});return}
+ if(node){selected=node.dataset.mcNode==="orchestrator"?orchestrationTask():node.dataset.mcNode;tab=selected==="review"?"tasks":"terminal";follow=false;refresh(false);openDialog();return}
+ const stage=e.target.closest("[data-mc-stage]");
+ if(stage){selected=stage.dataset.mcStage;tab=selected==="review"?"tasks":"terminal";follow=false;refresh(false);return}
  const preset=e.target.closest("[data-mc-template]");
- if(preset){const id=preset.dataset.mcTemplate;if(snapshot().phase==="idle"&&id!==template&&planData[id]){const m=el.classList.contains("mcMobile"),fn=layout;newRun(id,true);render(el,m,fn)}return}
+ if(preset){const id=preset.dataset.mcTemplate;if(snapshot().phase==="idle"&&id!==template&&planData[id]){const m=el.classList.contains("mcMobile"),fn=layout;newRun(id,true);tab="operation";render(el,m,fn);openDialog()}return}
  const tabButton=e.target.closest("[data-mc-tab]");
  if(tabButton){tab=tabButton.dataset.mcTab;refresh(false);const scope=dialog?.open?dialog:el;scope.querySelector('[data-mc-tab="'+tab+'"]')?.focus({preventScroll:true});return}
  const b=e.target.closest("[data-mc]");if(!b)return;
@@ -293,10 +304,10 @@ function handleClick(e){
  if(a==="expand"){openDialog();return}
  if(a==="close"){closeDialog();return}
  if(a==="follow"){follow=!follow;followActive();refresh(false);return}
- if(a==="reviewjump"){selected="review";follow=false;tab="tasks";refresh(false);if(el.classList.contains("mcMobile"))openDialog();return}
+ if(a==="reviewjump"||a==="deliveryjump"){selected=a==="reviewjump"?"review":"delivery";follow=false;tab="tasks";refresh(false);openDialog();return}
  if(a==="reset"){
   if(snapshot().phase!=="idle"&&snapshot().phase!=="complete"&&global.confirm&&!global.confirm("Iniciar outra missão? O registro desta sessão será descartado."))return;
-  const fn=layout,m=el.classList.contains("mcMobile");newRun(template,false);render(el,m,fn);return
+  const fn=layout,m=el.classList.contains("mcMobile");newRun(template,false);tab="operation";render(el,m,fn);openDialog();return
  }
  if(a==="export"){
   if(snapshot().phase==="idle")return;
@@ -323,33 +334,28 @@ function handleClick(e){
 }
 function render(el,m,onLayout){
  active=el;layout=onLayout;el.classList.toggle("mcMobile",m);
- el.innerHTML='<header class="mcHeader"><div><small>ÆON MARKETING / MISSION CONTROL</small><h1>'+esc(plan().label)+'</h1><p>Orquestração local demonstrativa · sem execução externa</p></div><div class="mcMetrics"></div></header>'+
- '<div class="mcPresets"><span>Fluxos fixados</span><div class="mcPresetRail" role="group" aria-label="Orquestrações recorrentes">'+Object.entries(planData).map(([id,p])=>'<button data-mc-template="'+id+'" aria-pressed="'+(id===template)+'" title="'+esc(p.description)+'"><span aria-hidden="true">◇</span> '+esc(p.label)+'</button>').join("")+'</div></div>'+
- '<div class="mcBrief"><label>Empresa<input data-mc-brief="company" maxlength="120" value="'+esc(draft.company)+'"></label><label>Setor<input data-mc-brief="sector" maxlength="120" value="'+esc(draft.sector)+'"></label><label>Público<input data-mc-brief="audience" maxlength="120" value="'+esc(draft.audience)+'"></label><label class="mcObjective">Objetivo<textarea rows="2" data-mc-brief="objective" maxlength="500">'+esc(draft.objective)+'</textarea></label></div>'+
- '<div class="mcBody"><section class="mcGraph"><div class="mcSectionHead"><h2>Fluxo de delegação</h2><span><i class="mcLegendDot"></i> Em execução</span></div><div class="mcStage" style="aspect-ratio:'+(m?mobile.W+"/"+mobile.H:desktop.W+"/"+desktop.H)+'"></div><div class="mcControls"><button class="mcPrimary" data-mc="play"></button><button data-mc="step">Avançar etapa</button><button data-mc="reviewjump" hidden>Ir à revisão ↗</button><button data-mc="reset">Nova missão</button><button data-mc="export" hidden>Baixar registro ↓</button></div><p class="mcNotice" role="status"></p></section><aside class="mcDetail" aria-label="Detalhes do agente"></aside></div>'+
- '<section class="mcJournal"><div class="mcSectionHead"><h2>Registro da missão</h2><span class="mcEventCount"></span></div><ol class="mcEvents"></ol></section>';
+ el.innerHTML='<div class="mcWorkspace"><section class="mcGraphCard" aria-label="Agentes da operação"><div class="mcCardHeading"><h2>Agentes</h2><small>Simulação</small></div><div class="mcStage" style="aspect-ratio:'+(m?mobile.W+"/"+mobile.H:desktop.W+"/"+desktop.H)+'"></div></section>'+
+ '<aside class="mcBriefCard" aria-label="Briefing da operação"><div class="mcCardHeading"><h2>Briefing</h2></div><div class="mcBriefContent"></div><div class="mcBriefFoot"><button class="mcLaunch" data-mc-main-action data-mc="play"></button><p class="mcBriefNotice" role="status" hidden></p></div></aside></div>';
  el.oninput=handleInput;el.onchange=handleChange;el.onclick=handleClick;
- // toggle does not normally bubble on details; capture it once per canvas.
  if(!el._mcToggle){el.addEventListener("toggle",handleToggle,true);el._mcToggle=true}
  refresh(false);
- return {width:m?362:1330};
+ return {width:m?362:1180};
+}
+function syncBrief(){
+ const el=active;if(!el?.isConnected)return;
+ const s=snapshot(),b=s.phase==="idle"?draft:s.brief,body=el.querySelector(".mcBriefContent");
+ if(body)body.innerHTML='<h3>'+esc(b.company)+'</h3><p class="mcSector">'+esc(b.sector)+'</p><div class="mcBriefObjective"><small>'+esc(plan().label)+'</small><p>'+esc(b.objective)+'</p></div><div class="mcBriefAudience"><small>Público</small><p>'+esc(b.audience)+'</p></div>';
 }
 function refresh(preserveFocus=true){
  const el=active;if(!el?.isConnected)return;
- const s=snapshot(),m=el.classList.contains("mcMobile"),done=currentTasks().filter(t=>s.states[t.id]==="done").length,running=currentTasks().filter(t=>s.states[t.id]==="running").length,totals=run.totals();
- el.querySelector(".mcMetrics").innerHTML='<div><small>Tarefas</small><strong>'+done+' / '+tasks.length+'</strong></div><div><small>Ativas</small><strong>'+running+'</strong></div><div><small>Gasto estimado</small><strong>'+esc(money(totals.incurred))+'</strong></div><div><small>Previsão total</small><strong data-mc-forecast>'+esc(money(totals.forecast))+'</strong></div>';
- setBriefDisabled(el,s.phase!=="idle");
+ const s=snapshot(),m=el.classList.contains("mcMobile");
+ syncBrief();
  el.querySelector(".mcStage").innerHTML=graphMarkup(m);
- const play=el.querySelector('[data-mc="play"]'),step=el.querySelector('[data-mc="step"]');
- play.textContent=auto?"Ⅱ Pausar":s.phase==="idle"?"▶ Iniciar missão":"▶ Continuar";
- play.disabled=step.disabled=s.phase==="review"||s.phase==="complete";
- el.querySelector('[data-mc="reviewjump"]').hidden=s.phase!=="review";
- el.querySelector('[data-mc="export"]').hidden=s.phase==="idle";
- el.querySelector(".mcNotice").textContent=notice||(s.phase==="review"?"Aguardando sua decisão. Abra a revisão para aprovar ou solicitar ajustes.":s.phase==="complete"?"Missão concluída. Baixe os eventos, artefatos, mensagens e custos simulados.":"Selecione um agente para inspecionar a execução. Valores em R$ são estimativas de exemplo.");
- refreshInspector(el.querySelector(".mcDetail"),false,preserveFocus);
+ const play=el.querySelector("[data-mc-main-action]");
+ play.dataset.mc=s.phase==="review"?"reviewjump":s.phase==="complete"?"deliveryjump":"play";
+ play.textContent=auto?"Pausar missão":s.phase==="idle"?"Iniciar missão":s.phase==="review"?"Revisar missão":s.phase==="complete"?"Ver entrega":"Continuar missão";
+ const msg=el.querySelector(".mcBriefNotice");msg.textContent=notice;msg.hidden=!notice;
  if(dialog?.open)refreshInspector(dialog.querySelector(".mcDialogBody"),true,preserveFocus);
- el.querySelector(".mcEventCount").textContent=s.events.length+" eventos · "+s.messages.length+" mensagens · v"+s.version;
- el.querySelector(".mcEvents").innerHTML=s.events.length?s.events.slice(-5).reverse().map(e=>'<li><time>'+esc(formatTime(e.time))+'</time><strong>'+esc(e.actor)+'</strong><span>'+esc(e.message)+'</span></li>').join(""):'<li class="mcEmpty">Nenhuma tarefa delegada. Inicie a missão para acompanhar a execução.</li>';
  layout?.();
 }
 const api={markup,render,stop,createRun,tasks,initialBrief,getPlan,planData};

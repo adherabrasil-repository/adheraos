@@ -1,5 +1,5 @@
 const {test}=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
-const site=path.join(__dirname,"../site"),context={window:{}};
+const site=path.join(__dirname,"../site"),context={window:{},setTimeout,clearTimeout};
 vm.runInNewContext(fs.readFileSync(path.join(site,"mission-control.js"),"utf8"),context);
 const m=context.window.AdheraMissionControl,make=()=>m.createRun({company:"Empresa X",sector:"Energia",audience:"Operadoras",objective:"Fortalecer a marca"},()=>"2026-12-30T12:00:00Z");
 function reachReview(r){for(let i=0;i<10&&r.state.phase!=="review";i++)r.step();assert.equal(r.state.phase,"review")}
@@ -29,7 +29,7 @@ test("briefing validation and independent runs",()=>{
 });
 test("portal integration on desktop and mobile, without replacing existing routes",()=>{
  const p=fs.readFileSync(path.join(site,"portal.html"),"utf8");
- for(const x of ['mission-control.css?v=2','mission-control.js?v=2','data-do="network:7"','missionMap=i===7','if(missionMap)return AdheraMissionControl.markup()','if(missionMap)return missionDraw(center)','const activeMap=missionMap?7','AdheraMissionControl.stop();','\'Servidor\',\'Mission Control\''])assert(p.includes(x),x);
+ for(const x of ['mission-control.css?v=3','mission-control.js?v=3','data-do="network:7"','missionMap=i===7','if(missionMap)return AdheraMissionControl.markup()','if(missionMap)return missionDraw(center)','const activeMap=missionMap?7','AdheraMissionControl.stop();','\'Servidor\',\'Mission Control\''])assert(p.includes(x),x);
 });
 
 test("the recurring campaign actually executes copy before design and transmits its draft",()=>{
@@ -89,5 +89,40 @@ test("terminal UI exposes actual trace, messages, tasks, integrations and cost i
  const p=fs.readFileSync(path.join(site,"mission-control.js"),"utf8"),css=fs.readFileSync(path.join(site,"mission-control.css"),"utf8");
  for(const tab of ["terminal","tasks","messages","apps","costs"])assert(p.includes('["'+tab+'",'));
  for(const markup of ["mcTermBody","mcMessage","mcApp","mcCostRows","data-mc-template","openDialog()","data-mc-forecast"])assert(p.includes(markup));
- assert(p.includes("if(el.classList.contains(\"mcMobile\"))openDialog()"));assert(css.includes(".mcMobile .mcDetail{display:none}"));
+ assert(p.includes("follow=false;refresh(false);openDialog();return}"));assert(css.includes(".mcMobile .mcWorkspace{grid-template-columns:minmax(0,1fr)"));
+});
+
+test("main workspace is just the five unique agents and compact briefing, on both layouts",()=>{
+ for(const mobile of [false,true]){
+  const parts=new Map(),active={isConnected:true,innerHTML:"",classList:{toggle(k,v){this[k]=v},contains(k){return !!this[k]}},querySelector(k){if(!parts.has(k))parts.set(k,{innerHTML:"",textContent:"",dataset:{},hidden:false});return parts.get(k)},addEventListener(){}};
+  const dims=m.render(active,mobile,()=>{});
+  assert.equal(dims.width,mobile?362:1180);
+  assert(active.innerHTML.includes('class="mcGraphCard"'));assert(active.innerHTML.includes('class="mcBriefCard"'));
+  for(const old of ['mcMetrics','mcPresets','mcJournal','class="mcDetail"','mcEvents','mcControls','data-mc-template'])assert(!active.innerHTML.includes(old),old);
+  const graph=parts.get(".mcStage").innerHTML;
+  assert.equal((graph.match(/data-mc-node=/g)||[]).length,5);
+  assert(!graph.includes('mcNodeCost'));assert(!graph.includes('data-mc-node="review"'));assert(!graph.includes('data-mc-node="delivery"'));
+  assert(parts.get(".mcBriefContent").innerHTML.includes("Serra Mineral"));
+  assert(parts.get(".mcBriefContent").innerHTML.includes("B2B"));
+  assert.equal(parts.get("[data-mc-main-action]").textContent,"Iniciar missão");
+  m.stop();
+ }
+});
+test("clicking agents opens a modal in desktop and mobile; Orchestrator holds nested operations and controls",()=>{
+ for(const mobile of [false,true]){
+  const parts=new Map(),active={isConnected:true,innerHTML:"",classList:{toggle(k,v){this[k]=v},contains(k){return !!this[k]}},querySelector(k){if(!parts.has(k))parts.set(k,{innerHTML:"",textContent:"",dataset:{},hidden:false});return parts.get(k)},addEventListener(){}};
+  let shown=false;
+  const body={innerHTML:"",scrollTop:0,contains(){return false},querySelector(){return null}};
+  const d={open:false,querySelector(k){return k===".mcDialogBody"?body:null},addEventListener(){},setAttribute(){},showModal(){this.open=true;shown=true},close(){this.open=false},remove(){}};
+  context.window.document={body:{append(){}},createElement(){return d}};
+  m.render(active,mobile);
+  const click=(key,value)=>({target:{closest(sel){return sel==='[data-'+key+']'?{dataset:{[key.replace(/-([a-z])/g,(_,l)=>l.toUpperCase())]:value}}:null}}});
+  active.onclick(click("mc-node","design"));assert(shown);assert(body.innerHTML.includes("ÆON Design"));
+  for(const tab of ["terminal","tasks","messages","apps","costs"])assert(body.innerHTML.includes('data-mc-tab="'+tab+'"'),tab);
+  active.onclick(click("mc-tab","costs"));assert(body.innerHTML.includes("Total estimado contabilizado"));assert(!parts.get(".mcStage").innerHTML.includes("R$"));
+  active.onclick(click("mc","close"));
+  active.onclick(click("mc-node","orchestrator"));assert(body.innerHTML.includes("Etapas da orquestração"));assert(body.innerHTML.includes('data-mc-stage="review"'));assert(body.innerHTML.includes('data-mc-stage="delivery"'));
+  active.onclick(click("mc-tab","operation"));assert(body.innerHTML.includes("Orquestrações recorrentes"));assert(body.innerHTML.includes("Editar")||body.innerHTML.includes("Objetivo"));assert(body.innerHTML.includes("Avançar etapa"));
+  m.stop();delete context.window.document;
+ }
 });

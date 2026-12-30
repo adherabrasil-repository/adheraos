@@ -192,3 +192,48 @@ body dialog.mcDialog::backdrop{background:#0306138a;backdrop-filter:blur(4px)}
  .mcDialog .mcCostRows>div,.mcDialog .mcApp{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.mcTermCursor i{animation:none}}
+
+/* The main workspace is intentionally limited to the agent graph and its brief.
+   Inherit the portal's selected map background; all telemetry lives in the inspector. */
+#view .mcWorkspace{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 286px;gap:16px;align-items:stretch;padding:8px}
+#view :is(.mcGraphCard,.mcBriefCard){min-width:0;border:1px solid #f0f3ff45;background:#101a2b12;border-radius:10px;padding:18px;box-shadow:none}
+#view .mcGraphCard{display:flex;flex-direction:column;justify-content:center}
+#view .mcCardHeading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px}
+#view .mcCardHeading h2{margin:0;font-size:15px;font-weight:550;letter-spacing:-.02em}
+#view .mcCardHeading small{font-size:11px;color:#f5f7ffb0}
+#view .mcGraphCard .mcStage{margin:0;width:100%}
+#view .mcGraphCard .mcNode{gap:7px;padding:11px 12px;border-radius:5px;background:#111b2d24;border-color:#eef3ff52}
+#view .mcGraphCard .mcNode:is(:hover,[aria-pressed=true]){background:#e7ecff16;border-color:#f6f8ffd9}
+#view .mcGraphCard .mcNode.running{background:#ffffff1e;border-color:#f2f6ffed}
+#view .mcGraphCard .mcNode.review{border-color:#ffe0c4;background:#ffd7b81c}
+#view .mcGraphCard .mcNode strong{font-size:13px;letter-spacing:-.022em}
+#view .mcGraphCard .mcNode small{font-size:11px;color:#f1f4ffe1}
+#view .mcBriefCard{display:flex;flex-direction:column;justify-content:flex-start}
+#view .mcBriefCard .mcCardHeading{margin-bottom:21px}
+#view .mcBriefContent h3{font-size:26px;font-weight:500;line-height:1.08;letter-spacing:-.04em;margin:0}
+#view .mcSector{font-size:12px;margin:5px 0 23px;color:#f4f5ffd1}
+#view .mcBriefContent :is(.mcBriefObjective,.mcBriefAudience){margin:0 0 17px}
+#view .mcBriefContent small{display:block;font-size:11px;margin:0 0 6px;color:#f0f3ffbe}
+#view .mcBriefContent p:not(.mcSector){font-size:13px;line-height:1.5;overflow-wrap:anywhere;margin:0}
+#view .mcBriefFoot{margin-top:auto;padding-top:9px}
+#view .mcLaunch{border:1px solid #ffffff64;border-radius:999px;font-family:inherit;font-size:12px;font-weight:500;line-height:1.3;padding:9px 15px;min-height:36px;background:var(--os-action);color:white;box-shadow:none}
+#view .mcLaunch:hover{border-color:#fff}
+#view .mcBriefNotice{margin:9px 0 0;font-size:11px;line-height:1.4;color:#fff}
+.mcDialog .mcStageTabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.mcDialog .mcStageTabs button,.mcDialog .mcPresetRail button{font-size:12px;color:white;border:1px solid #ffffff45;background:transparent;border-radius:999px;padding:7px 11px;cursor:pointer}
+.mcDialog :is(.mcStageTabs,.mcPresetRail) button[aria-pressed=true]{background:var(--os-action);border-color:#ffffff9c}
+.mcDialog .mcOperation .mcSectionHead h3{font-size:14px;font-weight:500;margin:0 0 10px}
+.mcDialog .mcBriefEdit{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:17px 0}
+.mcDialog .mcBriefEdit label{font-size:12px;color:#ecf1ffda}
+.mcDialog .mcBriefEdit label:nth-child(n+3){grid-column:1/-1}
+.mcDialog .mcControls button{color:white;cursor:pointer}
+.mcDialog button:disabled{opacity:.45;cursor:default}
+#view .mcMobile .mcWorkspace{grid-template-columns:minmax(0,1fr);gap:12px;padding:4px}
+#view .mcMobile :is(.mcGraphCard,.mcBriefCard){padding:13px}
+#view .mcMobile .mcCardHeading{margin-bottom:12px}
+#view .mcMobile .mcGraphCard .mcNode{padding:8px;gap:5px}
+#view .mcMobile .mcGraphCard .mcNode strong{font-size:12px}
+#view .mcMobile .mcGraphCard .mcNode small{font-size:10px}
+#view .mcMobile .mcSector{margin-bottom:13px}
+#view .mcMobile .mcBriefContent :is(.mcBriefObjective,.mcBriefAudience){margin-bottom:12px}
+@media(max-width:600px){.mcDialog .mcBriefEdit{grid-template-columns:1fr}.mcDialog .mcBriefEdit label:nth-child(n+3){grid-column:auto}}
